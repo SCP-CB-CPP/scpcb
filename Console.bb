@@ -1049,8 +1049,9 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                 CreateConsoleMsg("Particle emitter with ID "+Int(StrTemp)+" not found.",255,150,0)
             EndIf
             ;[End Block]
-        Case "giveachievement"
+        Case "giveachievement", "revokeachievement"
             ;[Block]
+            Local isUnlocked% = StrTemp = "giveachievement"
             If Instr(cmd, " ")<>0 Then
                 StrTemp$ = Lower(Right(cmd, Len(cmd) - Instr(cmd, " ")))
             Else
@@ -1061,8 +1062,12 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             Local searched% = Int(StrTemp)
             For a.Achievements = Each Achievements
                 If i = searched%
-                    a\Unlocked = True
-                    CreateConsoleMsg("Achievement "+a\LocalName+" unlocked.")
+                    a\Unlocked = isUnlocked
+                    If isUnlocked
+                        CreateConsoleMsg("Achievement "+a\Name+" unlocked.")
+                    Else
+                        CreateConsoleMsg("Achievement "+a\Name+" revoked.")
+                    EndIf
                     i = -1
                     Exit
                 EndIf
