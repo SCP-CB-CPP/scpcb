@@ -1048,8 +1048,9 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                 CreateConsoleMsg("Particle emitter with ID "+Int(StrTemp)+" not found.",255,150,0)
             EndIf
             ;[End Block]
-        Case "giveachievement"
+        Case "giveachievement", "revokeachievement"
             ;[Block]
+            Local isUnlocked% = StrTemp = "giveachievement"
             If Instr(cmd, " ")<>0 Then
                 StrTemp$ = Lower(Right(cmd, Len(cmd) - Instr(cmd, " ")))
             Else
@@ -1060,8 +1061,12 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             Local searched% = Int(StrTemp)
             For a.Achievements = Each Achievements
                 If i = searched%
-                    a\Unlocked = True
-                    CreateConsoleMsg("Achievement "+a\LocalName+" unlocked.")
+                    a\Unlocked = isUnlocked
+                    If isUnlocked
+                        CreateConsoleMsg("Achievement "+a\Name+" unlocked.")
+                    Else
+                        CreateConsoleMsg("Achievement "+a\Name+" revoked.")
+                    EndIf
                     i = -1
                     Exit
                 EndIf
@@ -1069,28 +1074,6 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             Next
 
             If i <> -1 Then CreateConsoleMsg("Achievement with ID "+searched+" doesn't exist.",255,150,0)
-            ;[End Block]
-        Case "revokeachievement"
-            ;[Block]
-            If Instr(cmd, " ")<>0 Then
-                StrTemp$ = Lower(Right(cmd, Len(cmd) - Instr(cmd, " ")))
-            Else
-                StrTemp$ = ""
-            EndIf
-            
-            i% = 0
-            Local searched2% = Int(StrTemp)
-            For a.Achievements = Each Achievements
-                If i = searched2%
-                    a\Unlocked = False
-                    CreateConsoleMsg("Achievement "+a\LocalName+" revoked.")
-                    i = -1
-                    Exit
-                EndIf
-                i = i + 1
-            Next
-
-            If i <> -1 Then CreateConsoleMsg("Achievement with ID "+searched2+" doesn't exist.",255,150,0)
             ;[End Block]
         Case "427state"
             ;[Block]
