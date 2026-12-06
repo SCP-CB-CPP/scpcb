@@ -5448,7 +5448,7 @@ Function UpdateMTFUnit(n.NPCs)
 	Local prevDist#,newDist#
 	Local n2.NPCs
 	
-	Local p.Particles, target, dist#, dist2#
+	Local p.Particles, target, dist# = EntityDistance(n\Collider,Collider), dist2#
 	
 	If n\IsDead Then
 		n\BlinkTimer = -1.0
@@ -5501,7 +5501,7 @@ Function UpdateMTFUnit(n.NPCs)
 					Else ;i am the leader
 						If Curr173\Idle<>2
 							For r = Each Rooms
-								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True)/8.0)),2))=1) Then
+								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True))/8.0),2))=1) Then
 									x = r\x
 									y = 0.1
 									z = r\z
@@ -5509,6 +5509,15 @@ Function UpdateMTFUnit(n.NPCs)
 									Exit
 								EndIf
 							Next
+							If Curr173\Idle = 3 Then
+								r = FindRoom("start")
+								If r <> Null And r\RoomDoors[1]\open Then
+									TFormPoint(4736, 0, 1692, r\obj, 0)
+									If Distance(TFormedX(),TFormedZ(),EntityX(n\Collider),EntityZ(n\Collider)) > 4.0
+										UseDoor(r\RoomDoors[1],False)
+									EndIf
+								EndIf
+							EndIf
 						Else
 							Local tmp = False
 							If EntityDistance(n\Collider,Curr173\Collider)>4.0
@@ -5520,30 +5529,18 @@ Function UpdateMTFUnit(n.NPCs)
 							If (Not tmp)
 								For r = Each Rooms
 									If r\RoomTemplate\Name$ = "start"
-										Local foundChamber% = False
-										Local pvt% = CreatePivot()
-										PositionEntity pvt%,EntityX(r\obj,True)+4736*RoomScale,0.5,EntityZ(r\obj,True)+1692*RoomScale
+										TFormPoint(4736, 0, 1692, r\obj, 0)
 										
-										If Distance(EntityX(pvt%),EntityZ(pvt%),EntityX(n\Collider),EntityZ(n\Collider))<3.5
-											foundChamber% = True
-											DebugLog Distance(EntityX(pvt%),EntityZ(pvt%),EntityX(n\Collider),EntityZ(n\Collider))
-										EndIf
-										
-										If Curr173\Idle = 3 And Distance(EntityX(pvt%),EntityZ(pvt%),EntityX(n\Collider),EntityZ(n\Collider)) > 4.0
-											If r\RoomDoors[1]\open = True Then UseDoor(r\RoomDoors[1],False)
-										EndIf
-										
-										FreeEntity pvt%
-										
-										If Distance(EntityX(n\Collider),EntityZ(n\Collider),EntityX(r\obj,True)+4736*RoomScale,EntityZ(r\obj,True)+1692*RoomScale)>1.6 And (Not foundChamber)
-											x = EntityX(r\obj,True)+4736*RoomScale
+										Local chamberDist# = Distance(TFormedX(),TFormedZ(),EntityX(n\Collider),EntityZ(n\Collider))
+										If chamberDist > 3.5
+											x = TFormedX()
 											y = 0.1
-											z = EntityZ(r\obj,True)+1692*RoomScale
+											z = TFormedZ()
 											DebugLog "Move to 173's chamber"
 											Exit
-										ElseIf Distance(EntityX(n\Collider),EntityZ(n\Collider),EntityX(r\obj,True)+4736*RoomScale,EntityZ(r\obj,True)+1692*RoomScale)>1.6 And foundChamber
-											n\PathX = EntityX(r\obj,True)+4736*RoomScale
-											n\PathZ = EntityZ(r\obj,True)+1692*RoomScale
+										ElseIf chamberDist > 1.6
+											n\PathX = TFormedX()
+											n\PathZ = TFormedZ()
 											DebugLog "Move inside 173's chamber"
 											Exit
 										Else
@@ -6482,7 +6479,7 @@ Function UpdateMTFUnit(n.NPCs)
 							n\PathStatus = FindPath(n,EntityX(n\MTFLeader\Collider,True),EntityY(n\MTFLeader\Collider,True)+0.1,EntityZ(n\MTFLeader\Collider,True))
 						Else
 							For r = Each Rooms
-								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True)/8.0)),2))=1) Then
+								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True))/8.0),2))=1) Then
 									If EntityDistance(r\obj,n\Target\Collider)>6.0
 										x = r\x
 										y = 0.1
@@ -6680,7 +6677,7 @@ Function UpdateMTFUnit(n.NPCs)
 						n\PathStatus = FindPath(n,EntityX(n\MTFLeader\Collider,True),EntityY(n\MTFLeader\Collider,True)+0.1,EntityZ(n\MTFLeader\Collider,True)) ;whatever you say boss
 					Else ;i am the leader
 						For r = Each Rooms
-							If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True)/8.0)),2))=1) Then
+							If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True))/8.0),2))=1) Then
 								x = r\x
 								y = 0.1
 								z = r\z
@@ -7825,7 +7822,7 @@ Function UpgradeNPC914(n.NPCs, setting$, x#, y#, z#)
 			Select setting
 				Case "rough"
 					; yeah, he bleeds blood, what about it?
-					de.Decals = CreateDecal(2, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
+					Local de.Decals = CreateDecal(2, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					de\Size = 0.4 : ScaleSprite(de\obj, de\Size, de\Size)
 					RemoveNPC(n) : n = Null
 				Case "coarse"

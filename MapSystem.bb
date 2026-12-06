@@ -1401,7 +1401,7 @@ Function PlaceForestProps(parent%, hmap%, tempf3#, yscale#, treeMesh%, leafMesh%
 	Local width = TextureWidth(hmap)
 	Local buf% = TextureBuffer(hmap)
 	LockBuffer(buf)
-	tempf4# = (tempf3/Float(width))
+	Local tempf4# = (tempf3/Float(width))
 	For lx = 3 To width-2
 		For ly = 3 To width-2
 			Local red% = (ReadPixelFast(lx,width-ly,buf) And $FF0000) Shr 16
@@ -5605,8 +5605,8 @@ Function FillRoom(r.Rooms)
 			r\Objects[17] = CreatePivot(r\obj)
 			PositionEntity(r\Objects[17], -5 / RoomScale, 0.5 / RoomScale, 6.5 / RoomScale)
 		Case "halloweenpd"
-			count% = 0
-			tempIt.TempItems = r\RoomTemplate\FirstTempItem
+			Local count% = 0
+			Local tempIt.TempItems = r\RoomTemplate\FirstTempItem
 			While tempIt <> Null
 				If tempIt\Name = "bone" Then
 					r\Objects[count] = CreatePivot()
@@ -8760,13 +8760,12 @@ Function IsInRoom%(r.Rooms, x#, z#)
 	Return x > MinX And x < MaxX And z > MinZ And z < MaxZ
 End Function
 
-
-
-
-
-
-
-
+Function FindRoom.Rooms(name$)
+	For r.Rooms = Each Rooms
+		If r\RoomTemplate\Name$ = name Then Return r
+	Next
+	Return Null
+End Function
 
 ;~IDEal Editor Parameters:
 ;~F#2#A#35#102#111#118#11F#126#13F#147#14F#143E#145F

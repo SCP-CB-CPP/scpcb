@@ -405,7 +405,7 @@ Function CreateCup%(drinkName$, x#, y#, z#)
 	If loc <> -1 Then
 		Local chn% = 0
 
-		strtemp$ = GetINIString2(iniStr, loc, "dispensesound")
+		Local strtemp$ = GetINIString2(iniStr, loc, "dispensesound")
 		If strtemp = "" Then strtemp = GetINIString2(iniStr, loc, "dispensersound")
 		If strtemp<>"" Then
 			chn = PlaySound_Strict (LoadTempSound(strtemp))
@@ -477,7 +477,7 @@ End Function
 
 Function RemoveItem(i.Items, inGame%=True)
 	CatchErrors("Uncaught (RemoveItem)")
-	Local n
+	Local n%
 	FreeEntity(i\model) : FreeEntity(i\collider) : i\collider = 0
 	
 	If i\Picked<>0 And inGame Then
@@ -517,7 +517,12 @@ Function RemoveItem(i.Items, inGame%=True)
 		FreeImageHUDScaled i\itemtemplate\img
 		i\itemtemplate\img = 0
 	EndIf
-	If i\Inventory <> Null Then Delete i\Inventory
+	If i\Inventory <> Null Then
+		For n = 0 To i\Inventory\Size - 1
+			If i\Inventory\Items[n] <> Null Then RemoveItem(i\Inventory\Items[n])
+		Next
+		Delete i\Inventory
+	EndIf
 	Delete i
 	
 	CatchErrors("RemoveItem")
@@ -701,7 +706,7 @@ Function UpdateItems()
 					EndIf
 
 					If PlayerStepped Then
-						de.Decals = CreateDecal(0, EntityX(Collider),EntityY(Collider)-0.29,EntityZ(Collider), 90, Rand(360), 0)
+						Local de.Decals = CreateDecal(0, EntityX(Collider),EntityY(Collider)-0.29,EntityZ(Collider), 90, Rand(360), 0)
 						de\Size = 0.2 : de\SizeChange = 0.004 : de\timer = 90000 : EntityAlpha(de\obj, 0.8) : UpdateDecals() 											
 					EndIf
 					i\state = i\state + FPSfactor
