@@ -1781,7 +1781,6 @@ Function UpdateNPCs()
 																CameraShake = 2.0
 															Else
 																RemoveItem(Inventory(i))
-																WearingHazmat = False
 															EndIf
 															Exit
 														EndIf
@@ -1795,7 +1794,11 @@ Function UpdateNPCs()
 												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\714Equipped.ogg"),Camera,n\obj)
 												n\PrevState=3
 											ElseIf BlurTimer => 500
-												Wearing714=False
+												For i = 0 To MaxItemAmount-1
+													If Inventory(i)<>Null And Inventory(i)\Picked = 2 And Inventory(i)\itemtemplate\name = "scp714" Then
+														RemoveItem(Inventory(i))
+													EndIf
+												Next
 											EndIf
 										Else
 											CurrCameraZoom = 20.0
