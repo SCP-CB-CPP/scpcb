@@ -8760,13 +8760,12 @@ Function IsInRoom%(r.Rooms, x#, z#)
 	Return x > MinX And x < MaxX And z > MinZ And z < MaxZ
 End Function
 
-
-
-
-
-
-
-
+Function FindRoom.Rooms(name$)
+	For r.Rooms = Each Rooms
+		If r\RoomTemplate\Name$ = name Then Return r
+	Next
+	Return Null
+End Function
 
 ;~IDEal Editor Parameters:
 ;~F#2#A#35#102#111#118#11F#126#13F#147#14F#143E#145F
