@@ -31,6 +31,7 @@ Function RegisterMenu()
     RegisterGlobalFunction("bool DrawTick(int x, int y, bool selected, bool locked=false)", @DrawTick)
     RegisterGlobalFunction("void DrawBar(B3D::Image@ img, int x, int y, int width, float filled, bool centerX=false)", @DrawBar)
     RegisterGlobalFunction("void RowText(string text, int x, int y, int width, int height, int align=0, float leading=1)", @RowText)
+    RegisterGlobalFunction("void DrawFramedRowText(string text, int x, int y, int width)", @DrawFramedRowText)
 
     RegisterGlobalProperty("int CurrentOpen", &MenuOpen)
     RegisterGlobalProperty("float StopHidingTimer", &StopHidingTimer)
