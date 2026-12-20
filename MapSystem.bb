@@ -1584,7 +1584,7 @@ Function CreateRoomTemplate.RoomTemplates(name$)
 	
 	rt\SetRoom = -1
 
-	rt\Name = Lower(name)
+	rt\Name = name
 
 	rt\R = 255 : rt\G = 255 : rt\B = 255
 	
@@ -1605,7 +1605,7 @@ Function LoadRoomTemplates(file$)
 	While Not Eof(f)
 		Local l$ = Trim(ReadLine(f))
 		If Left(l,1) = "[" Then
-			l = Mid(l, 2, Len(l) - 2)
+			l = Lower(Mid(l, 2, Len(l) - 2))
 
 			rt = Null
 			For rtt.RoomTemplates = Each RoomTemplates
