@@ -227,6 +227,7 @@ Type LocalizationTable
     Field NPC_966$
     Field NPC_1048$
     Field NPC_1048a$
+    Field NPC_2536$
     Field NPC_Human$
     Field NPC_Unidentified$
     Field Message_008Glassbreak$
@@ -446,6 +447,7 @@ Type LocalizationTable
     Field Cup_OfPrefix$[2]
     Field Cup_Coffee$
     Field Cup_Oj$
+    Field Cup_Amnestics$
 End Type
 
 Function LoadLocalization(loc.LocalizationTable, file$)
@@ -756,6 +758,7 @@ Function LoadLocalization(loc.LocalizationTable, file$)
                             Case "966" If loc\NPC_966 = "" Then loc\NPC_966 = value
                             Case "1048" If loc\NPC_1048 = "" Then loc\NPC_1048 = value
                             Case "1048a" If loc\NPC_1048a = "" Then loc\NPC_1048a = value
+                            Case "2536" If loc\NPC_2536 = "" Then loc\NPC_2536 = value
                             Case "human" If loc\NPC_Human = "" Then loc\NPC_Human = value
                             Case "unidentified" If loc\NPC_Unidentified = "" Then loc\NPC_Unidentified = value
                         End Select
@@ -1023,6 +1026,7 @@ Function LoadLocalization(loc.LocalizationTable, file$)
                             Case "of.prefix_2" If loc\Cup_OfPrefix[2] = "" Then loc\Cup_OfPrefix[2] = value
                             Case "coffee" If loc\Cup_Coffee = "" Then loc\Cup_Coffee = value
                             Case "oj" If loc\Cup_Oj = "" Then loc\Cup_Oj = value
+                            Case "amnestics" If loc\Cup_Amnestics = "" Then loc\Cup_Amnestics = value
                         End Select
                 End Select
             EndIf

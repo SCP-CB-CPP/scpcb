@@ -5,6 +5,7 @@ Const NPCtype372% = 6, NPCtypeApache% = 7, NPCtypeMTF% = 8, NPCtype096 = 9
 Const NPCtype049% = 10, NPCtypeZombie% = 11, NPCtype5131% = 12, NPCtypeTentacle% = 13
 Const NPCtype860% = 14, NPCtype939% = 15, NPCtype066% = 16, NPCtypePdPlane% = 17
 Const NPCtype966% = 18, NPCtype1048a = 19, NPCtype1499% = 20, NPCtype008% = 21, NPCtypeClerk% = 22
+Const NPCtype2536% = 23
 ;[End Block]
 
 Const NPCBones$ = "Data\NPCBones.ini"
@@ -615,6 +616,20 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			
 			n\CollRadius = 0.32
 			;[End Block]
+		Case NPCtype2536
+			;[Block]
+			n\NVName = I_Loc\NPC_2536
+			n\Collider = CreatePivot()
+			EntityRadius n\Collider, 0.2
+			EntityType n\Collider, HIT_PLAYER
+
+			n\obj = LoadAnimMesh_Strict("GFX\npcs\Christmas\SCP2536.b3d")
+			ScaleEntity(n\obj, RoomScale, RoomScale, RoomScale)
+			n\obj2 = FindChild(n\obj, "lights_group_A")
+			n\obj3 = FindChild(n\obj, "lights_group_B")
+			AddLightsToChildren(n\obj2)
+			AddLightsToChildren(n\obj3)
+			;[End Block]
 	End Select
 	
 	PositionEntity(n\Collider, x, y, z, True)
@@ -630,6 +645,22 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 	NPCSpeedChange(n)
 	
 	Return n
+End Function
+
+Function AddLightsToChildren(root%)
+	Local childCount% = CountChildren(root)
+	For i = 1 To childCount
+		Local light% = GetChild(root, i)
+		Local lightSprite% = CreateSprite(light)
+		ScaleSprite(lightSprite, 0.05, 0.05)
+		EntityTexture(lightSprite, LightSpriteTex(0))
+		If Right(EntityName(light), 1) = "r" Then
+			EntityColor(lightSprite, 128, 0, 0)
+		Else
+			EntityColor(lightSprite, 0, 128, 0)
+		EndIf
+		EntityBlend (lightSprite, 3)
+	Next
 End Function
 
 Function RemoveNPC(n.NPCs)
@@ -1672,6 +1703,19 @@ Function UpdateNPCs()
 								n\Sound = 0
 								n\State = 2
 							EndIf
+						EndIf
+						;[End Block]
+					Case 6 ; Return to idle
+						;[Block]
+						If n\Frame >= 677 And n\Frame <= 737 Then
+							AnimateNPC(n,737,677,-0.15,False)
+							If n\Frame = 677 Then n\State = 5 : n\State2 = 0
+						Else If n\Frame > 737 And n\Frame <= 822 Then
+							AnimateNPC(n,822,737,-0.2,False)
+						Else
+							SetNPCFrame(n, 422)
+							n\State = 5
+							n\State2 = 0
 						EndIf
 						;[End Block]
 				End Select
@@ -5146,6 +5190,49 @@ Function UpdateNPCs()
 				RotateEntity n\obj,0,EntityYaw(n\Collider)-180,0
 				PositionEntity n\obj,EntityX(n\Collider),EntityY(n\Collider)-0.2,EntityZ(n\Collider)
 				;[End Block]
+			Case NPCtype2536
+				;[Block]
+				Select n\State
+					Case -1
+						If n\State3 = 0 And BlinkTimer <= -11 Then
+							n\State3 = 1
+							; Reaches max chance in 15 minutes
+							If Rand(Max(50, 500 - n\State2)) = 1 Then
+								n\State = 0
+							EndIf
+						Else If n\State3 = 1 And BlinkTimer > 0 Then
+							n\State3 = 0
+						EndIf
+						n\State2 = n\State2 + FPSfactor / 70 / 2
+					Case 0
+						it.Items = CreateItem("scp2536-1", EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider))
+						RotateEntity(it\collider, 0, EntityYaw(n\Collider), 0)
+						MoveEntity(it\collider, 0, 0, 1)
+						n\State = 1
+					Case 1
+						Local isOn% = (MilliSecs() / 500) Mod 2
+						SetAnimTime(n\obj, 30 + isOn)
+						If isOn Then
+							ScaleEntity(n\obj2, 0, 0, 0)
+							ScaleEntity(n\obj3, 1, 1, 1)
+						Else
+							ScaleEntity(n\obj2, 1, 1, 1)
+							ScaleEntity(n\obj3, 0, 0, 0)
+						EndIf
+				End Select
+
+
+				If n\State < 0 Then
+					HideEntity(n\obj)
+					HideEntity(n\Collider)
+				Else
+					ShowEntity(n\obj)
+					ShowEntity(n\Collider)
+				EndIf
+				
+				RotateEntity n\obj,0,EntityYaw(n\Collider),0
+				PositionEntity(n\obj, EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider))
+				;[End Block]
 		End Select
 		
 		If n\IsDead
@@ -7267,6 +7354,8 @@ Function Console_NPCNameToType%(c_input$)
 			Return NPCtypeTentacle
 		Case "clerk"
 			Return NPCtypeClerk
+		Case "2536", "scp2536", "scp-2536", "christmastree"
+			Return NPCtype2536
 		Default
 			Return -1
 	End Select
@@ -7315,6 +7404,8 @@ Function Console_NPCTypeToName$(npcType%, plural% = False)
 			name = "SCP-035 tentacle" : hasPlural = True
 		Case NPCtypeClerk
 			name = "Clerk" : hasPlural = True
+		Case NPCtype2536
+			name = "SCP-2536"
 		Default
 			name = "Unknown"
 	End Select
@@ -7337,7 +7428,7 @@ Function Console_SpawnNPC(c_input$, c_state$ = "")
 		Case NPCtype008, NPCtype049, NPCtypeZombie
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider) + 0.2, EntityZ(Collider))
 			n\State = 1
-		Case NPCtype066, NPCtype372, NPCtype5131, NPCType966, NPCtype1048a, NPCtype1499, NPCtypeD, NPCtypeGuard, NPCtypeMTF, NPCtypeApache, NPCtypeClerk
+		Case NPCtype066, NPCtype372, NPCtype5131, NPCType966, NPCtype1048a, NPCtype1499, NPCtypeD, NPCtypeGuard, NPCtypeMTF, NPCtypeApache, NPCtypeClerk, NPCtype2536
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider) + 0.2, EntityZ(Collider))
 		Case NPCType096
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider) + 0.2, EntityZ(Collider))

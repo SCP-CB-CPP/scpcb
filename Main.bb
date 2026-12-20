@@ -161,8 +161,10 @@ Global Fullscreen% = GetOptionInt("graphics", "fullscreen")
 Global ShowFPS = GetOptionInt("graphics", "show FPS")
 
 Global WireframeState
-Global IsBirthday = Left(CurrentDate(), 7) = "15 Apr " Lor HasCLIFlag("birthday")
-Global IsHalloween = Left(CurrentDate(), 7) = "31 Oct " Lor HasCLIFlag("halloween")
+Global Date$ = Left(CurrentDate(), 6)
+Global IsBirthday = Date = "15 Apr" Lor HasCLIFlag("birthday")
+Global IsHalloween = Date = "31 Oct" Lor HasCLIFlag("halloween")
+Global IsChristmas = True ;Date = "24 Dec" Lor Date = "25 Dec" Lor Date = "6 Jan" Lor Date = "7 Jan" Lor HasCLIFlag("christmas")
 Global BirthdayHat = False
 
 Global BorderlessWindowed% = GetOptionInt("graphics", "borderless windowed")
@@ -4651,19 +4653,65 @@ Function DrawGUI()
 									SelectedItem = Null
 									Return
 								EndIf
-								PlayPickSound(Inventory(n))
-								InvOpen = False
-								DoubleClick = False
+								If Inventory(n)\itemtemplate\name = "scp2536-1" Then
+									If Inventory(n)\State = 3 Then
+										ScaleEntity(Inventory(n)\model, EntityScaleX(Inventory(n)\model) * 0.8, EntityScaleY(Inventory(n)\model) * 0.8, EntityScaleZ(Inventory(n)\model) * 0.8)
+										DropItem(Inventory(n))
+										InvOpen = False
+										DoubleClick = False
+									Else
+										Local refinement$
+										Select Inventory(n)\state
+											Case 1
+												refinement = "rough"
+											Case 2
+												refinement = "coarse"
+											Case 3
+												refinement = "1:1"
+											Case 4
+												refinement = "fine"
+											Case 5
+												refinement = "very fine"
+										End Select
+										RemoveItem(Inventory(n))
+										Local newItem.Items = CreateItem("gasmask", 0, 0, 0)
+										If refinement <> "" Then
+											Local cx# = EntityX(Collider), cy# = EntityY(Collider), cz# = EntityZ(Collider)
+											Use914(newItem, refinement, cx, cy, cz)
+											newItem = Null
+											For it.Items = Each Items
+												If cx = EntityX(it\collider) And cy = EntityY(it\collider) And cz = EntityZ(it\collider) Then
+													newItem = it
+													DebugLog(newItem\itemtemplate\name)
+													Exit
+												EndIf
+											Next
+										EndIf
+										If newItem = Null Then
+											InvOpen = False
+											DoubleClick = False
+										Else
+											Inventory(n) = newItem
+											newItem\Picked = True
+											HideEntity(newItem\collider)
+										EndIf
+									EndIf
+								Else
+									PlayPickSound(Inventory(n))
+									InvOpen = False
+									DoubleClick = False
+								EndIf
 							EndIf
 							
 						EndIf
 						
-						SetFont Font1
-						Color 0,0,0
-						Text(x + width / 2 + 1, y + height + spacing - 15 + 1, Inventory(n)\displayname, True)							
-						Color 255, 255, 255	
-						Text(x + width / 2, y + height + spacing - 15, Inventory(n)\displayname, True)	
-						
+						If Inventory(n) <> Null Then
+							SetFont Font1
+							Color 0,0,0
+							Text(x + width / 2 + 1, y + height + spacing - 15 + 1, Inventory(n)\displayname, True)							
+							Color 255, 255, 255	
+							Text(x + width / 2, y + height + spacing - 15, Inventory(n)\displayname, True)	
+						EndIf
 					EndIf
 				EndIf
 				
@@ -5319,6 +5367,24 @@ Function DrawGUI()
 						
 						If GetINIInt2(iniStr, loc, "stomachache") Lor GetINIInt2(iniStr, loc, "stomach ache") Then SCP1025state[3]=Max(1, SCP1025state[3])
 						
+						If GetINIInt2(iniStr, loc, "amnesia") Then
+							Sanity = 0
+							For npc.NPCs = Each NPCs
+								If npc\NPCtype = NPCtype096 And npc\State >= 1 And npc\State <= 4 And npc\Target = Null Then
+									npc\State = 6
+									If npc\SoundChn<>0
+										StopStream_Strict(npc\SoundChn) : npc\SoundChn=0 : npc\SoundChn_isStream = False
+									EndIf
+									If npc\SoundChn2<>0
+										StopStream_Strict(npc\SoundChn2) : npc\SoundChn2=0 : npc\SoundChn2_isStream = False
+									EndIf
+								EndIf
+								If npc\NPCtype = NPCtype5131 Then
+									RemoveNPC(npc)
+								EndIf
+							Next
+						EndIf
+
 						;the state of refined drinks is more than 1.0 (fine setting increases it by 1, very fine doubles it)
 						strtemp = GetINIString2(iniStr, loc, "blink effect")
 						If strtemp <> "" Then BlinkEffect = Float(strtemp)^SelectedItem\state
@@ -8283,6 +8349,11 @@ Function InitNewGame()
 	Curr173 = CreateNPC(NPCtype173, 0, -30.0, 0)
 	Curr106 = CreateNPC(NPCtypeOldMan, 0, -30.0, 0)
 	Curr106\State = 70 * 60 * Rand(12,17)
+
+	If IsChristmas Then
+		Local tree.NPCs = CreateNPC(NPCtype2536, 0, 0, 0)
+		tree\State = -1
+	EndIf
 	
 	For d.Doors = Each Doors
 		EntityParent(d\obj, 0)
@@ -9339,6 +9410,7 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 				Case "fine", "very fine"
 					it2 = CreateItem("supergasmask", x, y, z)
 					RemoveItem(item)
+					DebugLog("DING DING")
 			End Select
 		Case "scp1499", "super1499"
 				Select setting
@@ -9994,6 +10066,22 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 					RemoveItem(item)
 					If setting = "very fine" Then n\Speed = n\Speed * 5 : n\State = -10
 			End Select
+
+		Case "scp2536-1"
+				PositionEntity(item\collider, x, y, z)
+				ResetEntity(item\collider)
+				Select setting
+					Case "rough"
+						item\state = 1
+					Case "coarse"
+						item\state = 2
+					Case "1:1"
+						item\State = 3
+					Case "fine"
+						item\State = 4
+					Case "very fine"
+						item\State = 5
+				End Select
 
 		Default
 			If item\itemtemplate\group = "paper" Then
