@@ -5860,7 +5860,8 @@ Function DrawGUI()
 						Msg = I_Loc\MessageItem_GasmaskOn
 						If SelectedItem\itemtemplate\name="gasmask3" Then
 							WearingGasMask = 3
-						ElseIf SelectedItem\itemtemplate\name="supergasmask"
+						ElseIf SelectedItem\itemtemplate\name="supergasmask" Then
+							Msg = I_Loc\MessageItem_GasmaskOnEasy
 							WearingGasMask = 2
 						Else
 							WearingGasMask = 1
