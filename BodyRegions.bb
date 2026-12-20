@@ -59,7 +59,8 @@ Function InitBodyRegionsFromFile(file$)
 	Wend
 
     If name <> "" Then
-        eqr.BodyRegions = New BodyRegions
+		eqr.BodyRegions = FindBodyRegion(name)
+		If eqr = Null Then eqr = New BodyRegions
         eqr\Name = name
         If slots = 0 Then
             slots = 1 Shl LastBodyRegionSlot

@@ -6090,7 +6090,7 @@ Function DrawGUI()
 				;new Items in SCP:CB 1.3
 				Case "scp1499","super1499"
 					;[Block]
-					If Not CanUseItem(SelectedItem)
+					If SelectedItem\Picked = 1 And (Not CanUseItem(SelectedItem))
 						MsgTimer = 70 * 5
 						SelectedItem=Null
 						Return
@@ -6381,6 +6381,7 @@ Function DrawGUI()
 						Msg = I_Loc\MessageItem_PumpkinmaskOff
 						WearingPumpkin = False
 						NoTarget = False
+						UnequipItem(SelectedItem)
 					ElseIf TryEquipItem(SelectedItem)
 						If SelectedItem\state < 0 Then
 							SelectedItem\state = 0

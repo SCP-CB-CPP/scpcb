@@ -216,6 +216,7 @@ Function InitItemTemplatesFromFile(file$)
 						b = Int(Piece(value,3,","))
 					Case "body region"
 						bodyregion = FindBodyRegion(value)
+						If bodyregion = Null Then RuntimeErrorExt("Unknown body region "+Chr(34)+value+Chr(34)+" in item "+Chr(34)+name+Chr(34)+".")
 					Default
 						RuntimeErrorExt("Unknown key "+Chr(34)+key+Chr(34)+" in item "+Chr(34)+name+Chr(34)+".")
 				End Select
@@ -510,7 +511,7 @@ Function RemoveItem(i.Items, inGame%=True)
 					WearingPumpkin = False
 					NoTarget = False
 			End Select
-			UnequipItem(i)
+			If i\itemtemplate\bodyregion <> Null Then UnequipItem(i)
 		EndIf
 	EndIf
 	If i\itemtemplate\img <> 0
@@ -1102,7 +1103,7 @@ Function DropItem(item.Items,playdropsound%=True)
 				WearingPumpkin = False
 				NoTarget = False
 		End Select
-		UnequipItem(item)
+		If item\itemtemplate\bodyregion <> Null Then UnequipItem(item)
 	EndIf
 	item\Picked = False
 	
