@@ -4427,6 +4427,8 @@ Function UpdateEvents()
 					EndIf
 					
 				ElseIf PlayerRoom = e\room
+					ShowEntity(e\room\Objects[10])
+
 					temp = UpdateLever(e\room\Objects[1]) ;power switch
 					x = UpdateLever(e\room\Objects[3]) ;fuel pump
 					z = UpdateLever(e\room\Objects[5]) ;generator
