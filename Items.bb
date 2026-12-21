@@ -476,7 +476,7 @@ Function CreateCup.Items(drinkName$, x#, y#, z#, r%, g%, b%, a#=1.0)
 	Return i
 End Function
 
-Function RemoveItem(i.Items, inGame%=True)
+Function RemoveItem(i.Items, inGame%=True, recurseInventory%=True)
 	CatchErrors("Uncaught (RemoveItem)")
 	Local n%
 	FreeEntity(i\model) : FreeEntity(i\collider) : i\collider = 0
@@ -519,9 +519,11 @@ Function RemoveItem(i.Items, inGame%=True)
 		i\itemtemplate\img = 0
 	EndIf
 	If i\Inventory <> Null Then
-		For n = 0 To i\Inventory\Size - 1
-			If i\Inventory\Items[n] <> Null Then RemoveItem(i\Inventory\Items[n])
-		Next
+		If recurseInventory Then
+			For n = 0 To i\Inventory\Size - 1
+				If i\Inventory\Items[n] <> Null Then RemoveItem(i\Inventory\Items[n])
+			Next
+		EndIf
 		Delete i\Inventory
 	EndIf
 	Delete i

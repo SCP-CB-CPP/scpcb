@@ -4704,7 +4704,7 @@ Function UpdateEvents()
 											TFormPoint EntityX(it2\collider),EntityY(it2\collider),EntityZ(it2\collider),0,e\room\obj
 											DebugLog TFormedZ()+" - "+z
 											
-											If TFormedZ()=z Then RemoveItem(it2) : DebugLog "item removed"									
+											If TFormedZ()=z Then RemoveItem(it2, True, False) : DebugLog "item removed"									
 										EndIf
 									Next
 								EndIf
