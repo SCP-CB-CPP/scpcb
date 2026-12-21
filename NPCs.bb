@@ -620,7 +620,7 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			;[Block]
 			n\NVName = I_Loc\NPC_2536
 			n\Collider = CreatePivot()
-			EntityRadius n\Collider, 0.2
+			EntityRadius n\Collider, 0.5
 			EntityType n\Collider, HIT_PLAYER
 
 			n\obj = LoadAnimMesh_Strict("GFX\npcs\Christmas\SCP2536.b3d")
@@ -5194,10 +5194,36 @@ Function UpdateNPCs()
 				;[Block]
 				Select n\State
 					Case -1
-						If n\State3 = 0 And BlinkTimer <= -11 Then
+						If n\State3 = 0 And BlinkTimer <= -5 Then
 							n\State3 = 1
 							; Reaches max chance in 15 minutes
-							If Rand(Max(50, 500 - n\State2)) = 1 Then
+							;If Rand(Max(50, 500 - n\State2)) = 1 Then
+							If Rand(2) = 1 Then
+								closestDist# = INFINITY
+								Local closest.WayPoints
+								For w.WayPoints = Each WayPoints
+									dist# = EntityDistance(w\obj, Collider)
+									If dist < closestDist Then
+										closestDist = dist
+										closest = w
+									EndIf
+								Next
+								PositionEntity(n\Collider, EntityX(closest\obj, True), EntityY(closest\obj, True) + 0.25, EntityZ(closest\obj, True))
+								PointEntity(n\Collider, Collider)
+								RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
+								ResetEntity(n\Collider)
+								MoveEntity(n\Collider, 0, -0.1, 0)
+								If closest\door <> Null Then
+									If closestDist >= 1.5 Then
+										MoveEntity(n\Collider, 0, 0, closestDist - 0.5)
+									Else
+										MoveEntity(n\Collider, 0, 0, closestDist - 2)
+									EndIf
+								Else
+									MoveEntity(n\Collider, 0, 0, closestDist - 1)
+								EndIf
+								PointEntity(n\Collider, Collider)
+								RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
 								n\State = 0
 							EndIf
 						Else If n\State3 = 1 And BlinkTimer > 0 Then
@@ -5205,12 +5231,20 @@ Function UpdateNPCs()
 						EndIf
 						n\State2 = n\State2 + FPSfactor / 70 / 2
 					Case 0
+						LightVolume = -3
 						it.Items = CreateItem("scp2536-1", EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider))
 						RotateEntity(it\collider, 0, EntityYaw(n\Collider), 0)
-						MoveEntity(it\collider, 0, 0, 1)
+						MoveEntity(it\collider, 0, 0, 0.5)
+						n\SoundChn = PlaySound_Strict(LoadTempSound("SFX\SCP\2536\appear.ogg"))
+						If LinePick(EntityX(n\obj), EntityY(n\obj), EntityZ(n\obj), 0, MeshHeight(n\obj) * RoomScale, 0, 0.01) Then
+							Local scaleBy# = (PickedY() - EntityY(n\obj)) / MeshHeight(n\obj)
+							DebugLog2(scaleBy)
+							ScaleEntity(n\obj, scaleBy, scaleBy, scaleBy)
+							EntityRadius(n\Collider, 0.5 * scaleBy / RoomScale)
+						EndIf
 						n\State = 1
 					Case 1
-						Local isOn% = (MilliSecs() / 500) Mod 2
+						Local isOn% = (MilliSecs() / 429) Mod 2
 						SetAnimTime(n\obj, 30 + isOn)
 						If isOn Then
 							ScaleEntity(n\obj2, 0, 0, 0)
@@ -5219,6 +5253,24 @@ Function UpdateNPCs()
 							ScaleEntity(n\obj2, 1, 1, 1)
 							ScaleEntity(n\obj3, 0, 0, 0)
 						EndIf
+						If n\Sound = 0 Then
+							If (Not ChannelPlaying(n\SoundChn)) Then n\Sound = LoadSound_Strict("SFX\SCP\2536\music.ogg")
+						Else
+							n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 16)
+						EndIf
+
+						If EntityDistance(Camera, n\Collider) > 16 Then
+							For it.Items = Each Items
+								If it\itemtemplate\name = "scp2536-1" And it\Picked = 0 And EntityDistance(n\Collider, it\collider) < 2 Then
+									RemoveItem(it)
+									Exit
+								EndIf
+							Next
+							RemoveNPC(n)
+							Return
+						EndIf
+
+						If KeyDown(14) Then StopChannel(n\SoundChn) : n\state = -1
 				End Select
 
 
@@ -5231,7 +5283,7 @@ Function UpdateNPCs()
 				EndIf
 				
 				RotateEntity n\obj,0,EntityYaw(n\Collider),0
-				PositionEntity(n\obj, EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider))
+				PositionEntity(n\obj, EntityX(n\Collider), EntityY(n\Collider) - 0.5 * EntityScaleY(n\obj) / RoomScale, EntityZ(n\Collider))
 				;[End Block]
 		End Select
 		
@@ -5241,8 +5293,8 @@ Function UpdateNPCs()
 		
 		Local gravityDist = Distance(EntityX(Collider),EntityZ(Collider),EntityX(n\Collider),EntityZ(n\Collider))
 		
-		If gravityDist<HideDistance*0.7 Lor n\NPCtype = NPCtype1499 Lor (n\NPCtype = NPCtype939 And n\InFacility = InFacility) Then
-			If n\InFacility = InFacility
+		If gravityDist<HideDistance*0.7 Lor n\NPCtype = NPCtype1499 Lor n\NPCtype = NPCtype939 Then
+			If n\InFacility = InFacility And n\NPCtype <> NPCtype2536
 				TranslateEntity n\Collider, 0, n\DropSpeed, 0
 				
 				Local CollidedFloor% = False
@@ -5732,7 +5784,7 @@ Function UpdateMTFUnit(n.NPCs)
 						EndIf
 						n\PathTimer=n\PathTimer-FPSfactor ;timer goes down slow
 					ElseIf n\PathX#<>0.0
-						pvt = CreatePivot()
+						Local pvt = CreatePivot()
 						PositionEntity pvt,n\PathX#,0.5,n\PathZ#
 						
 						PointEntity n\Collider,pvt

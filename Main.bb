@@ -4654,6 +4654,7 @@ Function DrawGUI()
 									Return
 								EndIf
 								If Inventory(n)\itemtemplate\name = "scp2536-1" Then
+									PlaySound_Strict(LoadTempSound("SFX\SCP\2536\tear-1.ogg"))
 									If Inventory(n)\State = 3 Then
 										ScaleEntity(Inventory(n)\model, EntityScaleX(Inventory(n)\model) * 0.8, EntityScaleY(Inventory(n)\model) * 0.8, EntityScaleZ(Inventory(n)\model) * 0.8)
 										DropItem(Inventory(n))

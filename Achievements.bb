@@ -171,7 +171,7 @@ Function UpdateAchievementMsg()
 		If amsg\msgtime <> 0
 			x = GraphicWidth + amsg\msgx
 			
-			target# = offset * height
+			Local target# = offset * height
 			If amsg\msgy < target Then
 				amsg\msgy = Min(amsg\msgy+2*FPSfactor2,target)
 			ElseIf amsg\msgy > target
