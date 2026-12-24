@@ -350,9 +350,11 @@ Function CreateItem.Items(name$, x#, y#, z#)
 		i\Inventory = New Inventories
 		i\Inventory\Size = 10
 		SetAnimTime i\model,0.0
-	ElseIf name="scp330" then
+	ElseIf name="scp330" Then
 		i\state = 1 Shl Rand(0, 2)
 		SetAnimTime i\model, i\state + 1
+	ElseIf name="musicbox" Then
+		SetAnimTime i\model, 1
 	ElseIf name = "snavulti" Lor name = "fineradio" Lor name = "veryfineradio" Then
 		i\state = 101
 	EndIf
@@ -526,6 +528,7 @@ Function RemoveItem(i.Items, inGame%=True, recurseInventory%=True)
 		EndIf
 		Delete i\Inventory
 	EndIf
+	If i\SoundChn <> 0 Then StopChannel(i\SoundChn)
 	Delete i
 	
 	CatchErrors("RemoveItem")
@@ -829,6 +832,35 @@ Function UpdateItems()
 				EndIf
 			Case "boneflute"
 				i\state = Max(0, i\state - FPSfactor)
+			Case "musicbox"
+				; Mask 1: Non-functional (coarse)
+				; Mask 2: Inversed direction (1:1)
+				; Mask 4: Infinite playback (fine)
+				; Mask 8: Sped-up playback (very fine)
+				If i <> SelectedItem Then i\state2 = 0
+				If SelectedItem = Null Lor SelectedItem\itemtemplate\name <> "musicbox" Then MusicBoxPitch = 0 : MusicBoxHandleAngle = MusicBoxNextKey * 120
+				If i = SelectedItem Then
+				Else If (i\state And 4) <> 0 Then
+					SetAnimTime(i\model, 4 + ((60 + AnimTime(i\model) - 4 + (1 - (i\state And 2)) * FPSfactor / 4 * (1 + 9 * (i\state And 8))) Mod 60))
+					If MusicBoxSFX = 0 Then
+						MusicBoxSFX = LoadSound_Strict("SFX\SCP\2536\musicbox.ogg")
+					EndIf
+					If i\Picked Then
+						If ChannelPlaying(i\SoundChn) Then
+							PauseChannel(i\SoundChn)
+						EndIf
+					Else
+						ResumeChannel(i\SoundChn)
+						i\SoundChn = LoopSound2(MusicBoxSFX, i\SoundChn, Camera, i\collider, 4)
+						If i\state And 8 Then
+							ChannelPitch(i\SoundChn, 100000)
+						Else
+							ChannelPitch(i\SoundChn, 44100)
+						EndIf
+					EndIf
+				Else If ChannelPlaying(i\SoundChn) Then
+					PauseChannel(i\SoundChn)
+				EndIf
 		End Select
 	Next
 
@@ -840,6 +872,15 @@ Function UpdateItems()
 End Function
 
 Function PickItem(item.Items)
+	Select item\itemtemplate\name
+		Case "note2536"
+			If SelectedItem <> item Then
+				SelectedItem = item
+				PlaySound_Strict(PickSFX(0))
+			EndIf
+			Return
+	End Select
+
 	Local n% = 0
 	Local canpickitem = True
 	Local fullINV% = True
@@ -1210,6 +1251,47 @@ Function PlayPickSound(item.Items)
 	PlaySound_Strict(usedSound)
 End Function
 
+Function FindItem.Items(name$)
+	For it.Items = Each Items
+		If it\itemtemplate\name = name Then Return it
+	Next
+	Return Null
+End Function
+
+Function FindItemByGroup.Items(group$)
+	For it.Items = Each Items
+		If it\itemtemplate\group = group Then Return it
+	Next
+	Return Null
+End Function
+
+Function PlayerHasItem%(name$)
+	For n%=0 To MaxItemAmount-1
+		If Inventory(n) = Null Then Continue
+		If Inventory(n)\itemtemplate\name = name Then Return True
+		If Inventory(n)\Inventory <> Null Then
+			For m%=0 To Inventory(n)\Inventory\Size-1
+				If Inventory(n)\Inventory\Items[m] = Null Then Continue
+				If Inventory(n)\Inventory\Items[m]\itemtemplate\name = name Then Return True
+			Next
+		EndIf
+	Next
+	Return False
+End Function
+
+Function PlayerHasItemFromGroup%(group$)
+	For n%=0 To MaxItemAmount-1
+		If Inventory(n) = Null Then Continue
+		If Inventory(n)\itemtemplate\group = group Then Return True
+		If Inventory(n)\Inventory <> Null Then
+			For m%=0 To Inventory(n)\Inventory\Size-1
+				If Inventory(n)\Inventory\Items[m] = Null Then Continue
+				If Inventory(n)\Inventory\Items[m]\itemtemplate\group = group Then Return True
+			Next
+		EndIf
+	Next
+	Return False
+End Function
 
 
 ;~IDEal Editor Parameters:

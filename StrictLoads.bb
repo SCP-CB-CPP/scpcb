@@ -79,6 +79,53 @@ Function LoadImage_Strict%(file$, scale#=0, flags%=0)
 	RuntimeErrorExt "Image " + Chr(34) + file$ + Chr(34) + " missing."
 End Function
 
+Function LoadAnimImageGrid_Strict%(file$, cols%, rows%, start%, count%, scale#=0)
+	LoadImageScaleResult = 1.0
+
+	Local ext$ = File_GetExtension(file)
+	Local fileNoExt$ = Left(file, Len(file) - Len(ext))
+	Local tmp%
+
+	For m.ActiveMods = Each ActiveMods
+		For i = 0 To ImageExtensionCount
+			Local usedExtension$
+			If i = ImageExtensionCount Then
+				usedExtension = ext
+			Else
+				usedExtension = ImageExtensions[i]
+			EndIf
+			Local modPath$ = m\Path + fileNoExt + usedExtension
+			If FileType(modPath) = 1 Then
+				tmp = LoadAnimImageGrid(modPath, cols, rows, start, count)
+				If tmp <> 0 Then
+					If scale <> 0 Then ScaleImageFromFile(tmp, m\Path + fileNoExt, scale)
+					Return tmp
+				Else
+					RuntimeErrorExt("Failed to load image " + Chr(34) + modPath + Chr(34) + ".")
+				EndIf
+			EndIf
+		Next
+	Next
+
+	If FileType(file$) = 1 Then
+		tmp = LoadAnimImageGrid(file$, cols, rows, start, count)
+		If scale <> 0 Then ScaleImageFromFile(tmp, fileNoExt, scale)
+		Return tmp
+	Else
+		For i = 0 To ImageExtensionCount-1
+			usedExtension$ = ImageExtensions[i]
+			Local path$ = fileNoExt + usedExtension
+			If FileType(path) = 1 Then
+				tmp = LoadAnimImageGrid(path, cols, rows, start, count)
+				If scale <> 0 Then ScaleImageFromFile(tmp, fileNoExt, scale)
+				Return tmp
+			EndIf
+		Next
+	EndIf
+
+	RuntimeErrorExt "Animated image " + Chr(34) + file$ + Chr(34) + " missing."
+End Function
+
 Function ScaleImageFromFile(img%, path$, scale#)
 	path = path + "SCALE"
 	If FileType(path) = 1 Then

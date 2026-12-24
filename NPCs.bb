@@ -20,7 +20,7 @@ Type NPCs
 	Field Frame#
 	
 	Field Angle#
-	Field Sound%, SoundChn%, SoundTimer#
+	Field Sound%, SoundChn%
 	Field Sound2%, SoundChn2%
 	
 	Field Speed#, CurrSpeed#
@@ -45,7 +45,6 @@ Type NPCs
 	Field GravityMult# = 1.0
 	Field MaxGravity# = 0.2
 	
-	Field MTFVariant%
 	Field MTFLeader.NPCs
 	Field IsDead%
 	Field BlinkTimer# = 1.0
@@ -620,7 +619,7 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			;[Block]
 			n\NVName = I_Loc\NPC_2536
 			n\Collider = CreatePivot()
-			EntityRadius n\Collider, 0.5
+			n\CollRadius = 0
 			EntityType n\Collider, HIT_PLAYER
 
 			n\obj = LoadAnimMesh_Strict("GFX\npcs\Christmas\SCP2536.b3d")
@@ -629,6 +628,8 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			n\obj3 = FindChild(n\obj, "lights_group_B")
 			AddLightsToChildren(n\obj2)
 			AddLightsToChildren(n\obj3)
+
+			n\Sound2 = LoadSound_Strict("SFX\SCP\2536\rustle.ogg")
 			;[End Block]
 	End Select
 	
@@ -655,9 +656,9 @@ Function AddLightsToChildren(root%)
 		ScaleSprite(lightSprite, 0.05, 0.05)
 		EntityTexture(lightSprite, LightSpriteTex(0))
 		If Right(EntityName(light), 1) = "r" Then
-			EntityColor(lightSprite, 128, 0, 0)
+			EntityColor(lightSprite, 128, 0, 128)
 		Else
-			EntityColor(lightSprite, 0, 128, 0)
+			EntityColor(lightSprite, 128, 128, 128)
 		EndIf
 		EntityBlend (lightSprite, 3)
 	Next
@@ -667,7 +668,7 @@ Function RemoveNPC(n.NPCs)
 	
 	If n=Null Then Return
 	
-	If n\NPCtype = NPCtype066 And n\TextureID = 1 Then
+	If n\NPCtype = NPCtype066 And n\TextureID = 1 Lor n\NPCtype = NPCtype2536 Then
 		For it.Items = Each Items
 			If GetParent(it\collider) = n\ManipulationType Then
 				EntityParent(it\collider, 0)
@@ -5194,64 +5195,82 @@ Function UpdateNPCs()
 				;[Block]
 				Select n\State
 					Case -1
-						If n\State3 = 0 And BlinkTimer <= -5 Then
+						If n\State3 = 0 And Playable And InFacility<>0 And BlinkTimer <= -5 And (Not NoTarget) Then
 							n\State3 = 1
 							; Reaches max chance in 15 minutes
-							;If Rand(Max(50, 500 - n\State2)) = 1 Then
-							If Rand(2) = 1 Then
+							If Rand(Max(50, 500 - n\State2)) = 1 And PlayerRoom\RoomTemplate\Name <> "room2storage" Then
 								closestDist# = INFINITY
-								Local closest.WayPoints
+								Local closest.WayPoints = Null
 								For w.WayPoints = Each WayPoints
 									dist# = EntityDistance(w\obj, Collider)
-									If dist < closestDist Then
+									If dist < closestDist And dist < 8 And EntityVisible(w\obj, Collider) Then
 										closestDist = dist
 										closest = w
 									EndIf
 								Next
-								PositionEntity(n\Collider, EntityX(closest\obj, True), EntityY(closest\obj, True) + 0.25, EntityZ(closest\obj, True))
-								PointEntity(n\Collider, Collider)
-								RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
-								ResetEntity(n\Collider)
-								MoveEntity(n\Collider, 0, -0.1, 0)
-								If closest\door <> Null Then
-									If closestDist >= 1.5 Then
-										MoveEntity(n\Collider, 0, 0, closestDist - 0.5)
+								If closest <> Null And closest\room\RoomTemplate\Name <> "room2storage" Then
+									PositionEntity(n\Collider, EntityX(closest\obj, True), EntityY(closest\obj, True) + 0.25, EntityZ(closest\obj, True))
+									PointEntity(n\Collider, Collider)
+									RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
+									ResetEntity(n\Collider)
+									EntityRadius(n\Collider, 0.5)
+									If closest\door <> Null Then
+										If closestDist >= 1.5 Then
+											MoveEntity(n\Collider, 0, 0, closestDist - 0.5)
+										Else
+											MoveEntity(n\Collider, 0, 0, closestDist - 2)
+										EndIf
 									Else
-										MoveEntity(n\Collider, 0, 0, closestDist - 2)
+										MoveEntity(n\Collider, 0, 0, closestDist - 1)
 									EndIf
-								Else
-									MoveEntity(n\Collider, 0, 0, closestDist - 1)
+									PointEntity(n\Collider, Collider)
+									RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
+									n\State = 0
+									If SteamActive And (Not UsedConsole) Then
+										Steam_SetStatInt("tree_appeared", Steam_GetStatInt("tree_appeared") + 1)
+										Steam_SetStatInt("has_tree_appeared", 1)
+									EndIf
 								EndIf
-								PointEntity(n\Collider, Collider)
-								RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
-								n\State = 0
 							EndIf
 						Else If n\State3 = 1 And BlinkTimer > 0 Then
 							n\State3 = 0
 						EndIf
 						n\State2 = n\State2 + FPSfactor / 70 / 2
 					Case 0
-						LightVolume = -3
-						it.Items = CreateItem("scp2536-1", EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider))
-						RotateEntity(it\collider, 0, EntityYaw(n\Collider), 0)
-						MoveEntity(it\collider, 0, 0, 0.5)
-						n\SoundChn = PlaySound_Strict(LoadTempSound("SFX\SCP\2536\appear.ogg"))
-						If LinePick(EntityX(n\obj), EntityY(n\obj), EntityZ(n\obj), 0, MeshHeight(n\obj) * RoomScale, 0, 0.01) Then
-							Local scaleBy# = (PickedY() - EntityY(n\obj)) / MeshHeight(n\obj)
-							DebugLog2(scaleBy)
-							ScaleEntity(n\obj, scaleBy, scaleBy, scaleBy)
-							EntityRadius(n\Collider, 0.5 * scaleBy / RoomScale)
+						n\Reload = RoomScale
+						If LinePick(EntityX(n\obj), EntityY(n\obj), EntityZ(n\obj), 0, -1, 0) Then
+							PositionEntity(n\Collider, EntityX(n\Collider), PickedY() + 0.2, EntityZ(n\Collider))
 						EndIf
-						n\State = 1
-					Case 1
-						Local isOn% = (MilliSecs() / 429) Mod 2
-						SetAnimTime(n\obj, 30 + isOn)
-						If isOn Then
-							ScaleEntity(n\obj2, 0, 0, 0)
-							ScaleEntity(n\obj3, 1, 1, 1)
+						If LinePick(EntityX(n\obj), EntityY(n\collider), EntityZ(n\obj), 0, MeshHeight(n\obj) * RoomScale, 0, 0.01) Then
+							n\Reload = Min(RoomScale, (PickedY() - EntityY(n\collider)) / MeshHeight(n\obj))
+						EndIf
+
+						If n\Reload / RoomScale < 0.6 Then
+							n\State = -1
 						Else
-							ScaleEntity(n\obj2, 1, 1, 1)
-							ScaleEntity(n\obj3, 0, 0, 0)
+							LightVolume = -1.25
+							it.Items = CreateItem("scp2536-1", EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider))
+							RotateEntity(it\collider, 0, EntityYaw(n\Collider), 0)
+							MoveEntity(it\collider, 0, 0, 0.5)
+							n\SoundChn = PlaySound2(LoadTempSound("SFX\SCP\2536\appear.ogg"), Camera, n\Collider)
+							n\CollRadius = 0
+							n\State = 1
+						EndIf
+					Case 1
+						If n\CollRadius = 0 Then
+							n\CollRadius = n\Reload
+							ScaleEntity(n\obj, n\Reload, n\Reload, n\Reload)
+							EntityRadius(n\Collider, 0.05, 0.2)
+						EndIf
+
+						Local isOn% = (MilliSecs() / 429) Mod 2
+						SetAnimTime(n\obj, 90 + isOn)
+						If isOn Then
+							HideEntity(n\obj2)
+							ShowEntity(n\obj3)
+						Else
+							ShowEntity(n\obj2)
+							HideEntity(n\obj3)
 						EndIf
 						If n\Sound = 0 Then
 							If (Not ChannelPlaying(n\SoundChn)) Then n\Sound = LoadSound_Strict("SFX\SCP\2536\music.ogg")
@@ -5259,18 +5278,68 @@ Function UpdateNPCs()
 							n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 16)
 						EndIf
 
-						If EntityDistance(Camera, n\Collider) > 16 Then
+						If n\State3 = 0 And BlinkTimer <= -5 Then
+							n\State3 = 1
+							If Rand(3) = 1 Then TurnEntity(n\Collider, 0, Rand(-20, 20), 0)
+						Else If n\State3 = 1 And BlinkTimer > 0 Then
+							n\State3 = 0
+						EndIf
+
+						Local scaleFactor# = 0.5 * EntityScaleY(n\obj) / RoomScale
+						dist = EntityDistance(Collider, n\Collider)
+						Local rustleVolumeTarget# = 0
+						If dist > 16 Then
 							For it.Items = Each Items
 								If it\itemtemplate\name = "scp2536-1" And it\Picked = 0 And EntityDistance(n\Collider, it\collider) < 2 Then
 									RemoveItem(it)
+									If SteamActive And (Not UsedConsole) Then
+										Steam_SetStatInt("gifts_disappeared", Steam_GetStatInt("gifts_disappeared") + 1)
+										Steam_SetStatInt("has_let_gift_disappear", 1)
+									EndIf
 									Exit
 								EndIf
 							Next
 							RemoveNPC(n)
 							Return
+						Else If dist < scaleFactor Then
+							If Not ChannelPlaying(n\SoundChn2) Then n\SoundChn2 = PlaySound_Strict(n\Sound2)
+							CurrSpeed = Min(Lerp(0.003, CurrSpeed, dist / scaleFactor), CurrSpeed)
+							rustleVolumeTarget = scaleFactor / dist * CurrSpeed * 175
+							BlurVolume = Max(BlurVolume, 1 - (dist / scaleFactor) ^ 5)
 						EndIf
+						n\LastDist = CurveValue(rustleVolumeTarget, n\LastDist, 20)
+						ChannelVolume(n\SoundChn2, n\LastDist)
+
 
 						If KeyDown(14) Then StopChannel(n\SoundChn) : n\state = -1
+
+						If n\ManipulationType = 0 Then
+							n\ManipulationType = FindChild(n\obj, GetModdedINIString(NPCBones, "SCP-2536", "note_bonename"))
+							Local foundItem.Items = Null
+							For it.Items = Each Items
+								If it\itemtemplate\name = "note2536" And EntityDistance(it\collider, n\Collider) < 1 And GetParent(it\collider) = 0 Then
+									foundItem = it
+									Exit
+								EndIf
+							Next
+							If foundItem = Null Then foundItem = CreateItem("note2536", 0, 0, 0)
+							EntityParent(foundItem\collider, n\ManipulationType)
+							PositionEntity(foundItem\collider, 0, 0, 0)
+							RotateEntity(foundItem\collider, 0, 0, 0)
+							HideEntity(foundItem\model)
+						Else
+							For it.Items = Each Items
+								If GetParent(it\collider) = n\ManipulationType Then
+									it\DropSpeed = 0
+									PositionEntity(it\collider, 0, 0, 0)
+									Exit
+								EndIf
+							Next
+						EndIf
+		
+						If SelectedItem <> Null And GetParent(SelectedItem\collider) = n\ManipulationType And EntityDistance(n\ManipulationType, Camera) > 1.2 Then
+							SelectedItem = Null
+						EndIf
 				End Select
 
 
@@ -5283,7 +5352,7 @@ Function UpdateNPCs()
 				EndIf
 				
 				RotateEntity n\obj,0,EntityYaw(n\Collider),0
-				PositionEntity(n\obj, EntityX(n\Collider), EntityY(n\Collider) - 0.5 * EntityScaleY(n\obj) / RoomScale, EntityZ(n\Collider))
+				PositionEntity(n\obj, EntityX(n\Collider), EntityY(n\Collider) - 0.2, EntityZ(n\Collider))
 				;[End Block]
 		End Select
 		
@@ -5514,6 +5583,10 @@ Function Sees096Face%(n.NPCs, isSitting%=False)
 	Else
 		Return False
 	EndIf
+End Function
+
+Function Is096TriggeredByPlayer%(n.NPCs)
+	Return n\NPCtype = NPCtype096 And n\State >= 1 And n\State <= 4 And n\Target = Null
 End Function
 
 Function TeleportMTFGroup(n.NPCs)
@@ -7480,7 +7553,7 @@ Function Console_SpawnNPC(c_input$, c_state$ = "")
 		Case NPCtype008, NPCtype049, NPCtypeZombie
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider) + 0.2, EntityZ(Collider))
 			n\State = 1
-		Case NPCtype066, NPCtype372, NPCtype5131, NPCType966, NPCtype1048a, NPCtype1499, NPCtypeD, NPCtypeGuard, NPCtypeMTF, NPCtypeApache, NPCtypeClerk, NPCtype2536
+		Case NPCtype066, NPCtype372, NPCtype5131, NPCType966, NPCtype1048a, NPCtype1499, NPCtypeD, NPCtypeGuard, NPCtypeMTF, NPCtypeApache, NPCtypeClerk
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider) + 0.2, EntityZ(Collider))
 		Case NPCType096
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider) + 0.2, EntityZ(Collider))
@@ -7496,8 +7569,9 @@ Function Console_SpawnNPC(c_input$, c_state$ = "")
 			If (Curr173\Idle = 3) Then Curr173\Idle = False
 		Case NPCType860, NPCtype939
 			CreateConsoleMsg(Console_NPCTypeToName(npcType, True) + " cannot be spawned with the console. Sorry!", 255, 0, 0) : Return
-		Case NPCtypeTentacle
+		Case NPCtypeTentacle, NPCtype2536
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider), EntityZ(Collider))
+			RotateEntity(n\Collider, 0, EntityYaw(Camera), 0)
 		Default
 			CreateConsoleMsg("NPC type not found.", 255, 0, 0) : Return
 	End Select

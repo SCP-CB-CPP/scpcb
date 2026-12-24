@@ -1,6 +1,6 @@
-Const VersionNumber$ = "1.3.12.8"
+Const VersionNumber$ = "1.3.12.9"
 ;Only change this if the version given isn't working with the current build version - ENDSHN
-Const CompatibleNumber$ = "1.3.12.7.1"
+Const CompatibleNumber$ = "1.3.12.9"
 
 InitErrorMsgs(11, True)
 SetErrorMsg(0, "An error occured in SCP - Containment Breach v" + VersionNumber)
@@ -288,6 +288,15 @@ Function LoadImageHUDScaled(file$, fixedSizeX% = 0, fixedSizeY% = 0)
 		h\BaseWidth = fixedSizeX
 		h\BaseHeight = fixedSizeY
 	EndIf
+	h\Img = img
+	Return img
+End Function
+
+Function LoadAnimImageHUDScaled(file$, cols%, rows%, start%, count%)
+	Local h.HUDScaledImage = New HUDScaledImage
+	Local img% = LoadAnimImageGrid_Strict(file, cols, rows, start, count, HUDScale)
+	h\BaseWidth = ImageWidthUnscaled(img) * LoadImageScaleResult
+	h\BaseHeight = ImageHeightUnscaled(img) * LoadImageScaleResult
 	h\Img = img
 	Return img
 End Function
@@ -1009,6 +1018,8 @@ Dim StepSFX%(5, 2, 8) ;(normal/metal, walk/run, id)
 
 Dim Step2SFX(6)
 
+Global MusicBoxSFX%
+
 DrawLoading(30, True)
 
 ;[End block]
@@ -1081,6 +1092,13 @@ Next
 NavImages(4) = LoadImageHUDScaled("GFX\navigator\batterymeter.png")
 
 Global NavBG%
+
+Global MusicBox%, MusicBoxHandle%, MusicBoxTree%
+
+Global MusicBoxNextKey% = 0
+Global MusicBoxHandleAngle#
+Global MusicBoxSpinProgress# = 0
+Global MusicBoxPitch# = 0
 
 Global LightConeModel
 
@@ -2502,6 +2520,7 @@ While IsRunning
 			If SelectedItem<>Null
 				W$ = SelectedItem\itemtemplate\group
 				V# = SelectedItem\state
+				If SelectedItem\itemtemplate\name = "musicbox" Then PauseChannel(SelectedItem\SoundChn)
 			EndIf
 			If (W<>"vest" And W<>"hazmat") Or V=0 Or V=100
 				InvOpen = Not InvOpen
@@ -4654,6 +4673,11 @@ Function DrawGUI()
 									Return
 								EndIf
 								If Inventory(n)\itemtemplate\name = "scp2536-1" Then
+									If SteamActive And (Not UsedConsole) Then
+										Steam_Achieve("AchvXmasGift")
+										Steam_SetStatInt("presents_opened", Steam_GetStatInt("presents_opened") + 1)
+										Steam_SetStatInt("has_opened_present", 1)
+									EndIf
 									PlaySound_Strict(LoadTempSound("SFX\SCP\2536\tear-1.ogg"))
 									If Inventory(n)\State = 3 Then
 										ScaleEntity(Inventory(n)\model, EntityScaleX(Inventory(n)\model) * 0.8, EntityScaleY(Inventory(n)\model) * 0.8, EntityScaleZ(Inventory(n)\model) * 0.8)
@@ -4675,7 +4699,7 @@ Function DrawGUI()
 												refinement = "very fine"
 										End Select
 										RemoveItem(Inventory(n))
-										Local newItem.Items = CreateItem("gasmask", 0, 0, 0)
+										Local newItem.Items = DetermineGiftItem()
 										If refinement <> "" Then
 											Local cx# = EntityX(Collider), cy# = EntityY(Collider), cz# = EntityZ(Collider)
 											Use914(newItem, refinement, cx, cy, cz)
@@ -5371,7 +5395,7 @@ Function DrawGUI()
 						If GetINIInt2(iniStr, loc, "amnesia") Then
 							Sanity = 0
 							For npc.NPCs = Each NPCs
-								If npc\NPCtype = NPCtype096 And npc\State >= 1 And npc\State <= 4 And npc\Target = Null Then
+								If Is096TriggeredByPlayer(npc) Then
 									npc\State = 6
 									If npc\SoundChn<>0
 										StopStream_Strict(npc\SoundChn) : npc\SoundChn=0 : npc\SoundChn_isStream = False
@@ -6500,6 +6524,73 @@ Function DrawGUI()
 					EndIf
 					SelectedItem = Null
 					;[End Block]
+				Case "musicbox"
+					;[Block]
+					If MusicBox = 0 Then
+						MusicBox = LoadImageHUDScaled("GFX\items\Christmas\MusicBox\box.png")
+						MusicBoxTree = LoadAnimImageHUDScaled("GFX\items\Christmas\MusicBox\tree.png", 5, 3, 0, 14)
+						MusicBoxHandle = LoadImageHUDScaled("GFX\items\Christmas\MusicBox\crank.png")
+
+						Msg = I_Loc\MessageItem_MusicboxUse
+						MsgTimer = 70 * 5
+					EndIf
+
+					If ((SelectedItem\state And (1 Or 4)) = 0) And KeyHit(MusicBoxNextKey + 2) Then
+						SelectedItem\state2 = Min(38, SelectedItem\state2 + 0.33333333)
+						MusicBoxNextKey = (3 + MusicBoxNextKey + 1 * (1 - (SelectedItem\State And 2))) Mod 3
+					EndIf
+					; Consume all inputs if they exist.
+					KeyHit(2) : KeyHit(3) : KeyHit(4)
+
+					Local targetAngle# = MusicBoxNextKey * 120
+					If SelectedItem\State And 2 Then
+						If targetAngle > MusicBoxHandleAngle Then MusicBoxHandleAngle = MusicBoxHandleAngle + 360
+					Else
+						If targetAngle < MusicBoxHandleAngle Then targetAngle = targetAngle + 360
+					EndIf
+					MusicBoxHandleAngle = CurveValue(targetAngle, MusicBoxHandleAngle, 10) Mod 360
+
+					If IsPaused() Lor (MusicBoxPitch <= 1 And (SelectedItem\state And 4) = 0) Then 
+						PauseChannel(SelectedItem\SoundChn)
+					Else
+						ResumeChannel(SelectedItem\SoundChn)
+						If (Not ChannelPlaying(SelectedItem\SoundChn)) Then
+							If MusicBoxSFX = 0 Then
+								MusicBoxSFX = LoadSound_Strict("SFX\SCP\2536\musicbox.ogg")
+							EndIf
+							SelectedItem\SoundChn = PlaySound_Strict(MusicBoxSFX)
+						EndIf
+					EndIf
+
+					Local targetPitch# = 44100
+					If (SelectedItem\state2 > 0 Lor ((SelectedItem\state And 4) <> 0)) Then
+						If (SelectedItem\state And 4) = 0 Then SelectedItem\state2 = Max(0, SelectedItem\state2 - FPSfactor / 70)
+						MusicBoxSpinProgress = (14 + MusicBoxSpinProgress + FPSfactor / 5 * (1 - (SelectedItem\State And 2)) * (1 + 9 * (SelectedItem\State And 8))) Mod 14
+					Else
+						targetPitch = 0
+					EndIf
+
+					If SelectedItem\state And 8 Then
+						ChannelPitch(SelectedItem\SoundChn, 100000)
+					ElseIf SelectedItem\state And 4 Then
+						ChannelPitch(SelectedItem\SoundChn, targetPitch)
+					Else
+						MusicBoxPitch = CurveValue(targetPitch, MusicBoxPitch, 30)
+						ChannelPitch(SelectedItem\SoundChn, Max(1, MusicBoxPitch))
+					EndIf
+					ChannelPan(SelectedItem\SoundChn, 0)
+
+					x = HUDEndX + 10 * HUDScale
+					y = HUDEndY + 40 * HUDScale
+
+	
+					DrawImage(MusicBox, x - ImageWidth(MusicBox), y - ImageHeight(MusicBox))
+					DrawImage(MusicBoxTree, x - ImageWidth(MusicBox) / 2 - ImageWidth(MusicBoxTree) / 2, y - 331 * HUDScale, Floor(MusicBoxSpinProgress))
+					If (SelectedItem\state And (1 Or 4)) = 0 Then
+						RotateImage(MusicBoxHandle, MusicBoxHandleAngle)
+						DrawImage(MusicBoxHandle, x - ImageWidth(MusicBox) / 2 - ImageWidth(MusicBoxHandle) / 2, y - 185 * HUDScale)
+					EndIf
+					;[Block]
 				Default
 					If SelectedItem\itemtemplate\group = "paper" Lor SelectedItem\itemtemplate\name = "ticket" Then
 						;[Block]
@@ -6674,6 +6765,154 @@ Function FillHalloweenPDWithBones(r.Rooms)
 		CreateItem("bone", EntityX(r\Objects[i], True), EntityY(r\Objects[i], True), EntityZ(r\Objects[i], True))
 		i = i + 1
 	Wend
+End Function
+
+Function DetermineGiftItem.Items()
+	Local x#, y#, z#, it.Items
+
+	For n.NPCs = Each NPCs
+		If Is096TriggeredByPlayer(n) Then
+			Return CreateCup(I_Loc\Cup_Amnestics, x, y, z, 255, 255, 255)
+		EndIf
+	Next
+
+	If Infect > 0 Then Return CreateItem("scp500", x, y, z)
+
+	If InSmoke And (Not PlayerHasItemFromGroup("gasmask")) Then
+		it = FindItem("gasmask")
+		If it = Null Then it = CreateItem("gasmask3", x, y, z)
+		Return it
+	EndIf
+
+	For n.NPCs = Each NPCs
+		If n\NPCtype = NPCtypeOldMan And n\State < 0 Then
+			it = FindItemByGroup("scp1499")
+			If it = Null Then it = CreateItem("super1499", x, y, z)
+			Return it
+		EndIf
+	Next
+
+	For n.NPCs = Each NPCs
+		If n\NPCtype = NPCtype5131 Then
+			Return CreateCup(I_Loc\Cup_Amnestics, x, y, z, 255, 255, 255)
+		EndIf
+	Next
+
+	If Injuries > 0.5 Lor Bloodloss > 0 Then Return CreateItem("finefirstaid", x, y, z)
+
+	If Sanity < 0 Then Return CreateCup(I_Loc\Cup_Amnestics, x, y, z, 255, 255, 255)
+
+	For n.NPCs = Each NPCs
+		If n\NPCtype = NPCtype173 And EntityDistance(n\Collider, Collider) < 2 Then
+			Return CreateItem("fineeyedrops", x, y, z)
+		Else If n\NPCtype = NPCtype049 And EntityDistance(n\Collider, Collider) < 4 Then
+			it = FindItem("scp714")
+			If it = Null Then it = CreateItem("scp714", x, y, z)
+			Return it
+		EndIf
+	Next
+
+	If SecondaryLightOn = False Then
+		Local hasNvg% = 0, hasChargedNvg% = 0
+		For i%=0 To MaxItemAmount-1
+			If Inventory(i) <> Null And Inventory(i)\itemtemplate\group = "nvg" Then
+				hasNvg = 1
+				If Inventory(i)\state > 0 Then
+					hasChargedNvg = 1
+					Exit
+				EndIf
+			EndIf
+			If (Not hasNvg) Then
+				it = CreateItem("supernv", x, y, z) : it\state = 1000
+				Return it
+			EndIf
+			If (Not hasChargedNvg) Then
+				Return CreateItem("killbat", x, y, z)
+			EndIf
+		Next
+	EndIf
+
+	If PlayerRoom\RoomTemplate\Name = "room860" And (Not PlayerHasItem("scp860")) Then
+		it = FindItem("scp860")
+		If it = Null Then it = CreateItem("scp860", x, y, z)
+		Return it
+	EndIf
+
+	If (PlayerRoom\RoomTemplate\Name = "room012" Lor PlayerRoom\RoomTemplate\Name = "room966") And (Not PlayerHasItem("scp714")) Then
+		it = FindItem("scp714")
+		If it = Null Then it = CreateItem("scp714", x, y, z)
+		Return it
+	EndIf
+
+	If PlayerRoom\RoomTemplate\Name = "room2poffices" And (Not PlayerHasItem("burntnote")) Then
+		it = FindItem("burntnote")
+		If it = Null Then it = CreateItem("burntnote", x, y, z)
+		Return it
+	EndIf
+
+	If PlayerRoom\RoomTemplate\Name = "room2tunnel" And (Not PlayerHasItem("doc372")) Then
+		it = FindItem("doc372")
+		If it = Null Then it = CreateItem("doc372", x, y, z)
+		Return it
+	EndIf
+
+	If PlayerRoom\RoomTemplate\Name = "room049" And (Not PlayerHasItem("hand2")) Then
+		it = FindItem("hand2")
+		If it = Null Then it = CreateItem("hand2", x, y, z)
+		Return it
+	EndIf
+
+	If PlayerRoom\RoomTemplate\name = "testroom" And EntityY(Collider) > 0 And (Not PlayerHasItem("hand")) Then
+		it = FindItem("hand")
+		If it = Null Then it = CreateItem("hand", x, y, z)
+		Return it
+	EndIf
+
+	If PlayerRoom\RoomTemplate\name = "room2cafeteria" Then
+		For i%=0 To MaxItemAmount-1
+			If Inventory(i) <> Null Then
+				Inventory(i) = CreateItem("25ct", x, y, z)
+			EndIf
+		Next
+		Return CreateItem("25ct", x, y, z)
+	EndIf
+
+	If PlayerRoom\RoomTemplate\name = "room860" And EntityY(Collider, True) > 4 Then
+		Return CreateItem("finesyringe", x, y, z)
+	EndIf
+
+	If PlayerRoom\RoomTemplate\name = "dimension1499" Then
+		Return CreateCup(I_Loc\Cup_Redwine, x, y, z, 145,32,50)
+	EndIf
+
+	If PlayerRoom\RoomTemplate\name = "gatea" Lor (PlayerRoom\RoomTemplate\name = "exit1" And EntityY(Collider, True) > 4) Then
+		Return CreateItem("scp420j", x, y, z)
+	EndIf
+
+	If PlayerHasItem("key6") Lor PlayerHasItem("key5") Then
+		If Not PlayerHasItem("hand") Then Return CreateItem("hand", x, y, z)
+		If Not PlayerHasItem("hand2") Then Return CreateItem("hand2", x, y, z)
+		If Not (PlayerHasItem("supernv") Lor PlayerHasItem("finenvgoggles")) Then
+			it = CreateItem("supernv", x, y, z) : it\state = 1000
+			Return it
+		EndIf
+		If Not PlayerHasItemFromGroup("gasmask") Then Return CreateItem("gasmask3", x, y, z)
+		If Not PlayerHasItem("snavulti") Then Return CreateItem("snavulti", x, y, z)
+		If Not PlayerHasItemFromGroup("scp1499") Then Return CreateItem("super1499", x, y, z)
+		If Not PlayerHasItem("scp860") Then Return CreateItem("scp860", x, y, z)
+		If Not PlayerHasItem("scp714") Then Return CreateItem("scp714", x, y, z)
+		If SteamActive And (Not UsedConsole) Then
+			Steam_Achieve("AchvXmasMusic")
+			Steam_SetStatInt("has_acquired_musicbox", 1)
+		EndIf
+		Return CreateItem("musicbox", x, y, z)
+	Else
+		If PlayerHasItem("key4") Then Return CreateItem("key6", x, y, z)
+		If PlayerHasItem("key3") Then Return CreateItem("key4", x, y, z)
+		If PlayerHasItem("key2") Then Return CreateItem("key3", x, y, z)
+		If PlayerHasItem("key1") Then Return CreateItem("key2", x, y, z)
+		Return CreateItem("key1", x, y, z)
+	EndIf
 End Function
 
 Function DrawItemImg(i.Items)
@@ -8208,6 +8447,8 @@ Function LoadEntities()
 		EndIf
 	Else If IsBirthday Then
 		tex = LoadTexture_Strict("GFX\map\miscsigns3.ae", 1)
+	Else If IsChristmas Then
+		tex = LoadTexture_Strict("GFX\map\Christmas\miscsigns3.png", 1)
 	End If
 	If tex <> 0 Then
 		TextureBlend(tex, 5)
@@ -8809,6 +9050,11 @@ Function NullGame(playbuttonsfx%=True)
 	For i = 0 To 5
 		If ChannelPlaying(RadioCHN(i)) Then StopChannel(RadioCHN(i))
 	Next
+
+	MusicBoxNextKey = 0
+	MusicBoxHandleAngle = 0
+	MusicBoxSpinProgress = 0
+	MusicBoxPitch = 0
 	
 	NTF_1499PrevX# = 0.0
 	NTF_1499PrevY# = 0.0
@@ -10069,20 +10315,51 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 			End Select
 
 		Case "scp2536-1"
-				PositionEntity(item\collider, x, y, z)
-				ResetEntity(item\collider)
-				Select setting
-					Case "rough"
-						item\state = 1
-					Case "coarse"
-						item\state = 2
-					Case "1:1"
-						item\State = 3
-					Case "fine"
-						item\State = 4
-					Case "very fine"
-						item\State = 5
-				End Select
+			PositionEntity(item\collider, x, y, z)
+			ResetEntity(item\collider)
+			Select setting
+				Case "rough"
+					item\state = 1
+				Case "coarse"
+					item\state = 2
+				Case "1:1"
+					item\State = 3
+				Case "fine"
+					item\State = 4
+				Case "very fine"
+					item\State = 5
+			End Select
+
+		Case "musicbox"
+			Select setting
+				Case "rough"
+					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.010, z, 90, Rand(360), 0)
+					d\Size = 0.3 : ScaleSprite(d\obj, d\Size, d\Size)
+					RemoveItem(item)
+				Case "coarse"
+					If item\state And 8 Then
+						item\state = item\state Xor 8
+					Else If item\state And 4 Then
+						item\state = item\state Xor 4
+						SetAnimTime item\model, 1
+					Else
+						item\state = item\state Or 1
+					EndIf
+					PositionEntity(item\collider, x, y, z)
+					ResetEntity(item\collider)
+				Case "1:1"
+					item\state = item\state Xor 2
+					PositionEntity(item\collider, x, y, z)
+					ResetEntity(item\collider)
+				Case "fine"
+					item\state = item\state Or 4
+					PositionEntity(item\collider, x, y, z)
+					ResetEntity(item\collider)
+				Case "very fine"
+					item\state = item\state Or 4 Or 8
+					PositionEntity(item\collider, x, y, z)
+					ResetEntity(item\collider)
+			End Select
 
 		Default
 			If item\itemtemplate\group = "paper" Then

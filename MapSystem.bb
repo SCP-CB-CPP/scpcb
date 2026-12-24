@@ -5538,6 +5538,14 @@ Function FillRoom(r.Rooms)
 				it = CreateItem("scp330", r\x + 1.3, r\y + 0.56, r\z - 2.75)
 				RotateEntity(it\collider, 0, -100, 0)
 				EntityParent(it\collider, r\obj)
+			ElseIf IsChristmas Then
+				it = CreateItem("doc2536", r\x + 1.25, r\y + 0.56, r\z - 2.85)
+				RotateEntity(it\collider, 0, 280, 0)
+				EntityParent(it\collider, r\obj)
+
+				it = CreateItem("eyedrops", r\x + 1.2, r\y + 0.56, r\z - 2.6)
+				RotateEntity(it\collider, 0, 155, 0)
+				EntityParent(it\collider, r\obj)
 			EndIf
 		Case "halloweenfields"
 			Local hmap% = LoadTexture_Strict("GFX\map\halloween\fields.png", hmapFlags)

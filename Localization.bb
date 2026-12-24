@@ -370,6 +370,7 @@ Type LocalizationTable
     Field MessageItem_ChocolateUseStale$
     Field MessageItem_CandyNouse$
     Field MessageItem_Scp330Nouse$
+    Field MessageItem_MusicboxUse$
     Field MessageItemConflictTemplates_Takeoff$
     Field MessageItemConflictTemplates_Self$
     Field MessageHelp_Paper$
@@ -448,6 +449,7 @@ Type LocalizationTable
     Field Cup_Coffee$
     Field Cup_Oj$
     Field Cup_Amnestics$
+    Field Cup_Redwine$
 End Type
 
 Function LoadLocalization(loc.LocalizationTable, file$)
@@ -927,6 +929,7 @@ Function LoadLocalization(loc.LocalizationTable, file$)
                             Case "chocolate.use.stale" If loc\MessageItem_ChocolateUseStale = "" Then loc\MessageItem_ChocolateUseStale = value
                             Case "candy.nouse" If loc\MessageItem_CandyNouse = "" Then loc\MessageItem_CandyNouse = value
                             Case "scp330.nouse" If loc\MessageItem_Scp330Nouse = "" Then loc\MessageItem_Scp330Nouse = value
+                            Case "musicbox.use" If loc\MessageItem_MusicboxUse = "" Then loc\MessageItem_MusicboxUse = value
                         End Select
                     Case "Message Item Conflict Templates"
                         Select key
@@ -1027,6 +1030,7 @@ Function LoadLocalization(loc.LocalizationTable, file$)
                             Case "coffee" If loc\Cup_Coffee = "" Then loc\Cup_Coffee = value
                             Case "oj" If loc\Cup_Oj = "" Then loc\Cup_Oj = value
                             Case "amnestics" If loc\Cup_Amnestics = "" Then loc\Cup_Amnestics = value
+                            Case "redwine" If loc\Cup_Redwine = "" Then loc\Cup_Redwine = value
                         End Select
                 End Select
             EndIf

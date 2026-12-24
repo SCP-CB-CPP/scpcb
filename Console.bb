@@ -571,6 +571,19 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                 EndIf
             Next
             ;[End Block]
+        Case "reset2536"
+            ;[Block]
+            For n.NPCs = Each NPCs
+                If n\NPCtype = NPCtype2536 Then
+                    n\State = -1
+                    If n\SoundChn<>0
+                        StopChannel n\SoundChn : n\SoundChn=0
+                        FreeSound_Strict n\Sound : n\Sound=0
+                    EndIf
+                    Exit
+                EndIf
+            Next
+            ;[End Block]
         Case "disable173"
             ;[Block]
             DisableNPC(Curr173)
