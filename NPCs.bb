@@ -5287,6 +5287,34 @@ Function UpdateNPCs()
 							n\State3 = 0
 						EndIf
 
+						If n\ManipulationType = 0 Then
+							n\ManipulationType = FindChild(n\obj, GetModdedINIString(NPCBones, "SCP-2536", "note_bonename"))
+							Local foundItem.Items = Null
+							For it.Items = Each Items
+								If it\itemtemplate\name = "note2536" And EntityDistance(it\collider, n\Collider) < 1 And GetParent(it\collider) = 0 Then
+									foundItem = it
+									Exit
+								EndIf
+							Next
+							If foundItem = Null Then foundItem = CreateItem("note2536", 0, 0, 0)
+							EntityParent(foundItem\collider, n\ManipulationType)
+							PositionEntity(foundItem\collider, 0, 0, 0)
+							RotateEntity(foundItem\collider, 0, 0, 0)
+							HideEntity(foundItem\model)
+						Else
+							For it.Items = Each Items
+								If GetParent(it\collider) = n\ManipulationType Then
+									it\DropSpeed = 0
+									PositionEntity(it\collider, 0, 0, 0)
+									Exit
+								EndIf
+							Next
+						EndIf
+		
+						If SelectedItem <> Null And GetParent(SelectedItem\collider) = n\ManipulationType And EntityDistance(n\ManipulationType, Camera) > 1.3 Then
+							SelectedItem = Null
+						EndIf
+
 						Local scaleFactor# = 0.5 * EntityScaleY(n\obj) / RoomScale
 						dist = EntityDistance(Collider, n\Collider)
 						Local rustleVolumeTarget# = 0
@@ -5317,34 +5345,6 @@ Function UpdateNPCs()
 						EndIf
 						n\LastDist = CurveValue(rustleVolumeTarget, n\LastDist, 20)
 						ChannelVolume(n\SoundChn2, Min(n\LastDist, 1) * SFXVolume)
-
-						If n\ManipulationType = 0 Then
-							n\ManipulationType = FindChild(n\obj, GetModdedINIString(NPCBones, "SCP-2536", "note_bonename"))
-							Local foundItem.Items = Null
-							For it.Items = Each Items
-								If it\itemtemplate\name = "note2536" And EntityDistance(it\collider, n\Collider) < 1 And GetParent(it\collider) = 0 Then
-									foundItem = it
-									Exit
-								EndIf
-							Next
-							If foundItem = Null Then foundItem = CreateItem("note2536", 0, 0, 0)
-							EntityParent(foundItem\collider, n\ManipulationType)
-							PositionEntity(foundItem\collider, 0, 0, 0)
-							RotateEntity(foundItem\collider, 0, 0, 0)
-							HideEntity(foundItem\model)
-						Else
-							For it.Items = Each Items
-								If GetParent(it\collider) = n\ManipulationType Then
-									it\DropSpeed = 0
-									PositionEntity(it\collider, 0, 0, 0)
-									Exit
-								EndIf
-							Next
-						EndIf
-		
-						If SelectedItem <> Null And GetParent(SelectedItem\collider) = n\ManipulationType And EntityDistance(n\ManipulationType, Camera) > 1.2 Then
-							SelectedItem = Null
-						EndIf
 				End Select
 
 
@@ -7578,6 +7578,7 @@ Function Console_SpawnNPC(c_input$, c_state$ = "")
 			CreateConsoleMsg(Console_NPCTypeToName(npcType, True) + " cannot be spawned with the console. Sorry!", 255, 0, 0) : Return
 		Case NPCtype2536
 			CreateConsoleMsg("You wouldn't want to get coal for Christmas!")
+			Return
 		Case NPCtypeTentacle
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider), EntityZ(Collider))
 			RotateEntity(n\Collider, 0, EntityYaw(Camera), 0)

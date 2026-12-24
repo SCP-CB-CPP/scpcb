@@ -10368,7 +10368,6 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 					item\state = item\state Xor 2
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
-					item\invimg = item\itemtemplate\invimg
 				Case "fine"
 					item\state = item\state Or 4
 					PositionEntity(item\collider, x, y, z)
@@ -11639,7 +11638,7 @@ Function RenderWorld2()
 		For i% = 0 To MaxItemAmount - 1
 			If (Inventory(i)<>Null) Then
 				If (WearingNightVision = 1 And Inventory(i)\itemtemplate\name = "nvgoggles") Or (WearingNightVision = 2 And Inventory(i)\itemtemplate\name = "supernv") Then
-					Inventory(i)\state = Inventory(i)\state - (FPSfactor * (0.02 * WearingNightVision))
+					Inventory(i)\state = Max(0, Inventory(i)\state - (FPSfactor * (0.02 * WearingNightVision)))
 					power%=Int(Inventory(i)\state)
 					If Inventory(i)\state<=0.0 Then ;this nvg can't be used
 						hasBattery = 0

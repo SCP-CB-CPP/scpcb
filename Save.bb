@@ -1137,7 +1137,6 @@ Function LoadGame(file$)
 			ItemAmount = ItemAmount + 1
 		EndIf
 		
-		; Evil fucked up save compatibility hack
 		If it\itemtemplate\isAnim<>0 Then
 			SetAnimTime it\model,ReadFloat(f)
 		EndIf
@@ -1845,7 +1844,6 @@ Function LoadGameQuick(file$)
 			ItemAmount = ItemAmount + 1
 		EndIf
 		
-		; Evil fucked up save compatibility hack
 		If it\itemtemplate\isAnim<>0 Then
 			SetAnimTime it\model,ReadFloat(f)
 		EndIf

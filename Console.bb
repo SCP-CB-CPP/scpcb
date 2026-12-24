@@ -585,12 +585,15 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                         StopChannel n\SoundChn : n\SoundChn=0
                         FreeSound_Strict n\Sound : n\Sound=0
                     EndIf
-                    For it.Items = Each Items
-                        If GetParent(it\collider) = n\ManipulationType Then
-                            RemoveItem(it)
-                            Exit
-                        EndIf
-                    Next
+                    If n\ManipulationType <> 0 Then
+                        For it.Items = Each Items
+                            If GetParent(it\collider) = n\ManipulationType Then
+                                RemoveItem(it)
+                                Exit
+                            EndIf
+                        Next
+                        n\ManipulationType = 0
+                    EndIf
                     Exit
                 EndIf
             Next
