@@ -1706,7 +1706,8 @@ Function UpdateNPCs()
 							EndIf
 						EndIf
 						;[End Block]
-					Case 6 ; Return to idle
+					Case 6 ; Do nothing (used by some events)
+					Case 7 ; Return to idle
 						;[Block]
 						If n\Frame >= 677 And n\Frame <= 737 Then
 							AnimateNPC(n,737,677,-0.15,False)
@@ -5226,10 +5227,6 @@ Function UpdateNPCs()
 									PointEntity(n\Collider, Collider)
 									RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
 									n\State = 0
-									If SteamActive And (Not UsedConsole) Then
-										Steam_SetStatInt("tree_appeared", Steam_GetStatInt("tree_appeared") + 1)
-										Steam_SetStatInt("has_tree_appeared", 1)
-									EndIf
 								EndIf
 							EndIf
 						Else If n\State3 = 1 And BlinkTimer > 0 Then
@@ -5255,6 +5252,11 @@ Function UpdateNPCs()
 							n\SoundChn = PlaySound2(LoadTempSound("SFX\SCP\2536\appear.ogg"), Camera, n\Collider)
 							n\CollRadius = 0
 							n\State = 1
+
+							If SteamActive And (Not UsedConsole) Then
+								Steam_SetStatInt("tree_appeared", Steam_GetStatInt("tree_appeared") + 1)
+								Steam_SetStatInt("has_tree_appeared", 1)
+							EndIf
 						EndIf
 					Case 1
 						If n\CollRadius = 0 Then
@@ -5299,6 +5301,12 @@ Function UpdateNPCs()
 									Exit
 								EndIf
 							Next
+							For it.Items = Each Items
+								If GetParent(it\collider) = n\ManipulationType Then
+									RemoveItem(it)
+									Exit
+								EndIf
+							Next
 							RemoveNPC(n)
 							Return
 						Else If dist < scaleFactor Then
@@ -5308,10 +5316,7 @@ Function UpdateNPCs()
 							BlurVolume = Max(BlurVolume, 1 - (dist / scaleFactor) ^ 5)
 						EndIf
 						n\LastDist = CurveValue(rustleVolumeTarget, n\LastDist, 20)
-						ChannelVolume(n\SoundChn2, n\LastDist)
-
-
-						If KeyDown(14) Then StopChannel(n\SoundChn) : n\state = -1
+						ChannelVolume(n\SoundChn2, Min(n\LastDist, 1) * SFXVolume)
 
 						If n\ManipulationType = 0 Then
 							n\ManipulationType = FindChild(n\obj, GetModdedINIString(NPCBones, "SCP-2536", "note_bonename"))
@@ -5346,9 +5351,11 @@ Function UpdateNPCs()
 				If n\State < 0 Then
 					HideEntity(n\obj)
 					HideEntity(n\Collider)
+					n\HideFromNVG = True
 				Else
 					ShowEntity(n\obj)
 					ShowEntity(n\Collider)
+					n\HideFromNVG = False
 				EndIf
 				
 				RotateEntity n\obj,0,EntityYaw(n\Collider),0
@@ -7540,8 +7547,8 @@ End Function
 
 Function Console_ListNPCTypes()
 	CreateConsoleMsg("008zombie / 049 / 049-2 / 066 / 096 / 106 / 173")
-	CreateConsoleMsg("/ 372 / 513-1 / 966 / 1048-a / 1499-1 / class-d")
-	CreateConsoleMsg("/ guard / mtf / apache / tentacle")
+	CreateConsoleMsg("/ 372 / 513-1 / 966 / 1048-a / 1499-1 / 2536")
+	CreateConsoleMsg("/ class-d / guard / mtf / apache / tentacle")
 End Function
 
 Function Console_SpawnNPC(c_input$, c_state$ = "")

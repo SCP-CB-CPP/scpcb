@@ -355,7 +355,7 @@ Function CreateItem.Items(name$, x#, y#, z#)
 		SetAnimTime i\model, i\state + 1
 	ElseIf name="musicbox" Then
 		SetAnimTime i\model, 1
-	ElseIf name = "snavulti" Lor name = "fineradio" Lor name = "veryfineradio" Then
+	ElseIf name = "snavulti" Lor name = "fineradio" Lor name = "veryfineradio" Lor name = "finenvgoggles" Then
 		i\state = 101
 	EndIf
 	
@@ -843,7 +843,7 @@ Function UpdateItems()
 				Else If (i\state And 4) <> 0 Then
 					SetAnimTime(i\model, 4 + ((60 + AnimTime(i\model) - 4 + (1 - (i\state And 2)) * FPSfactor / 4 * (1 + 9 * (i\state And 8))) Mod 60))
 					If MusicBoxSFX = 0 Then
-						MusicBoxSFX = LoadSound_Strict("SFX\SCP\2536\musicbox.ogg")
+						MusicBoxSFX = LoadSound_Strict("SFX\Christmas\musicbox.ogg")
 					EndIf
 					If i\Picked Then
 						If ChannelPlaying(i\SoundChn) Then
@@ -1253,14 +1253,14 @@ End Function
 
 Function FindItem.Items(name$)
 	For it.Items = Each Items
-		If it\itemtemplate\name = name Then Return it
+		If (Not it\Picked) And it\itemtemplate\name = name Then Return it
 	Next
 	Return Null
 End Function
 
 Function FindItemByGroup.Items(group$)
 	For it.Items = Each Items
-		If it\itemtemplate\group = group Then Return it
+		If (Not it\Picked) And it\itemtemplate\group = group Then Return it
 	Next
 	Return Null
 End Function

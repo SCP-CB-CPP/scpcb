@@ -164,7 +164,7 @@ Global WireframeState
 Global Date$ = Left(CurrentDate(), 6)
 Global IsBirthday = Date = "15 Apr" Lor HasCLIFlag("birthday")
 Global IsHalloween = Date = "31 Oct" Lor HasCLIFlag("halloween")
-Global IsChristmas = True ;Date = "24 Dec" Lor Date = "25 Dec" Lor Date = "6 Jan" Lor Date = "7 Jan" Lor HasCLIFlag("christmas")
+Global IsChristmas = True ;Date = "24 Dec" Lor Date = "25 Dec" Lor Date = "06 Jan" Lor Date = "07 Jan" Lor HasCLIFlag("christmas")
 Global BirthdayHat = False
 
 Global BorderlessWindowed% = GetOptionInt("graphics", "borderless windowed")
@@ -4673,12 +4673,12 @@ Function DrawGUI()
 									Return
 								EndIf
 								If Inventory(n)\itemtemplate\name = "scp2536-1" Then
-									If SteamActive And (Not UsedConsole) Then
+									If SteamActive And (Not UsedConsole) And Inventory(n)\state <> 3 Then
 										Steam_Achieve("AchvXmasGift")
 										Steam_SetStatInt("presents_opened", Steam_GetStatInt("presents_opened") + 1)
 										Steam_SetStatInt("has_opened_present", 1)
 									EndIf
-									PlaySound_Strict(LoadTempSound("SFX\SCP\2536\tear-1.ogg"))
+									PlaySound_Strict(LoadTempSound("SFX\Christmas\tear2536-1.ogg"))
 									If Inventory(n)\State = 3 Then
 										ScaleEntity(Inventory(n)\model, EntityScaleX(Inventory(n)\model) * 0.8, EntityScaleY(Inventory(n)\model) * 0.8, EntityScaleZ(Inventory(n)\model) * 0.8)
 										DropItem(Inventory(n))
@@ -4698,8 +4698,8 @@ Function DrawGUI()
 											Case 5
 												refinement = "very fine"
 										End Select
-										RemoveItem(Inventory(n))
 										Local newItem.Items = DetermineGiftItem()
+										RemoveItem(Inventory(n))
 										If refinement <> "" Then
 											Local cx# = EntityX(Collider), cy# = EntityY(Collider), cz# = EntityZ(Collider)
 											Use914(newItem, refinement, cx, cy, cz)
@@ -4718,6 +4718,7 @@ Function DrawGUI()
 										Else
 											Inventory(n) = newItem
 											newItem\Picked = True
+											newItem\itemtemplate\found = True
 											HideEntity(newItem\collider)
 										EndIf
 									EndIf
@@ -5396,7 +5397,7 @@ Function DrawGUI()
 							Sanity = 0
 							For npc.NPCs = Each NPCs
 								If Is096TriggeredByPlayer(npc) Then
-									npc\State = 6
+									npc\State = 7
 									If npc\SoundChn<>0
 										StopStream_Strict(npc\SoundChn) : npc\SoundChn=0 : npc\SoundChn_isStream = False
 									EndIf
@@ -6556,7 +6557,7 @@ Function DrawGUI()
 						ResumeChannel(SelectedItem\SoundChn)
 						If (Not ChannelPlaying(SelectedItem\SoundChn)) Then
 							If MusicBoxSFX = 0 Then
-								MusicBoxSFX = LoadSound_Strict("SFX\SCP\2536\musicbox.ogg")
+								MusicBoxSFX = LoadSound_Strict("SFX\Christmas\musicbox.ogg")
 							EndIf
 							SelectedItem\SoundChn = PlaySound_Strict(MusicBoxSFX)
 						EndIf
@@ -6565,7 +6566,10 @@ Function DrawGUI()
 					Local targetPitch# = 44100
 					If (SelectedItem\state2 > 0 Lor ((SelectedItem\state And 4) <> 0)) Then
 						If (SelectedItem\state And 4) = 0 Then SelectedItem\state2 = Max(0, SelectedItem\state2 - FPSfactor / 70)
-						MusicBoxSpinProgress = (14 + MusicBoxSpinProgress + FPSfactor / 5 * (1 - (SelectedItem\State And 2)) * (1 + 9 * (SelectedItem\State And 8))) Mod 14
+						MusicBoxSpinProgress = (MusicBoxSpinProgress + FPSfactor / 5 * (1 - (SelectedItem\State And 2)) * (1 + 9 * (SelectedItem\State And 8))) Mod 14
+						While MusicBoxSpinProgress < 0
+							MusicBoxSpinProgress = MusicBoxSpinProgress + 14
+						Wend
 					Else
 						targetPitch = 0
 					EndIf
@@ -6784,13 +6788,15 @@ Function DetermineGiftItem.Items()
 		Return it
 	EndIf
 
-	For n.NPCs = Each NPCs
-		If n\NPCtype = NPCtypeOldMan And n\State < 0 Then
-			it = FindItemByGroup("scp1499")
-			If it = Null Then it = CreateItem("super1499", x, y, z)
-			Return it
-		EndIf
-	Next
+	If Not PlayerHasItemFromGroup("scp1499") Then
+		For n.NPCs = Each NPCs
+			If n\NPCtype = NPCtypeOldMan And n\State < 0 Then
+				it = FindItemByGroup("scp1499")
+				If it = Null Then it = CreateItem("super1499", x, y, z)
+				Return it
+			EndIf
+		Next
+	EndIf
 
 	For n.NPCs = Each NPCs
 		If n\NPCtype = NPCtype5131 Then
@@ -6802,17 +6808,18 @@ Function DetermineGiftItem.Items()
 
 	If Sanity < 0 Then Return CreateCup(I_Loc\Cup_Amnestics, x, y, z, 255, 255, 255)
 
+	Local has714% = PlayerHasItem("scp714")
 	For n.NPCs = Each NPCs
 		If n\NPCtype = NPCtype173 And EntityDistance(n\Collider, Collider) < 2 Then
 			Return CreateItem("fineeyedrops", x, y, z)
-		Else If n\NPCtype = NPCtype049 And EntityDistance(n\Collider, Collider) < 4 Then
+		Else If (Not has714) And n\NPCtype = NPCtype049 And EntityDistance(n\Collider, Collider) < 4 Then
 			it = FindItem("scp714")
 			If it = Null Then it = CreateItem("scp714", x, y, z)
 			Return it
 		EndIf
 	Next
 
-	If SecondaryLightOn = False Then
+	If SecondaryLightOn <= 0.5 Then
 		Local hasNvg% = 0, hasChargedNvg% = 0
 		For i%=0 To MaxItemAmount-1
 			If Inventory(i) <> Null And Inventory(i)\itemtemplate\group = "nvg" Then
@@ -6822,14 +6829,14 @@ Function DetermineGiftItem.Items()
 					Exit
 				EndIf
 			EndIf
-			If (Not hasNvg) Then
-				it = CreateItem("supernv", x, y, z) : it\state = 1000
-				Return it
-			EndIf
-			If (Not hasChargedNvg) Then
-				Return CreateItem("killbat", x, y, z)
-			EndIf
 		Next
+		If (Not hasNvg) Then
+			it = CreateItem("supernv", x, y, z) : it\state = 1000
+			Return it
+		EndIf
+		If (Not hasChargedNvg) Then
+			Return CreateItem("killbat", x, y, z)
+		EndIf
 	EndIf
 
 	If PlayerRoom\RoomTemplate\Name = "room860" And (Not PlayerHasItem("scp860")) Then
@@ -6870,8 +6877,10 @@ Function DetermineGiftItem.Items()
 
 	If PlayerRoom\RoomTemplate\name = "room2cafeteria" Then
 		For i%=0 To MaxItemAmount-1
-			If Inventory(i) <> Null Then
+			If Inventory(i) = Null Then
 				Inventory(i) = CreateItem("25ct", x, y, z)
+				Inventory(i)\Picked = True
+				HideEntity(Inventory(i)\collider)
 			EndIf
 		Next
 		Return CreateItem("25ct", x, y, z)
@@ -6888,6 +6897,14 @@ Function DetermineGiftItem.Items()
 	If PlayerRoom\RoomTemplate\name = "gatea" Lor (PlayerRoom\RoomTemplate\name = "exit1" And EntityY(Collider, True) > 4) Then
 		Return CreateItem("scp420j", x, y, z)
 	EndIf
+
+	For i% = 0 To MaxItemAmount - 1
+		If Inventory(i) = Null Then Continue
+		Local g$ = Inventory(i)\itemtemplate\group
+		If (g = "nvg" Lor g = "radio" Lor g = "nav") And Inventory(i)\state = 0 Then
+			Return CreateItem("killbat", x, y, z)
+		EndIf
+	Next
 
 	If PlayerHasItem("key6") Lor PlayerHasItem("key5") Then
 		If Not PlayerHasItem("hand") Then Return CreateItem("hand", x, y, z)
@@ -6907,7 +6924,7 @@ Function DetermineGiftItem.Items()
 		EndIf
 		Return CreateItem("musicbox", x, y, z)
 	Else
-		If PlayerHasItem("key4") Then Return CreateItem("key6", x, y, z)
+		If PlayerHasItem("key4") Then Return CreateItem("key5", x, y, z)
 		If PlayerHasItem("key3") Then Return CreateItem("key4", x, y, z)
 		If PlayerHasItem("key2") Then Return CreateItem("key3", x, y, z)
 		If PlayerHasItem("key1") Then Return CreateItem("key2", x, y, z)
@@ -9657,7 +9674,6 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 				Case "fine", "very fine"
 					it2 = CreateItem("supergasmask", x, y, z)
 					RemoveItem(item)
-					DebugLog("DING DING")
 			End Select
 		Case "scp1499", "super1499"
 				Select setting
@@ -10342,6 +10358,7 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 					Else If item\state And 4 Then
 						item\state = item\state Xor 4
 						SetAnimTime item\model, 1
+						item\invimg = item\itemtemplate\invimg
 					Else
 						item\state = item\state Or 1
 					EndIf
@@ -10351,14 +10368,17 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 					item\state = item\state Xor 2
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
+					item\invimg = item\itemtemplate\invimg
 				Case "fine"
 					item\state = item\state Or 4
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
+					item\invimg = item\itemtemplate\invimg2
 				Case "very fine"
 					item\state = item\state Or 4 Or 8
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
+					item\invimg = item\itemtemplate\invimg2
 			End Select
 
 		Default

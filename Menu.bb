@@ -540,7 +540,7 @@ Function UpdateMainMenu()
 							Local SaveIdx% = VisibleSaveIndex(i - 1)
 							DrawFrame(x,y,540* MenuScale, 70* MenuScale)
 							
-							If SaveGameVersion(SaveIdx) <> CompatibleNumber And SaveGameVersion(SaveIdx) <> "1.3.12.7" Then
+							If SaveGameVersion(SaveIdx) <> CompatibleNumber Then
 								Color 255,0,0
 							Else
 								Color 255,255,255
@@ -551,7 +551,7 @@ Function UpdateMainMenu()
 							Text(x + 20 * MenuScale, y + (10+36) * MenuScale, SaveGameVersion(SaveIdx) + RSet(FormatDuration(SaveGamePlayTime(SaveIdx), False), 21 - Len(SaveGameVersion(SaveIdx))))
 							
 							If SaveMSG = "" Then
-								If SaveGameVersion(SaveIdx) <> CompatibleNumber And SaveGameVersion(SaveIdx) <> "1.3.12.7" Then
+								If SaveGameVersion(SaveIdx) <> CompatibleNumber Then
 									DrawFrame(x + 300 * MenuScale, y + 20 * MenuScale, 100 * MenuScale, 30 * MenuScale)
 									Color(255, 0, 0)
 									Text(x + 350 * MenuScale, y + 35 * MenuScale, I_Loc\LoadGame_Load, True, True)
@@ -575,7 +575,7 @@ Function UpdateMainMenu()
 								EndIf
 							Else
 								DrawFrame(x + 300 * MenuScale, y + 20 * MenuScale, 100 * MenuScale, 30 * MenuScale)
-								If SaveGameVersion(SaveIdx) <> CompatibleNumber And SaveGameVersion(SaveIdx) <> "1.3.12.7" Then
+								If SaveGameVersion(SaveIdx) <> CompatibleNumber Then
 									Color(255, 0, 0)
 								Else
 									Color(100, 100, 100)

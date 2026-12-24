@@ -72,6 +72,7 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                     CreateConsoleMsg("- enable [npc type]")
                     CreateConsoleMsg("- disable [npc type]")
                     CreateConsoleMsg("- reset096")
+                    CreateConsoleMsg("- reset2536")
                     CreateConsoleMsg("- halloween")
                     CreateConsoleMsg("- scp-420-j")
                     CreateConsoleMsg("******************************")
@@ -580,6 +581,12 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                         StopChannel n\SoundChn : n\SoundChn=0
                         FreeSound_Strict n\Sound : n\Sound=0
                     EndIf
+                    For it.Items = Each Items
+                        If GetParent(it\collider) = n\ManipulationType Then
+                            RemoveItem(it)
+                            Exit
+                        EndIf
+                    Next
                     Exit
                 EndIf
             Next

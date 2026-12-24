@@ -1139,13 +1139,7 @@ Function LoadGame(file$)
 		
 		; Evil fucked up save compatibility hack
 		If it\itemtemplate\isAnim<>0 Then
-			If it\itemtemplate\name = "scp330" And version = "1.3.12.7" Then
-				SetAnimTime it\model,it\state + 1
-			ElseIf it\itemtemplate\name = "pumpkin" And version = "1.3.12.7" Then
-				; Keep anim time at 0
-			Else
-				SetAnimTime it\model,ReadFloat(f)
-			EndIf
+			SetAnimTime it\model,ReadFloat(f)
 		EndIf
 		
 		Local invSize% = ReadByte(f)
@@ -1853,13 +1847,7 @@ Function LoadGameQuick(file$)
 		
 		; Evil fucked up save compatibility hack
 		If it\itemtemplate\isAnim<>0 Then
-			If it\itemtemplate\name = "scp330" And version = "1.3.12.7" Then
-				SetAnimTime it\model,it\state + 1
-			ElseIf it\itemtemplate\name = "pumpkin" And version = "1.3.12.7" Then
-				; Keep anim time at 0
-			Else
-				SetAnimTime it\model,ReadFloat(f)
-			EndIf
+			SetAnimTime it\model,ReadFloat(f)
 		EndIf
 		
 		Local invSize% = ReadByte(f)
@@ -2084,7 +2072,7 @@ Function LoadSaveGames()
 	Dim VisibleSaveIndex%(SaveGameAmount + 1)
 	VisibleSaveAmount = 0
 	For i = 1 To SaveGameAmount
-		If (Not HideIncompatibleSaves) Lor SaveGameVersion(i - 1) = CompatibleNumber Lor SaveGameVersion(i - 1) = "1.3.12.7" Then
+		If (Not HideIncompatibleSaves) Lor SaveGameVersion(i - 1) = CompatibleNumber Then
 			VisibleSaveIndex(VisibleSaveAmount) = i - 1
 			VisibleSaveAmount = VisibleSaveAmount + 1
 		EndIf
