@@ -447,7 +447,7 @@ Global Mesh_MaxX#, Mesh_MaxY#, Mesh_MaxZ#
 Global Mesh_MagX#, Mesh_MagY#, Mesh_MagZ#
 
 ;player stats -------------------------------------------------------------------------------------------------------
-Global KillTimer#, KillAnim%, FallTimer#, DeathTimer#
+Global KillTimer#, PrevKillTimer#, KillAnim%, FallTimer#, DeathTimer#
 Global Sanity#, ForceMove#, ForceAngle#
 Global RestoreSanity%
 
@@ -2461,6 +2461,11 @@ While IsRunning
 			If (Not WearingNightVision) Then darkA = Max((1.0-SecondaryLightOn)*0.9, darkA)
 			
 			If KillTimer < 0 Then
+				If PrevKillTimer >= 0 And SelectedEnding = "" And SelectedDifficulty\permaDeath Then
+					DeleteFile(CurrentDir() + SavePath + CurrSave+".cbsav")
+					LoadSaveGames()
+				End If
+
 				InvOpen = False
 				SelectedItem = Null
 				SelectedScreen = Null
@@ -2469,13 +2474,16 @@ While IsRunning
 				KillTimer=KillTimer-(FPSfactor*0.8)
 				If KillTimer < - 360 Then 
 					MenuOpen = True 
-					If SelectedEnding <> "" Then EndingTimer = Min(KillTimer,-0.1)
+					If SelectedEnding <> "" Then
+						EndingTimer = Min(KillTimer,-0.1)
+					EndIf
 				EndIf
 				darkA = Max(darkA, Min(Abs(KillTimer / 400.0), 1.0))
 				If DeathTime < 0 Then DeathTime = PlayTime
 			Else
 				DeathTime = -1
 			EndIf
+			PrevKillTimer = KillTimer
 			
 			If FallTimer < 0 Then
 				CanSave = False
@@ -3106,10 +3114,6 @@ Function Kill()
 	If KillTimer >= 0 Then
 		KillAnim = Rand(0,1)
 		PlaySound_Strict(DamageSFX(0))
-		If SelectedDifficulty\permaDeath Then
-			DeleteFile(CurrentDir() + SavePath + CurrSave+".cbsav")
-			LoadSaveGames()
-		End If
 		
 		KillTimer = Min(-1, KillTimer)
 		PositionEntity(Head, EntityX(Camera, True), EntityY(Camera, True), EntityZ(Camera, True), True)
@@ -8973,6 +8977,7 @@ Function NullGame(playbuttonsfx%=True)
 	ShouldPlay = 0
 	
 	KillTimer = 0
+	PrevKillTimer = 0
 	FallTimer = 0
 	Stamina = 100
 	BlurTimer = 0

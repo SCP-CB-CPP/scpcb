@@ -686,6 +686,7 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             ResetEntity Head
 
             KillTimer = 0
+            PrevKillTimer = 0
             KillAnim = 0
             ;[End Block]
         Case "noclip","fly"

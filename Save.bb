@@ -1319,6 +1319,7 @@ Function LoadGameQuick(file$)
 	BlurTimer = 0
 	
 	KillTimer = 0
+	PrevKillTimer = 0
 	FallTimer = 0
 	MenuOpen = False
 	
