@@ -6810,7 +6810,7 @@ Function DetermineGiftItem.Items()
 
 	Local has714% = PlayerHasItem("scp714")
 	For n.NPCs = Each NPCs
-		If n\NPCtype = NPCtype173 And EntityDistance(n\Collider, Collider) < 2 Then
+		If n\NPCtype = NPCtype173 And n\Idle <> 3 And EntityDistance(n\Collider, Collider) < 2 Then
 			Return CreateItem("fineeyedrops", x, y, z)
 		Else If (Not has714) And n\NPCtype = NPCtype049 And EntityDistance(n\Collider, Collider) < 4 Then
 			it = FindItem("scp714")
