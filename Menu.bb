@@ -1636,7 +1636,7 @@ Function UpdateLauncher()
 
 	If SelectedGfxMode = -1 Then SelectedGfxMode = nativeGfxMode : SelectedAspectRatio = nativeAspectRatio
 
-	AppTitle "SCP - Containment Breach Launcher"
+	AppTitle I_Loc\Launcher_Title
 
 	Local quit% = False
 

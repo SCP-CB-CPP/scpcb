@@ -381,7 +381,7 @@ Global GameSaved%
 
 Global CanSave% = True
 
-AppTitle "SCP - Containment Breach v"+VersionNumber
+AppTitle Format(I_Loc\Menu_Title, VersionNumber)
 
 PlayStartupVideos()
 
