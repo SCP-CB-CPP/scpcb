@@ -7927,9 +7927,8 @@ Function DrawMenu()
 					MenuOpen = False
 					MainMenuOpen = True
 					MainMenuTab = 0
-					PrevSave = ""
+					PrevSave = CurrSave
 					CurrSave = ""
-					TimerStopped = True
 					FlushKeys()
 				EndIf
 				y= y + 80*MenuScale
