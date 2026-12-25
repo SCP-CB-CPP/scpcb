@@ -457,8 +457,6 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                 CreateConsoleMsg("Item not found.",255,150,0)
             Elseif itt\name = "cup"
                 CreateConsoleMsg("To spawn SCP-294 drinks, use the spawncup command.",255,150,0)
-            ElseIf itt\name = "musicbox" Lor itt\name = "scp2536-1" Then
-                CreateConsoleMsg("You wouldn't want to get coal for Christmas!")
             Else
                 CreateConsoleMsg(itt\displayname + " spawned.")
                 Local it.Items = CreateItem(itt\name, EntityX(Collider), EntityY(Camera,True), EntityZ(Collider))
@@ -471,8 +469,6 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                 CreateConsoleMsg("Item not found.",255,150,0)
             Elseif itt\name = "cup"
                 CreateConsoleMsg("To spawn SCP-294 drinks, use the spawncup command.",255,150,0)
-            ElseIf itt\name = "musicbox" Lor itt\name = "scp2536-1" Then
-                CreateConsoleMsg("You wouldn't want to get coal for Christmas!")
             Else
                 CreateConsoleMsg(itt\displayname + " given.")
                 it.Items = CreateItem(itt\name, EntityX(Collider), EntityY(Camera,True), EntityZ(Collider))

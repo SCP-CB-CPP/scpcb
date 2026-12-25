@@ -7576,10 +7576,7 @@ Function Console_SpawnNPC(c_input$, c_state$ = "")
 			If (Curr173\Idle = 3) Then Curr173\Idle = False
 		Case NPCType860, NPCtype939
 			CreateConsoleMsg(Console_NPCTypeToName(npcType, True) + " cannot be spawned with the console. Sorry!", 255, 0, 0) : Return
-		Case NPCtype2536
-			CreateConsoleMsg("You wouldn't want to get coal for Christmas!")
-			Return
-		Case NPCtypeTentacle
+		Case NPCtypeTentacle, NPCtype2536
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider), EntityZ(Collider))
 			RotateEntity(n\Collider, 0, EntityYaw(Camera), 0)
 		Default
