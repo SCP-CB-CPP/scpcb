@@ -161,10 +161,11 @@ Global Fullscreen% = GetOptionInt("graphics", "fullscreen")
 Global ShowFPS = GetOptionInt("graphics", "show FPS")
 
 Global WireframeState
+Global EventsEnabled% = GetOptionInt("general", "enable events") And (Not HasCLIFlag("noevents"))
 Global Date$ = Left(CurrentDate(), 6)
-Global IsBirthday = Date = "15 Apr" Lor HasCLIFlag("birthday")
-Global IsHalloween = Date = "31 Oct" Lor HasCLIFlag("halloween")
-Global IsChristmas = True ;Date = "24 Dec" Lor Date = "25 Dec" Lor Date = "06 Jan" Lor Date = "07 Jan" Lor HasCLIFlag("christmas")
+Global IsBirthday = EventsEnabled And Date = "15 Apr" Lor HasCLIFlag("birthday")
+Global IsHalloween = EventsEnabled And Date = "31 Oct" Lor HasCLIFlag("halloween")
+Global IsChristmas = EventsEnabled ; And (Date = "24 Dec" Lor Date = "25 Dec" Lor Date = "06 Jan" Lor Date = "07 Jan") Lor HasCLIFlag("christmas")
 Global BirthdayHat = False
 
 Global BorderlessWindowed% = GetOptionInt("graphics", "borderless windowed")
