@@ -8008,7 +8008,7 @@ Function LoadEntities()
 
 	If StaminaMeterIMG = 0 Then StaminaMeterIMG% = LoadImageHUDScaled("GFX\staminameter.png")
 
-	If Panel294 = 0 Then Panel294 = LoadImageHUDScaled("GFX\294panel.jpg")
+	If Panel294 = 0 Then Panel294 = LoadImage_Strict("GFX\294panel.jpg", MenuScale)
 
 	Load294()
 
@@ -10536,12 +10536,12 @@ Function Use294()
 	If PlayerRoom\SoundCHN<>0 Then temp = False
 	
 	Color 255, 255, 255
-	Text x+903*HUDScale, y+185*HUDScale, Right(Input294,13), True,True
+	Text x+903*MenuScale, y+185*MenuScale, Right(Input294,13), True,True
 	
 	If temp Then
 		If MouseHit1 Then
-			xtemp = Floor((ScaledMouseX()-x-Keyboard294X*HUDScale) / Keyboard294TileWidth / HUDScale)
-			ytemp = Floor((ScaledMouseY()-y-Keyboard294Y*HUDScale) / Keyboard294TileHeight / HUDScale)
+			xtemp = Floor((ScaledMouseX()-x-Keyboard294X*MenuScale) / Keyboard294TileWidth / MenuScale)
+			ytemp = Floor((ScaledMouseY()-y-Keyboard294Y*MenuScale) / Keyboard294TileHeight / MenuScale)
 			
 			temp = False
 			
