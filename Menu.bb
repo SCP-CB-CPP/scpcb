@@ -1174,6 +1174,89 @@ Function UpdateMainMenu()
 
 				DrawFrame(x, y, width, height)
 				
+				x = 740 * MenuScale
+				y = 366 * MenuScale
+				If UpdateModErrorCode <> 0
+					DrawFrame(x, y, 420 * MenuScale, 200 * MenuScale)
+					Color(255, 0, 0)
+					RowText(Format(I_Loc\Mods_UpdateFailed, GetWorkshopErrorCodeStr(UpdateModErrorCode)), x + 20 * MenuScale, y + 15 * MenuScale, 380 * MenuScale, 200 * MenuScale)
+					If DrawButton(x + 150 * MenuScale, y + 150 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\Menu_Ok, False) Then
+						UpdateModErrorCode = 0
+					EndIf
+				Else If ModUIState = 1 Then
+					DrawFrame(x, y, 420 * MenuScale, 305 * MenuScale)
+					RowText(I_Loc\Mods_UploadConfirm, x + 20 * MenuScale, y + 15 * MenuScale, 380 * MenuScale, 200 * MenuScale)
+					If DrawButton(x + 22.5 * MenuScale, y + 100 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\Menu_Yes, False) Then
+						WriteTagsToMod(SelectedMod)
+						SetSteamTags()
+						UploadMod(SelectedMod)
+						ModUIState = 0
+						SelectedMod = Null
+					EndIf
+					If DrawButton(x + 150 * MenuScale, y + 100 * MenuScale, 125 * MenuScale, 30 * MenuScale, I_Loc\Mods_Viewterms, False) Then
+						ExecFile("https://steamcommunity.com/sharedfiles/workshoplegalagreement")
+					EndIf
+					If DrawButton(x + (320 - 22.5) * MenuScale, y + 100 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\Menu_No, False) Then
+						WriteTagsToMod(SelectedMod)
+						ModUIState = 0
+						SelectedMod = Null
+					EndIf
+					DrawTagSelection(x + 10 * MenuScale, y + 160 * MenuScale, 380 * MenuScale)
+				Else If ModUIState = 2 Then
+					DrawFrame(x, y, 420 * MenuScale, 355 * MenuScale)
+					RowText(I_Loc\Mods_UpdateConfirm, x + 20 * MenuScale, y + 15 * MenuScale, 400 * MenuScale, 200 * MenuScale)
+					ModChangelog = InputBox(x + 20 * MenuScale, y + 80 * MenuScale, 380 * MenuScale, 30 * MenuScale, ModChangelog, 99)
+					Text(x + 20 * MenuScale, y + 125 * MenuScale, I_Loc\Mods_Keepdesc)
+					ShouldKeepModDescription = DrawTick(x + 325 * MenuScale, y + 121 * MenuScale, ShouldKeepModDescription)
+					If DrawButton(x + 50 * MenuScale, y + 155 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\Menu_Yes, False) Then
+						WriteTagsToMod(SelectedMod)
+						SetSteamTags()
+						UpdateMod(SelectedMod, ModChangelog)
+						ModChangelog = ""
+						ModUIState = 0
+						SelectedMod = Null
+					EndIf
+					If DrawButton(x + 250 * MenuScale, y + 155 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\Menu_No, False) Then
+						WriteTagsToMod(SelectedMod)
+						ModChangelog = ""
+						ModUIState = 0
+						SelectedMod = Null
+					EndIf
+					DrawTagSelection(x + 10 * MenuScale, y + 210 * MenuScale, 400 * MenuScale)
+				Else
+					If DrawButton(x + 10 * MenuScale, y, 150 * MenuScale, 30 * MenuScale, I_Loc\Mods_Toggleall, False, False, UpdatingMod<>Null) Then
+						Local shouldBe% = False
+						For m.Mods = Each Mods
+							If Not m\IsActive Then shouldBe = True : Exit
+						Next
+						For m.Mods = Each Mods
+							If m\IsActive <> shouldBe Then
+								m\IsActive = shouldBe
+								If m\RequiresReload Then ModsDirty = True
+							EndIf
+						Next
+					EndIf
+					y = y + 40 * MenuScale
+
+					If DrawButton(x + 10 * MenuScale, y, 150 * MenuScale, 30 * MenuScale, I_Loc\Mods_Reloadmods, False, False, UpdatingMod<>Null) Then
+						SerializeMods()
+						ReloadMods()
+					EndIf
+					y = y + 40 * MenuScale
+
+					If DrawButton(x + 10 * MenuScale, y, 150 * MenuScale, 30 * MenuScale, I_Loc\Mods_Reloadgame, False, False, UpdatingMod<>Null) Then
+						SerializeMods()
+						Restart()
+						Return
+					EndIf
+					y = y + 40 * MenuScale
+
+					If DrawButton(x + 10 * MenuScale, y, 150 * MenuScale, 50 * MenuScale, "", False, False, UpdatingMod<>Null) Then
+						ExecFile("Mods")
+					EndIf
+					RowText(I_Loc\Mods_Openlocal, x + 10 * MenuScale, y + 10 * MenuScale, 150 * MenuScale, (50 - 15) * MenuScale, True)
+				EndIf
+
 				x = 159 * MenuScale
 				y = 286 * MenuScale
 				
@@ -1231,7 +1314,7 @@ Function UpdateMainMenu()
 					i% = ModCount
 					If (i Mod EntriesPerPage) <> 0 Then i = i - (i Mod EntriesPerPage) + EntriesPerPage
 					Local drawn% = 0
-					Local m.Mods = Last Mods
+					m.Mods = Last Mods
 					Repeat
 						Local nextM.Mods = Before m
 						If i <= (EntriesPerPage+(EntriesPerPage*CurrLoadGamePage)) Then
@@ -1354,89 +1437,6 @@ Function UpdateMainMenu()
 						If i <= ModCount Then m = nextM
 						i = i - 1
 					Until i <= 0 Lor drawn => EntriesPerPage
-
-					x = 740 * MenuScale
-					y = 366 * MenuScale
-					If UpdateModErrorCode <> 0
-						DrawFrame(x, y, 420 * MenuScale, 200 * MenuScale)
-						Color(255, 0, 0)
-						RowText(Format(I_Loc\Mods_UpdateFailed, GetWorkshopErrorCodeStr(UpdateModErrorCode)), x + 20 * MenuScale, y + 15 * MenuScale, 380 * MenuScale, 200 * MenuScale)
-						If DrawButton(x + 150 * MenuScale, y + 150 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\Menu_Ok, False) Then
-							UpdateModErrorCode = 0
-						EndIf
-					Else If ModUIState = 1 Then
-						DrawFrame(x, y, 420 * MenuScale, 305 * MenuScale)
-						RowText(I_Loc\Mods_UploadConfirm, x + 20 * MenuScale, y + 15 * MenuScale, 380 * MenuScale, 200 * MenuScale)
-						If DrawButton(x + 22.5 * MenuScale, y + 100 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\Menu_Yes, False) Then
-							WriteTagsToMod(SelectedMod)
-							SetSteamTags()
-							UploadMod(SelectedMod)
-							ModUIState = 0
-							SelectedMod = Null
-						EndIf
-						If DrawButton(x + 150 * MenuScale, y + 100 * MenuScale, 125 * MenuScale, 30 * MenuScale, I_Loc\Mods_Viewterms, False) Then
-							ExecFile("https://steamcommunity.com/sharedfiles/workshoplegalagreement")
-						EndIf
-						If DrawButton(x + (320 - 22.5) * MenuScale, y + 100 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\Menu_No, False) Then
-							WriteTagsToMod(SelectedMod)
-							ModUIState = 0
-							SelectedMod = Null
-						EndIf
-						DrawTagSelection(x + 10 * MenuScale, y + 160 * MenuScale, 380 * MenuScale)
-					Else If ModUIState = 2 Then
-						DrawFrame(x, y, 420 * MenuScale, 355 * MenuScale)
-						RowText(I_Loc\Mods_UpdateConfirm, x + 20 * MenuScale, y + 15 * MenuScale, 400 * MenuScale, 200 * MenuScale)
-						ModChangelog = InputBox(x + 20 * MenuScale, y + 80 * MenuScale, 380 * MenuScale, 30 * MenuScale, ModChangelog, 99)
-						Text(x + 20 * MenuScale, y + 125 * MenuScale, I_Loc\Mods_Keepdesc)
-						ShouldKeepModDescription = DrawTick(x + 325 * MenuScale, y + 121 * MenuScale, ShouldKeepModDescription)
-						If DrawButton(x + 50 * MenuScale, y + 155 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\Menu_Yes, False) Then
-							WriteTagsToMod(SelectedMod)
-							SetSteamTags()
-							UpdateMod(SelectedMod, ModChangelog)
-							ModChangelog = ""
-							ModUIState = 0
-							SelectedMod = Null
-						EndIf
-						If DrawButton(x + 250 * MenuScale, y + 155 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\Menu_No, False) Then
-							WriteTagsToMod(SelectedMod)
-							ModChangelog = ""
-							ModUIState = 0
-							SelectedMod = Null
-						EndIf
-						DrawTagSelection(x + 10 * MenuScale, y + 210 * MenuScale, 400 * MenuScale)
-					Else
-						If DrawButton(x + 10 * MenuScale, y, 150 * MenuScale, 30 * MenuScale, I_Loc\Mods_Toggleall, False, False, UpdatingMod<>Null) Then
-							Local shouldBe% = False
-							For m.Mods = Each Mods
-								If Not m\IsActive Then shouldBe = True : Exit
-							Next
-							For m.Mods = Each Mods
-								If m\IsActive <> shouldBe Then
-									m\IsActive = shouldBe
-									If m\RequiresReload Then ModsDirty = True
-								EndIf
-							Next
-						EndIf
-						y = y + 40 * MenuScale
-
-						If DrawButton(x + 10 * MenuScale, y, 150 * MenuScale, 30 * MenuScale, I_Loc\Mods_Reloadmods, False, False, UpdatingMod<>Null) Then
-							SerializeMods()
-							ReloadMods()
-						EndIf
-						y = y + 40 * MenuScale
-
-						If DrawButton(x + 10 * MenuScale, y, 150 * MenuScale, 30 * MenuScale, I_Loc\Mods_Reloadgame, False, False, UpdatingMod<>Null) Then
-							SerializeMods()
-							Restart()
-							Return
-						EndIf
-						y = y + 40 * MenuScale
-
-						If DrawButton(x + 10 * MenuScale, y, 150 * MenuScale, 50 * MenuScale, "", False, False, UpdatingMod<>Null) Then
-							ExecFile("Mods")
-						EndIf
-						RowText(I_Loc\Mods_Openlocal, x + 10 * MenuScale, y + 10 * MenuScale, 150 * MenuScale, (50 - 15) * MenuScale, True)
-					EndIf
 				EndIf
 
 		End Select
