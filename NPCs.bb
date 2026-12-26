@@ -1732,6 +1732,7 @@ Function UpdateNPCs()
 				;n\state = the "main state" of the NPC
 				;n\state2 = attacks the player when the value is above 0.0
 				;n\state3 = timer for updating the path again
+				;n\LastDist = take-off timer for hazmat suit and SCP-714
 				
 				prevFrame# = n\Frame
 				
@@ -1812,18 +1813,18 @@ Function UpdateNPCs()
 									
 									If dist < 0.5 Then
 										If WearingHazmat>0 Then
-											BlurTimer = BlurTimer+FPSfactor*2.5
-											If BlurTimer>250 And BlurTimer-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
+											n\LastDist = n\LastDist+FPSfactor*2.5
+											If n\LastDist>250 And n\LastDist-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
 												If n\SoundChn2 <> 0 Then StopChannel(n\SoundChn2)
 												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\TakeOffHazmat.ogg"),Camera,n\obj)
 												n\PrevState=3
-											ElseIf BlurTimer => 500
+											ElseIf n\LastDist => 500
 												For i = 0 To MaxItemAmount-1
 													If Inventory(i)<>Null Then
 														If Inventory(i)\itemtemplate\group = "hazmat" And WearingHazmat<3 Then
 															If Inventory(i)\state2 < 3 Then
 																Inventory(i)\state2 = Inventory(i)\state2 + 1
-																BlurTimer = 260.0
+																n\LastDist = 260.0
 																CameraShake = 2.0
 															Else
 																RemoveItem(Inventory(i))
@@ -1834,12 +1835,12 @@ Function UpdateNPCs()
 												Next
 											EndIf
 										ElseIf Wearing714 Then
-											BlurTimer = BlurTimer+FPSfactor*2.5
-											If BlurTimer>250 And BlurTimer-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
+											n\LastDist = n\LastDist+FPSfactor*2.5
+											If n\LastDist>250 And n\LastDist-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
 												If n\SoundChn2 <> 0 Then StopChannel(n\SoundChn2)
 												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\714Equipped.ogg"),Camera,n\obj)
 												n\PrevState=3
-											ElseIf BlurTimer => 500
+											ElseIf n\LastDist => 500
 												For i = 0 To MaxItemAmount-1
 													If Inventory(i)<>Null And Inventory(i)\Picked = 2 And Inventory(i)\itemtemplate\name = "scp714" Then
 														RemoveItem(Inventory(i))
@@ -1867,6 +1868,7 @@ Function UpdateNPCs()
 												n\State = 3
 											EndIf										
 										EndIf
+										BlurTimer = Max(BlurTimer, n\LastDist)
 									Else
 										n\CurrSpeed = CurveValue(n\Speed, n\CurrSpeed, 20.0)
 										MoveEntity n\Collider, 0, 0, n\CurrSpeed * FPSfactor	
@@ -2223,6 +2225,8 @@ Function UpdateNPCs()
 				n\LastSeen = Max(n\LastSeen-FPSfactor,0)
 				
 				n\State2 = Max(n\State2-FPSfactor,0)
+
+				n\LastDist = Max(n\LastDist-FPSfactor,0)
 				
 				;[End Block]
 			Case NPCtypeZombie
