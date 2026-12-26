@@ -143,7 +143,7 @@ Function CanUseItem%(item.Items)
         Return True
     EndIf
 
-    For n% = 0 To MaxItemAmount-1
+    For n% = 0 To PlayerInventory\Size-1
         Local it.Items = Inventory(n)
         If it <> Null And it\Picked = 2 And it\itemtemplate\bodyregion <> Null And (it\itemtemplate\bodyregion\Slots And conflict) <> 0 And it\itemtemplate\bodyregion\AllowMultiple = False Then
 			If it\itemtemplate = item\itemtemplate Lor (it\itemtemplate\group <> "" And it\itemtemplate\group = item\itemtemplate\group) Then

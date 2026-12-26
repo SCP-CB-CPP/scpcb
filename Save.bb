@@ -405,7 +405,7 @@ Function SaveGame(file$)
 		
 		If SelectedItem = it Then WriteByte f, 1 Else WriteByte f, 0
 		Local ItemFound% = False
-		For i = 0 To MaxItemAmount - 1
+		For i = 0 To PlayerInventory\Size - 1
 			If Inventory(i) = it Then ItemFound = True : Exit
 		Next
 		If ItemFound Then WriteByte f, i Else WriteByte f, 66
@@ -1048,7 +1048,7 @@ Function LoadGame(file$)
 		
 		nt = ReadByte(f)
 		If nt < 66
-			Inventory(nt) = it
+			SetInventory(nt, it)
 			ItemAmount = ItemAmount + 1
 		EndIf
 		
@@ -1756,7 +1756,7 @@ Function LoadGameQuick(file$)
 		
 		nt = ReadByte(f)
 		If nt < 66
-			Inventory(nt) = it
+			SetInventory(nt, it)
 			ItemAmount = ItemAmount + 1
 		EndIf
 		

@@ -3679,7 +3679,7 @@ Function MovePlayer()
 		EndIf
 	EndIf
 	
-	For i = 0 To MaxItemAmount-1
+	For i = 0 To PlayerInventory\Size-1
 		If Inventory(i)<>Null Then
 			If Inventory(i)\itemtemplate\name = "finevest" Then
 				Stamina = Min(Stamina, 60)
@@ -4169,7 +4169,7 @@ Function UpdateWearableOverlays()
 			Case HARD
 				lifeTime = 2 * 60 * 70
 		End Select
-		For i% = 0 To MaxItemAmount - 1
+		For i% = 0 To PlayerInventory\Size - 1
 			Local it.Items = Inventory(i)
 			If it = Null Lor it\itemtemplate\name <> "pumpkin" Lor it\state < 0 Then Continue
 			If it\state < lifeTime / 2 And it\state + FPSfactor >= lifeTime / 2 Then
@@ -4611,7 +4611,7 @@ Function DrawGUI()
 		Local height% = 70 * HUDScale
 		spacing% = 35 * HUDScale
 		
-		x = GraphicWidth / 2 - (width * MaxItemAmount /2 + spacing * (MaxItemAmount / 2 - 1)) / 2
+		x = GraphicWidth / 2 - (width * PlayerInventory\Size /2 + spacing * (PlayerInventory\Size / 2 - 1)) / 2
 		y = GraphicHeight / 2 - (height * OtherSize /5 + height * (OtherSize / 5 - 1)) / 2;height
 		
 		ItemAmount = 0
@@ -4682,7 +4682,7 @@ Function DrawGUI()
 			If tempX = 5 Then 
 				tempX=0
 				y = y + height*2 
-				x = GraphicWidth / 2 - (width * MaxItemAmount /2 + spacing * (MaxItemAmount / 2 - 1)) / 2
+				x = GraphicWidth / 2 - (width * PlayerInventory\Size /2 + spacing * (PlayerInventory\Size / 2 - 1)) / 2
 			EndIf
 		Next
 		
@@ -4764,12 +4764,34 @@ Function DrawGUI()
 		width% = 70 * HUDScale
 		height% = 70 * HUDScale
 		spacing% = 35 * HUDScale
-		
-		x = GraphicWidth / 2 - (width * MaxItemAmount /2 + spacing * (MaxItemAmount / 2 - 1)) / 2
-		y = GraphicHeight / 2 - (height * MaxItemAmount /5 + height * (MaxItemAmount / 5 - 1)) / 2
-		
+
+		Local rows% = 1
+		Local rowDiff# = INFINITY
+		For n% = 2 To PlayerInventory\Size / 4
+			If PlayerInventory\Size Mod n <> 0 Then Continue
+			Local diff# = Abs((n / (PlayerInventory\Size / Float(n))) - (2.0 / 5))
+			If diff < rowDiff Then
+				rowDiff = diff
+				rows = n
+			EndIf
+		Next
+		; Can't find non-jagged layout, find the most accurate jagged one.
+		If rowDiff = INFINITY
+			For n% = 1 To PlayerInventory\Size / 4
+				diff# = Abs((n / (PlayerInventory\Size / Float(n))) - (2.0 / 5))
+				If diff < rowDiff Then
+					rowDiff = diff
+					rows = n
+				EndIf
+			Next
+		EndIf
+		Local columns = (PlayerInventory\Size + rows - 1) / rows
+
+		x = GraphicWidth / 2 - (width * columns + spacing * (columns - 1)) / 2
+		y = GraphicHeight / 2 - (height * rows + height * (rows - 1)) / 2
+
 		ItemAmount = 0
-		For  n% = 0 To MaxItemAmount - 1
+		For  n% = 0 To PlayerInventory\Size - 1
 			isMouseOn% = False
 			If ScaledMouseX() > x And ScaledMouseX() < x + width Then
 				If ScaledMouseY() > y And ScaledMouseY() < y + height Then
@@ -4856,7 +4878,7 @@ Function DrawGUI()
 											InvOpen = False
 											DoubleClick = False
 										Else
-											Inventory(n) = newItem
+											SetInventory(n, newItem)
 											newItem\Picked = True
 											newItem\itemtemplate\found = True
 											HideEntity(newItem\collider)
@@ -4884,21 +4906,26 @@ Function DrawGUI()
 				ItemAmount=ItemAmount+1
 			Else
 				If isMouseOn And MouseHit1 Then
-					For z% = 0 To MaxItemAmount - 1
+					For z% = 0 To PlayerInventory\Size - 1
 						If Inventory(z) = SelectedItem Then
-							Inventory(z) = Null
+							SetInventory(z, Null)
 							Exit
 						EndIf
 					Next
-					Inventory(n) = SelectedItem
+					SetInventory(n, SelectedItem)
 				End If
 				
 			EndIf					
 			
 			x=x+width + spacing
-			If n = 4 Then 
+			If (n+1) Mod columns = 0 Then 
 				y = y + height*2 
-				x = GraphicWidth / 2 - (width * MaxItemAmount /2 + spacing * (MaxItemAmount / 2 - 1)) / 2
+				If rows * columns = PlayerInventory\Size Lor n + 2 <= columns * (rows - 1) Then
+					x = GraphicWidth / 2 - (width * columns + spacing * (columns - 1)) / 2
+				Else
+					Local lastColumns% = PlayerInventory\Size Mod columns
+					x = GraphicWidth / 2 - (width * lastColumns + spacing * (lastColumns - 1)) / 2
+				EndIf
 			EndIf
 		Next
 		
@@ -4931,13 +4958,13 @@ Function DrawGUI()
 					MoveMouse viewport_center_x, viewport_center_y
 				Else
 					If Inventory(MouseSlot) = Null Then
-						For z% = 0 To MaxItemAmount - 1
+						For z% = 0 To PlayerInventory\Size - 1
 							If Inventory(z) = SelectedItem Then
-								Inventory(z) = Null
+								SetInventory(z, Null)
 								Exit
 							EndIf
 						Next
-						Inventory(MouseSlot) = SelectedItem
+						SetInventory(MouseSlot, SelectedItem)
 						SelectedItem = Null
 					ElseIf Inventory(MouseSlot) <> SelectedItem
 						If CombineItems\Subscribers > 0 Then
@@ -4966,9 +4993,9 @@ Function DrawGUI()
 													SetAnimTime Inventory(MouseSlot)\model,0.0
 													Inventory(MouseSlot)\invimg = Inventory(MouseSlot)\itemtemplate\invimg
 													
-													For ri% = 0 To MaxItemAmount - 1
+													For ri% = 0 To PlayerInventory\Size - 1
 														If Inventory(ri) = SelectedItem Then
-															Inventory(ri) = Null
+															SetInventory(ri, Null)
 															PlayPickSound(SelectedItem)
 															Exit
 														EndIf
@@ -5011,9 +5038,9 @@ Function DrawGUI()
 													EndIf
 													Inventory(MouseSlot)\invimg = Inventory(MouseSlot)\itemtemplate\invimg
 													
-													For ri% = 0 To MaxItemAmount - 1
+													For ri% = 0 To PlayerInventory\Size - 1
 														If Inventory(ri) = SelectedItem Then
-															Inventory(ri) = Null
+															SetInventory(ri, Null)
 															PlayPickSound(SelectedItem)
 															Exit
 														EndIf
@@ -5581,8 +5608,8 @@ Function DrawGUI()
 						Else
 							it.Items = CreateItem("emptycup", 0,0,0)
 							it\Picked = True
-							For i = 0 To MaxItemAmount-1
-								If Inventory(i)=SelectedItem Then Inventory(i) = it : Exit
+							For i = 0 To PlayerInventory\Size-1
+								If Inventory(i)=SelectedItem Then SetInventory(i, it) : Exit
 							Next					
 							
 							RemoveItem(SelectedItem)						
@@ -6974,7 +7001,7 @@ Function DetermineGiftItem.Items()
 
 	If SecondaryLightOn <= 0.5 Then
 		Local hasNvg% = 0, hasChargedNvg% = 0
-		For i%=0 To MaxItemAmount-1
+		For i%=0 To PlayerInventory\Size-1
 			If Inventory(i) <> Null And Inventory(i)\itemtemplate\group = "nvg" Then
 				hasNvg = 1
 				If Inventory(i)\state > 0 Then
@@ -7029,9 +7056,9 @@ Function DetermineGiftItem.Items()
 	EndIf
 
 	If PlayerRoom\RoomTemplate\name = "room2cafeteria" Then
-		For i%=0 To MaxItemAmount-1
+		For i%=0 To PlayerInventory\Size-1
 			If Inventory(i) = Null Then
-				Inventory(i) = CreateItem("25ct", x, y, z)
+				SetInventory(i, CreateItem("25ct", x, y, z))
 				Inventory(i)\Picked = True
 				HideEntity(Inventory(i)\collider)
 			EndIf
@@ -7051,7 +7078,7 @@ Function DetermineGiftItem.Items()
 		Return CreateItem("scp420j", x, y, z)
 	EndIf
 
-	For i% = 0 To MaxItemAmount - 1
+	For i% = 0 To PlayerInventory\Size - 1
 		If Inventory(i) = Null Then Continue
 		Local g$ = Inventory(i)\itemtemplate\group
 		If (g = "nvg" Lor g = "radio" Lor g = "nav") And Inventory(i)\state = 0 Then
@@ -8831,7 +8858,7 @@ Function InitNewGame()
 			it\Picked = True
 			it\Dropped = -1
 			it\itemtemplate\found=True
-			Inventory(0) = it
+			SetInventory(0, it)
 			HideEntity(it\collider)
 			EntityParent(it\collider, 0)
 			ItemAmount = ItemAmount + 1
@@ -8839,7 +8866,7 @@ Function InitNewGame()
 			it\Picked = True
 			it\Dropped = -1
 			it\itemtemplate\found=True
-			Inventory(1) = it
+			SetInventory(1, it)
 			HideEntity(it\collider)
 			EntityParent(it\collider, 0)
 			ItemAmount = ItemAmount + 1
@@ -9159,8 +9186,8 @@ Function NullGame(playbuttonsfx%=True)
 
 	SelectedItem = Null
 	
-	For i = 0 To MaxItemAmount - 1
-		Inventory(i) = Null
+	For i = 0 To PlayerInventory\Size - 1
+		SetInventory(i, Null)
 	Next
 	SelectedItem = Null
 	
@@ -10973,7 +11000,7 @@ Function UpdateMTF%()
 		ElseIf MTFtimer > 20000+(70*60) And MTFtimer < 25000
 			If PlayerInReachableRoom()
 				;If the player has an SCP in their inventory play special voice line.
-				For i = 0 To MaxItemAmount-1
+				For i = 0 To PlayerInventory\Size-1
 					If Inventory(i) <> Null Then
 						If Instr(Inventory(i)\itemtemplate\name, "scp") = 1 Then
 							PlayAnnouncement("SFX\Character\MTF\ThreatAnnouncPossession.ogg")
@@ -11839,7 +11866,7 @@ Function RenderWorld2()
 	Local hasBattery% = 2
 	Local power% = 0
 	If (WearingNightVision=1) Or (WearingNightVision=2)
-		For i% = 0 To MaxItemAmount - 1
+		For i% = 0 To PlayerInventory\Size - 1
 			If (Inventory(i)<>Null) Then
 				If (WearingNightVision = 1 And Inventory(i)\itemtemplate\name = "nvgoggles") Or (WearingNightVision = 2 And Inventory(i)\itemtemplate\name = "supernv") Then
 					Inventory(i)\state = Max(0, Inventory(i)\state - (FPSfactor * (0.02 * WearingNightVision)))

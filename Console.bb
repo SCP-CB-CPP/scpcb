@@ -493,6 +493,26 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             Else
                 CreateConsoleMsg("Drink not found.", 255, 150, 0)
             EndIf
+        Case "clearinv"
+            For i% = 0 To PlayerInventory\Size - 1
+                If Inventory(i) <> Null Then
+                    RemoveItem(Inventory(i))
+                EndIf
+            Next
+            CreateConsoleMsg("Cleared inventory.")
+        Case "setinvsize"
+            Local newSize% = Int(Right(cmd, Len(cmd) - Instr(cmd, " ")))
+            If newSize > MAX_INVENTORY_SLOTS Then
+                CreateConsoleMsg("Inventory size cannot exceed " + Str(MAX_INVENTORY_SLOTS), 255, 150, 0)
+                Return
+            EndIf
+            For i% = PlayerInventory\Size - 1 To newSize Step -1
+                If Inventory(i) <> Null Then
+                    RemoveItem(Inventory(i))
+                EndIf
+            Next
+            PlayerInventory\Size = newSize
+            CreateConsoleMsg("Set inventory size to " + Str(newSize) + ".")
         Case "wireframe"
             ;[Block]
             StrTemp$ = Lower(Right(cmd, Len(cmd) - Instr(cmd, " ")))

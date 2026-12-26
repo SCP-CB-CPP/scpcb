@@ -1845,7 +1845,7 @@ Function UpdateNPCs()
 												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\TakeOffHazmat.ogg"),Camera,n\obj)
 												n\PrevState=3
 											ElseIf n\LastDist => 500
-												For i = 0 To MaxItemAmount-1
+												For i = 0 To PlayerInventory\Size-1
 													If Inventory(i)<>Null Then
 														If Inventory(i)\itemtemplate\group = "hazmat" And WearingHazmat<3 Then
 															If Inventory(i)\state2 < 3 Then
@@ -1867,7 +1867,7 @@ Function UpdateNPCs()
 												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\714Equipped.ogg"),Camera,n\obj)
 												n\PrevState=3
 											ElseIf n\LastDist => 500
-												For i = 0 To MaxItemAmount-1
+												For i = 0 To PlayerInventory\Size-1
 													If Inventory(i)<>Null And Inventory(i)\Picked = 2 And Inventory(i)\itemtemplate\name = "scp714" Then
 														RemoveItem(Inventory(i))
 													EndIf
@@ -3533,7 +3533,7 @@ Function UpdateNPCs()
 									If ForestNPCData[2]=0
 										Local docchance% = 0
 										Local docamount% = 0
-										For i = 0 To MaxItemAmount-1
+										For i = 0 To PlayerInventory\Size-1
 											If Inventory(i)<>Null
 												If Instr(Inventory(i)\itemtemplate\name, "log") = 1 Then
 													;860,850,830,800
