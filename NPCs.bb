@@ -5214,6 +5214,7 @@ Function UpdateNPCs()
 									EndIf
 								Next
 								If closest <> Null And closest\room\RoomTemplate\Name <> "room2storage" Then
+									ShowEntity(n\Collider)
 									PositionEntity(n\Collider, EntityX(closest\obj, True), EntityY(closest\obj, True) + 0.25, EntityZ(closest\obj, True))
 									PointEntity(n\Collider, Collider)
 									RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
@@ -5228,8 +5229,6 @@ Function UpdateNPCs()
 									Else
 										MoveEntity(n\Collider, 0, 0, closestDist - 1)
 									EndIf
-									PointEntity(n\Collider, Collider)
-									RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
 									n\State = 0
 								EndIf
 							EndIf
@@ -5239,17 +5238,19 @@ Function UpdateNPCs()
 						n\State2 = n\State2 + FPSfactor / 70 / 2
 					Case 0
 						n\Reload = RoomScale
-						If LinePick(EntityX(n\obj), EntityY(n\obj), EntityZ(n\obj), 0, -1, 0) Then
+						If LinePick(EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider), 0, -1.2, 0) Then
 							PositionEntity(n\Collider, EntityX(n\Collider), PickedY() + 0.2, EntityZ(n\Collider))
 						EndIf
-						If LinePick(EntityX(n\obj), EntityY(n\collider), EntityZ(n\obj), 0, MeshHeight(n\obj) * RoomScale, 0, 0.01) Then
-							n\Reload = Min(RoomScale, (PickedY() - EntityY(n\collider)) / MeshHeight(n\obj))
+						If LinePick(EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider), 0, MeshHeight(n\obj) * RoomScale, 0, 0.01) Then
+							n\Reload = Min(RoomScale, (PickedY() - EntityY(n\Collider)) / MeshHeight(n\obj))
 						EndIf
 
 						If n\Reload / RoomScale < 0.6 Then
 							n\State = -1
 						Else
 							LightVolume = -1.25
+							PointEntity(n\Collider, Collider)
+							RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
 							it.Items = CreateItem("scp2536-1", EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider))
 							RotateEntity(it\collider, 0, EntityYaw(n\Collider), 0)
 							MoveEntity(it\collider, 0, 0, 0.5)
@@ -5356,7 +5357,7 @@ Function UpdateNPCs()
 					HideEntity(n\obj)
 					HideEntity(n\Collider)
 					n\HideFromNVG = True
-				Else
+				ElseIf n\State > 0 Then
 					ShowEntity(n\obj)
 					ShowEntity(n\Collider)
 					n\HideFromNVG = False
