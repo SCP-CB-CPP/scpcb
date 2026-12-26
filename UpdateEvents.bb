@@ -10096,7 +10096,7 @@ End Function
 
 Global Use914Triggerbox% = False
 
-Function IsIn914Input(r.Rooms, x#, y#, z#)
+Function IsIn914Input%(r.Rooms, x#, y#, z#)
 	If Use914Triggerbox Then
 		Return CheckTriggers(r, x, y, z) = "914input"
 	Else

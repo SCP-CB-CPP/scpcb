@@ -540,11 +540,11 @@ Function RegisterDoor()
     RegisterGlobalFunction("void UpdateAll()", @UpdateDoors)
 
     RegisterGlobalFunction("void ActivateKeyCardMessageCooldown()", @ActivateKeyCardMsgCooldown)
-    RegisterGlobalFunction("void HasKeyCardMessage()", @HasKeyCardMsg)
+    RegisterGlobalFunction("bool HasKeyCardMessage()", @HasKeyCardMsg)
     RegisterGlobalProperty("int KeyCardMessageCooldownUntilMillis", &KeyCardMsgCooldown)
 
     RegisterGlobalFunction("void ActivateScannerMessageCooldown()", @ActivateScannerMsgCooldown)
-    RegisterGlobalFunction("void HasScannerMessage()", @HasScannerMsg)
+    RegisterGlobalFunction("bool HasScannerMessage()", @HasScannerMsg)
     RegisterGlobalProperty("int ScannerMessageCooldownUntilMillis", &ScannerMsgCooldown)
     SetDefaultNamespace(ns)
 End Function
@@ -644,6 +644,8 @@ Function RegisterRoomTemplate()
 End Function
 
 Function RegisterWayPoint()
+    RegisterTypeConstructor("Waypoint", "Waypoint@+ f(float x, float y, float z, Door@ door, Room@ room)", @CreateWaypoint)
+
     RegisterTypeField("Waypoint", "B3D::Pivot@ Object", %WayPoints\obj)
     RegisterTypeField("Waypoint", "Door@ Door", %WayPoints\door)
     RegisterTypeField("Waypoint", "Room@ Room", %WayPoints\room)
@@ -654,11 +656,6 @@ Function RegisterWayPoint()
     RegisterTypeField("Waypoint", "float GCost", %WayPoints\Gcost)
     RegisterTypeField("Waypoint", "float HCost", %WayPoints\Hcost)
     RegisterTypeField("Waypoint", "Waypoint@ Parent", %WayPoints\parent)
-
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Waypoint") Else SetDefaultNamespace("Waypoint")
-    RegisterGlobalFunction("Waypoint@+ f(float x, float y, float z, Door@ door, Room@ room)", @CreateWaypoint)
-    SetDefaultNamespace(ns)
 End Function
 
 Function RegisterTriggerbox()
@@ -811,7 +808,6 @@ Function RegisterNPC()
 
     RegisterTypeField("NPC", "Sound@ Sound", %NPCs\Sound)
     RegisterTypeField("NPC", "B3D::Channel@ Channel", %NPCs\SoundChn)
-    RegisterTypeField("NPC", "float SoundTimer", %NPCs\SoundTimer)
 
     RegisterTypeField("NPC", "Sound@ Sound2", %NPCs\Sound2)
     RegisterTypeField("NPC", "B3D::Channel@ Channel2", %NPCs\SoundChn2)
@@ -852,7 +848,6 @@ Function RegisterNPC()
     RegisterTypeField("NPC", "float GravityMultiplier", %NPCs\GravityMult)
     RegisterTypeField("NPC", "float MaxGravity", %NPCs\MaxGravity)
 
-    RegisterTypeField("NPC", "int MTFVariant", %NPCs\MTFVariant)
     RegisterTypeField("NPC", "NPC@ MTFLeader", %NPCs\MTFLeader)
     RegisterTypeField("NPC", "int IsDead", %NPCs\IsDead)
     RegisterTypeField("NPC", "float BlinkTimer", %NPCs\BlinkTimer)
@@ -1407,7 +1402,7 @@ Function RegisterEvent()
     RegisterGlobalFunction("void UpdateAll()", @UpdateEvents)
     RegisterGlobalFunction("void UpdateDimension1499()", @UpdateDimension1499)
     RegisterGlobalFunction("void UpdateEndings()", @UpdateEndings)
-    RegisterGlobalFunction("void IsIn914Input(Room@ room, float x, float y, float z)", @IsIn914Input)
+    RegisterGlobalFunction("bool IsIn914Input(Room@ room, float x, float y, float z)", @IsIn914Input)
 
     SetDefaultNamespace(ns)
 End Function

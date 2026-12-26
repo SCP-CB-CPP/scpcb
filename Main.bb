@@ -1844,7 +1844,7 @@ Function ActivateKeyCardMsgCooldown()
 	KeyCardMsgCooldown = MilliSecs() + 4000
 End Function
 
-Function HasKeyCardMsg()
+Function HasKeyCardMsg%()
 	Return MilliSecs() <= KeyCardMsgCooldown
 End Function
 
@@ -1853,7 +1853,7 @@ Function ActivateScannerMsgCooldown()
 	ScannerMsgCooldown = MilliSecs() + 7000
 End Function
 
-Function HasScannerMsg()
+Function HasScannerMsg%()
 	Return MilliSecs() <= ScannerMsgCooldown
 End Function
 

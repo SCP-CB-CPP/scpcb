@@ -5713,7 +5713,7 @@ Function FillRoom(r.Rooms)
 			PositionEntity(r\Objects[17], -5 / RoomScale, 0.5 / RoomScale, 6.5 / RoomScale)
 		Case "halloweenpd"
 			Local count% = 0
-			Local tempIt.TempItems = r\RoomTemplate\FirstTempItem
+			tempIt.TempItems = r\RoomTemplate\FirstTempItem
 			While tempIt <> Null
 				If tempIt\Name = "bone" Then
 					r\Objects[count] = CreatePivot()
@@ -7378,7 +7378,7 @@ Function ForceRoom2CsAnd4s(desired2CCountPerZone%, desired4CountPerZone%)
 			For y = y_min To y_max
 				For x = x_min To x_max
 					If MapTemp(x,y)=3 Then
-						placed=False
+						Local placed%=False
 						Select 1 ;see if adding a ROOM4 is possible
 							Case (x<>x_max And MapTemp(x+1,y)+MapTemp(x+1,y+1)+MapTemp(x+1,y-1)+MapTemp(x+2,y)=0)
 								MapTemp(x+1,y)=1
