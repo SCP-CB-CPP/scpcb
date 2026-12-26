@@ -43,9 +43,12 @@ Function RegisterMenu()
 
     RegisterGlobalFunction("bool IsAnyOpen()", @IsAnyMenuOpen)
 
+    RegisterGlobalFunction("bool InPause(int x, int y)", @InPauseMenu)
+
     RegisterGlobalFunction("void StartNewGame()", @StartNewGame)
 
-    If ns <> "" Then SetDefaultNamespace(ns + "::HUD") Else SetDefaultNamespace("HUD")
+    SetDefaultNamespace(ns)
+    PushNamespace("HUD")
 
     RegisterGlobalProperty("const float Scale", &HUDScale)
     RegisterGlobalProperty("const int StartX", &HUDStartX)
@@ -100,6 +103,7 @@ Function RegisterOptions()
     RegisterGlobalProperty("const bool SteamRichPresenceEnabled", &SteamRichPresenceActive)
     RegisterGlobalProperty("const bool DiscordRichPresenceEnabled", &DiscordActive)
     RegisterGlobalProperty("const bool ModsEnabled", &ModsEnabled)
+    RegisterGlobalProperty("const bool EventsEnabled", &EventsEnabled)
 
     RegisterGlobalProperty("bool IntroEnabled", &IntroEnabled)
     RegisterGlobalProperty("int LoadingScreenTimePerCharacter", &LoadingScreenTimePerCharacter)
@@ -142,6 +146,7 @@ Function RegisterOptions()
     RegisterGlobalProperty("int KeyCrouch", &KEY_CROUCH)
     RegisterGlobalProperty("int KeySave", &KEY_SAVE)
     RegisterGlobalProperty("int KeyConsole", &KEY_CONSOLE)
+    RegisterGlobalProperty("int KeyShowMouse", &KEY_SHOW_MOUSE)
     RegisterGlobalProperty("bool MoveInputCancelling", &MoveInputCancelling)
 
     RegisterGlobalProperty("float MusicVolume", &MusicVolume)
@@ -185,7 +190,9 @@ Function RegisterIO()
     ; TODO: Sanitize paths (also in audio).
     ; TODO: Consider "hijacking" the standard B3D functions.
     RegisterGlobalFunction("B3D::Image@ LoadImage(string file, float scale=0, int flags=0)", @LoadImage_Strict)
+    RegisterGlobalFunction("B3D::Image@ LoadAnimImage(string file, int columns, int rows, int start, int count, float scale=0)", @LoadAnimImageGrid_Strict)
     RegisterGlobalFunction("B3D::Image@ LoadImageHUDScaled(string file, int fixedSizeX=0, int fixedSizeY=0)", @LoadImageHUDScaled)
+    RegisterGlobalFunction("B3D::Image@ LoadAnimImageHUDScaled(string file, int columns, int rows, int start, int count)", @LoadAnimImageHUDScaled)
     RegisterGlobalFunction("B3D::Mesh@ LoadMesh(string file, B3D::Entity@ parent)", @LoadMesh_Strict)
     RegisterGlobalFunction("B3D::Mesh@ LoadAnimMesh(string file, B3D::Entity@ parent)", @LoadAnimMesh_Strict)
     RegisterGlobalFunction("B3D::Texture@ LoadTexture(string file, int flags=1)", @LoadTexture_Strict)
@@ -193,7 +200,7 @@ Function RegisterIO()
     RegisterGlobalFunction("B3D::Brush@ LoadBrush(string file, int flags, float u=1, float v=1)", @LoadBrush_Strict)
     RegisterGlobalFunction("B3D::Font@ LoadFont(string file, int height, bool bold=false, bool italic=false)", @LoadFont_Strict)
     RegisterGlobalFunction("B3D::Effect@ LoadEffect(string file)", @LoadEffect_Strict)
-    ; TODO: Sprite (used)? Terrain (unused)? Image grid (unused)?
+    ; TODO: Sprite (used)? Terrain (unused)?
 End Function
 
 Type ScriptMusic
@@ -924,6 +931,7 @@ Function RegisterMap()
 
     Local ns$ = PushNamespace("Room")
     RegisterGlobalFunction("Room@+ Create(int zone, int shape, float x, float y, float z, int angle, string name)", @CreateRoom)
+    RegisterGlobalFunction("Room@+ Find(string name)", @FindRoom)
     SetDefaultNamespace(ns)
 
     ns = PushNamespace("Map")
@@ -1037,6 +1045,22 @@ Function RegisterSkybox()
     SetDefaultNamespace(ns)
 End Function
 
+Function RegisterBodyRegion()
+    RegisterTypeFromPtr("BodyRegion", %BodyRegions)
+
+    RegisterTypeField("BodyRegion", "string Name", %BodyRegions\Name)
+    RegisterTypeField("BodyRegion", "int Slots", %BodyRegions\Slots)
+    RegisterTypeField("BodyRegion", "bool AllowMultiple", %BodyRegions\AllowMultiple)
+
+    Local ns$ = PushNamespace("BodyRegion")
+    RegisterGlobalFunction("void InitializeFromFile(string file)", @InitBodyRegionsFromFile)
+    RegisterGlobalFunction("void Initialize()", @InitBodyRegions)
+    RegisterGlobalFunction("BodyRegion@+ Find(string name)", @FindBodyRegion)
+    RegisterGlobalProperty("int LastSlot", &LastBodyRegionSlot)
+
+    SetDefaultNamespace(ns)
+End Function
+
 Function RegisterItem()
     RegisterTypeFromPtr("ItemTemplate", %ItemTemplates)
 
@@ -1044,6 +1068,7 @@ Function RegisterItem()
     RegisterTypeField("ItemTemplate", "string Name", %ItemTemplates\name)
     RegisterTypeField("ItemTemplate", "string Group", %ItemTemplates\group)
     RegisterTypeField("ItemTemplate", "int Sound", %ItemTemplates\sound)
+    RegisterTypeField("ItemTemplate", "string CustomSoundPath", %ItemTemplates\customSoundPath)
     RegisterTypeField("ItemTemplate", "bool Found", %ItemTemplates\found)
     RegisterTypeField("ItemTemplate", "B3D::Mesh@ Object", %ItemTemplates\obj)
     RegisterTypeField("ItemTemplate", "string ObjectPath", %ItemTemplates\objpath)
@@ -1056,6 +1081,7 @@ Function RegisterItem()
     RegisterTypeField("ItemTemplate", "float Scale", %ItemTemplates\scale)
     RegisterTypeField("ItemTemplate", "B3D::Texture@ Texture", %ItemTemplates\tex)
     RegisterTypeField("ItemTemplate", "string TexturePath", %ItemTemplates\texpath)
+    RegisterTypeField("ItemTemplate", "BodyRegion@ BodyRegion", %ItemTemplates\bodyregion)
 
     Local ns$ = PushNamespace("ItemTemplate")
     Local decl$ = "ItemTemplate@+ Create(string name, string group, string displayName, string modelPath, string invImgPath, string imgPath, float scale, string textureOverridePath=" + Chr(34) + Chr(34)
@@ -1087,7 +1113,7 @@ Function RegisterItem()
     RegisterTypeField("Item", "float DistanceTimer", %Items\disttimer)
     RegisterTypeField("Item", "float State", %Items\state)
     RegisterTypeField("Item", "float State2", %Items\state2)
-    RegisterTypeField("Item", "bool Picked", %Items\Picked)
+    RegisterTypeField("Item", "int Picked", %Items\Picked)
     RegisterTypeField("Item", "int Dropped", %Items\Dropped)
     RegisterTypeField("Item", "B3D::Image@ InventoryImage", %Items\invimg)
     RegisterTypeField("Item", "float XSpeed", %Items\xspeed)
@@ -1096,9 +1122,15 @@ Function RegisterItem()
     RegisterTypeField("Item", "int ID", %Items\ID)
     RegisterTypeField("Item", "string DrinkName", %Items\drinkName)
 
-    RegisterObjectMethod("Item", "void Remove(bool inGame=true)", @RemoveItem)
+    RegisterObjectMethod("Item", "void Remove(bool inGame=true, bool recurseInventory=true)", @RemoveItem)
     RegisterObjectMethod("Item", "void Pick()", @PickItem)
     RegisterObjectMethod("Item", "void Drop(bool playDropSound=true)", @DropItem)
+
+    RegisterObjectMethod("Item", "bool CanUse()", @CanUseItem)
+    RegisterObjectMethod("Item", "bool TryEquip()", @TryEquipItem)
+    RegisterObjectMethod("Item", "void Equip()", @EquipItem)
+    RegisterObjectMethod("Item", "void Unequip()", @UnequipItem)
+    RegisterObjectMethod("Item", "string GetConflictString(string suffix)", @GetConflictString)
 
     RegisterObjectMethod("Item", "void DrawHeldHUD()", @DrawItemImg)
     RegisterObjectMethod("Item", "void DrawUseProgressHUD()", @DrawItemUseProgress)
@@ -1125,6 +1157,7 @@ Function RegisterPlayer()
     RegisterGlobalProperty("B3D::Pivot@ Head", &Head)
 
     RegisterGlobalProperty("float KillTimer", &KillTimer)
+    RegisterGlobalProperty("float PrevKillTimer", &PrevKillTimer)
     RegisterGlobalProperty("int KillAnimation", &KillAnim)
     RegisterGlobalProperty("float FallTimer", &FallTimer)
     RegisterGlobalProperty("float DeathTimer", &DeathTimer)
@@ -1208,6 +1241,8 @@ Function RegisterPlayer()
 
     RegisterGlobalFunction("bool HasItem(string name)", @PlayerHasItem)
     RegisterGlobalFunction("bool HasItemFromGroup(string group)", @PlayerHasItemFromGroup)
+
+    RegisterGlobalProperty("int OccupiedBodySlots", &OccupiedBodySlots)
 
     RegisterGlobalProperty("float MessageTimer", &MsgTimer)
     RegisterGlobalProperty("string Message", &Msg)
@@ -1544,6 +1579,7 @@ Function RegisterAchievements()
     RegisterTypeFromPtr("AchievementMessage", %AchievementMsg)
     RegisterTypeField("AchievementMessage", "Achievement@ Achievement", %AchievementMsg\achv)
     RegisterTypeField("AchievementMessage", "float X", %AchievementMsg\msgx)
+    RegisterTypeField("AchievementMessage", "float Y", %AchievementMsg\msgy)
     RegisterTypeField("AchievementMessage", "float Time", %AchievementMsg\msgtime)
     RegisterTypeField("AchievementMessage", "int ID", %AchievementMsg\msgID)
 
@@ -1553,6 +1589,10 @@ Function RegisterAchievements()
     RegisterObjectMethod("Achievement", "AchievementMessage@+ CreateMessage()", @CreateAchievementMsg)
 
     Local ns$ = PushNamespace("Achievement")
+
+    RegisterGlobalProperty("float Scale", &AchievementScale)
+    RegisterGlobalProperty("float Width", &AchievementWidth)
+    RegisterGlobalProperty("float Height", &AchievementHeight)
 
     RegisterGlobalProperty("int TotalCount", &AchievementCount)
 
@@ -1667,6 +1707,7 @@ Function RegisterCB()
     RegisterMap()
     RegisterDecal()
     RegisterSkybox()
+    RegisterBodyRegion()
     RegisterItem()
     RegisterPlayer()
     RegisterDifficulty()

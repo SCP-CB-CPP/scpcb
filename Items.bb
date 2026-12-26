@@ -1,5 +1,3 @@
-Global BurntNote%
-
 Global ItemAmount%
 Global PlayerInventory.Inventories = New Inventories
 PlayerInventory\Size = 10
