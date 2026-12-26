@@ -1,0 +1,505 @@
+{
+	"Hook_InitializeLauncher": {
+  		"prefix": "_InitializeLauncher",
+  		"body": [
+    		"void Hook_InitializeLauncher() {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "InitializeLauncher Hook"
+	},
+	"Hook_Initialize": {
+  		"prefix": "_Initialize",
+  		"body": [
+    		"void Hook_Initialize() {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "Initialize Hook"
+	},
+	"Hook_Shutdown": {
+  		"prefix": "_Shutdown",
+  		"body": [
+    		"void Hook_Shutdown() {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "Shutdown Hook"
+	},
+	"Hook_SaveOptions": {
+  		"prefix": "_SaveOptions",
+  		"body": [
+    		"void Hook_SaveOptions() {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "SaveOptions Hook"
+	},
+	"Hook_Update": {
+  		"prefix": "_Update",
+  		"body": [
+    		"void Hook_Update() {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "Update Hook"
+	},
+	"Hook_DrawHUD": {
+  		"prefix": "_DrawHUD",
+  		"body": [
+    		"bool Hook_DrawHUD() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "Update Hook"
+	},
+	"Hook_IsAnyMenuOpen": {
+  		"prefix": "_IsAnyMenuOpen",
+  		"body": [
+    		"bool Hook_IsAnyMenuOpen() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "IsAnyMenuOpen Hook"
+	},"Hook_IsPaused": {
+  		"prefix": "_IsPaused",
+  		"body": [
+    		"bool Hook_IsPaused() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "IsPaused Hook"
+	},
+	"Hook_MovePlayer": {
+  		"prefix": "_MovePlayer",
+  		"body": [
+    		"bool Hook_MovePlayer() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "MovePlayer Hook"
+	},
+	"Hook_MouseLook": {
+  		"prefix": "_MouseLook",
+  		"body": [
+    		"bool Hook_MouseLook(bool handleInput) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "MouseLook Hook"
+	},
+	"Hook_KillPlayer": {
+  		"prefix": "_KillPlayer",
+  		"body": [
+    		"bool Hook_KillPlayer() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "KillPlayer Hook"
+	},
+	"Hook_ExecuteConsoleCommand": {
+  		"prefix": "_ExecuteConsoleCommand",
+  		"body": [
+    		"bool Hook_ExecuteConsoleCommand(string cmd) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "ExecuteConsoleCommand Hook"
+	},
+	"Hook_LoadEntities": {
+  		"prefix": "_LoadEntities",
+  		"body": [
+    		"bool Hook_LoadEntities() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "LoadEntities Hook"
+	},
+	"Hook_NullGame": {
+  		"prefix": "_NullGame",
+  		"body": [
+    		"void Hook_NullGame() {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "NullGame Hook"
+	},
+	"Hook_DrawLoading": {
+  		"prefix": "_DrawLoading",
+  		"body": [
+    		"bool Hook_DrawLoading(int percentage, bool isShortLoading) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "DrawLoading Hook"
+	},
+	"Hook_UpdateMusic": {
+  		"prefix": "_UpdateMusic",
+  		"body": [
+    		"bool Hook_UpdateMusic() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "UpdateMusic Hook"
+	},
+	"Hook_MapInitializeDimensions": {
+  		"prefix": "_MapInitializeDimensions",
+  		"body": [
+    		"bool Hook_MapInitializeDimensions() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "MapInitializeDimensions Hook"
+	},
+	"Hook_MapCreateLayout": {
+  		"prefix": "_MapCreateLayout",
+  		"body": [
+    		"bool Hook_MapCreateLayout() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "MapCreateLayout Hook"
+	},
+	"Hook_MapForceRooms": {
+  		"prefix": "_MapForceRooms",
+  		"body": [
+    		"bool Hook_MapForceRooms() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "MapForceRooms Hook"
+	},
+	"Hook_MapSetRooms": {
+  		"prefix": "_MapSetRooms",
+  		"body": [
+    		"bool Hook_MapSetRooms() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "MapSetRooms Hook"
+	},
+	"Hook_MapCreateRooms": {
+  		"prefix": "_MapCreateRooms",
+  		"body": [
+    		"bool Hook_MapCreateRooms(int loadingStart, float loadingCount) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "MapCreateRooms Hook"
+	},
+	"Hook_MapPreventRoomOverlaps": {
+  		"prefix": "_MapPreventRoomOverlaps",
+  		"body": [
+    		"bool Hook_MapPreventRoomOverlaps() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "MapPreventRoomOverlaps Hook"
+	},
+	"Hook_MapCreateDoors": {
+  		"prefix": "_MapCreateDoors",
+  		"body": [
+    		"bool Hook_MapCreateDoors() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "MapCreateDoors Hook"
+	},
+	"Hook_MapConnectAdjacentRooms": {
+  		"prefix": "_MapConnectAdjacentRooms",
+  		"body": [
+    		"bool Hook_MapConnectAdjacentRooms() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "MapConnectAdjacentRooms Hook"
+	},
+	"Hook_InitializeEvents": {
+  		"prefix": "_InitializeEvents",
+  		"body": [
+    		"bool Hook_InitializeEvents() {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "InitializeEvents Hook"
+	},
+	"Hook_UpdateEvent": {
+  		"prefix": "_UpdateEvent",
+  		"body": [
+    		"bool Hook_UpdateEvent(CB::Event e) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "UpdateEvent Hook"
+	},
+	"Hook_FillRoom": {
+  		"prefix": "_FillRoom",
+  		"body": [
+    		"bool Hook_FillRoom(CB::Room r) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "FillRoom Hook"
+	},
+	"Hook_PostFillRoom": {
+  		"prefix": "_PostFillRoom",
+  		"body": [
+    		"void Hook_PostFillRoom(CB::Room r) {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "PostFillRoom Hook"
+	},
+	"Hook_LoadRoomTemplateEntity": {
+  		"prefix": "_LoadRoomTemplateEntity",
+  		"body": [
+    		"bool Hook_LoadRoomTemplateEntity(CB::RoomTemplate rt, int rMeshVersion, B3D::Stream f, string entityName) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "LoadRoomTemplateEntity Hook"
+	},
+	"Hook_PostLoad": {
+  		"prefix": "_PostLoad",
+  		"body": [
+    		"void Hook_PostLoad() {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "PostLoad Hook"
+	},
+	"Hook_CreateItem": {
+  		"prefix": "_CreateItem",
+  		"body": [
+    		"bool Hook_CreateItem(CB::Item it) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "CreateItem Hook"
+	},
+	"Hook_UpdateItem": {
+  		"prefix": "_UpdateItem",
+  		"body": [
+    		"bool Hook_UpdateItem(CB::Item it) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "UpdateItem Hook"
+	},
+	"Hook_RemoveItem": {
+  		"prefix": "_RemoveItem",
+  		"body": [
+    		"void Hook_RemoveItem(CB::Item it) {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "RemoveItem Hook"
+	},
+	"Hook_PickItem": {
+  		"prefix": "_PickItem",
+  		"body": [
+    		"bool Hook_PickItem(CB::Item it) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "PickItem Hook"
+	},
+	"Hook_DropItem": {
+  		"prefix": "_DropItem",
+  		"body": [
+    		"bool Hook_DropItem(CB::Item it) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "DropItem Hook"
+	},
+	"Hook_SelectItem": {
+  		"prefix": "_SelectItem",
+  		"body": [
+    		"void Hook_SelectItem(CB::Item it) {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "SelectItem Hook"
+	},
+	"Hook_CombineItems": {
+  		"prefix": "_CombineItems",
+  		"body": [
+    		"void Hook_CombineItems(CB::Item draggedItem, CB::Item draggedOntoItem) {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "CombineItems Hook"
+	},
+	"Hook_CreateNPC": {
+  		"prefix": "_CreateNPC",
+  		"body": [
+    		"void Hook_CreateNPC(CB::NPC npc) {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "CreateNPC Hook"
+	},
+	"Hook_PostCreateNPC": {
+  		"prefix": "_PostCreateNPC",
+  		"body": [
+    		"void Hook_PostCreateNPC(CB::NPC npc) {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "PostCreateNPC Hook"
+	},
+	"Hook_RemoveNPC": {
+  		"prefix": "_RemoveNPC",
+  		"body": [
+    		"bool Hook_RemoveNPC(CB::NPC npc) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "RemoveNPC Hook"
+	},
+	"Hook_UpdateNPC": {
+  		"prefix": "_UpdateNPC",
+  		"body": [
+    		"bool Hook_UpdateNPC(CB::NPC npc) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "UpdateNPC Hook"
+	},
+	"Hook_ChangeNPCTexture": {
+  		"prefix": "_ChangeNPCTexture",
+  		"body": [
+    		"bool Hook_ChangeNPCTexture(CB::NPC npc, int prevTextureID) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "ChangeNPCTexture Hook"
+	},
+	"Hook_ConsoleNPCNameToType": {
+  		"prefix": "_ConsoleNPCNameToType",
+  		"body": [
+    		"CB::NPC::Type Hook_ConsoleNPCNameToType(string name) {",
+    		"    return ${0:-1};",
+    		"}"
+ 		],
+  		"description": "ConsoleNPCNameToType Hook"
+	},
+	"Hook_ConsoleNPCTypeToName": {
+  		"prefix": "_ConsoleNPCTypeToName",
+  		"body": [
+    		"string Hook_ConsoleNPCTypeToName(CB::NPC::Type type, bool isPlural) {",
+    		"    return '$0';",
+    		"}"
+ 		],
+  		"description": "ConsoleNPCTypeToName Hook"
+	},
+	"Hook_ConsoleSpawnNPC": {
+  		"prefix": "_ConsoleSpawnNPC",
+  		"body": [
+    		"int Hook_ConsoleSpawnNPC(CB::NPC::Type type) {",
+    		"    return ${0:-1};",
+    		"}"
+ 		],
+  		"description": "ConsoleSpawnNPC Hook"
+	},
+	"Hook_ConsoleCheckCanChangeNPCSpeed": {
+  		"prefix": "_ConsoleCheckCanChangeNPCSpeed",
+  		"body": [
+    		"int Hook_ConsoleCheckCanChangeNPCSpeed(CB::NPC::Type type) {",
+    		"    return ${0:-1};",
+    		"}"
+ 		],
+  		"description": "ConsoleCheckCanChangeNPCSpeed Hook"
+	},
+	"Hook_ConsoleCheckCanToggleNPC": {
+  		"prefix": "_ConsoleCheckCanToggleNPC",
+  		"body": [
+    		"int Hook_ConsoleCheckCanToggleNPC(CB::NPC::Type type) {",
+    		"    return ${0:-1};",
+    		"}"
+ 		],
+  		"description": "ConsoleCheckCanToggleNPC Hook"
+	},
+	"Hook_EnableNPC": {
+  		"prefix": "_EnableNPC",
+  		"body": [
+    		"bool Hook_EnableNPC(CB::NPC npc) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "EnableNPC Hook"
+	},
+	"Hook_DisableNPC": {
+  		"prefix": "_DisableNPC",
+  		"body": [
+    		"bool Hook_DisableNPC(CB::NPC npc) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "DisableNPC Hook"
+	},
+	"Hook_UpgradeNPC914": {
+  		"prefix": "_UpgradeNPC914",
+  		"body": [
+    		"bool Hook_UpgradeNPC914(CB::NPC npc, CB::SCP914::Setting setting, float x, float y, float z) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "UpgradeNPC914 Hook"
+	},
+	"Hook_CreateDoor": {
+  		"prefix": "_CreateDoor",
+  		"body": [
+    		"bool Hook_CreateDoor(CB::Door d, float x, float y, float z, bool useCollisionMesh) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "CreateDoor Hook"
+	},
+	"Hook_PostCreateDoor": {
+  		"prefix": "_PostCreateDoor",
+  		"body": [
+    		"void Hook_PostCreateDoor(CB::Door d) {",
+    		"    $0",
+    		"}"
+ 		],
+  		"description": "PostCreateDoor Hook"
+	},
+	"Hook_UpdateDoor": {
+  		"prefix": "_UpdateDoor",
+  		"body": [
+    		"bool Hook_UpdateDoor(CB::Door d) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "UpdateDoor Hook"
+	},
+	"Hook_CanUseDoor": {
+  		"prefix": "_CanUseDoor",
+  		"body": [
+    		"int Hook_CanUseDoor(CB::Door d, bool showMsg, bool playSFX) {",
+    		"    return ${0:-1};",
+    		"}"
+ 		],
+  		"description": "CanUseDoor Hook"
+	},
+	"Hook_UseDoor": {
+  		"prefix": "_UseDoor",
+  		"body": [
+    		"bool Hook_UseDoor(CB::Door d, bool showMsg, bool playSFX) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "UseDoor Hook"
+	},
+	"Hook_Use914": {
+  		"prefix": "_Use914",
+  		"body": [
+    		"bool Hook_Use914(CB::Item it, CB::SCP914::Setting setting, float x, float y, float z) {",
+    		"    return ${0:false};",
+    		"}"
+ 		],
+  		"description": "Use914 Hook"
+	},
+}

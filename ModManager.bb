@@ -73,7 +73,7 @@ Function ReloadMods()
     Repeat
         Local f$=NextFile(d)
         If f$="" Then Exit
-        If f$<>"." And f$<>".." And FileType("Mods\"+f) = 2 Then
+        If Left(f, 1)<>"." And FileType("Mods\"+f) = 2 Then
             m.Mods = InstantiateMod("local " + f, "Mods\"+f+"\")
 
             ; These files will find their way onto the workshop on the first update, so we only set the owner for local mods.
