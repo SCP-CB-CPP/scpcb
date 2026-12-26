@@ -262,7 +262,6 @@ Function RegisterCBAudio()
     RegisterEnumValue("Music", "Ending", 23)
     RegisterEnumValue("Music", "Credits", 24)
     RegisterEnumValue("Music", "AfterCredits", 25)
-    RegisterEnumValue("Music", "HalloweenFields", 26)
     RegisterEnumValue("Music", "Invalid", 66)
 
     If ns <> "" Then SetDefaultNamespace(ns + "::Music") Else SetDefaultNamespace("Music")
@@ -1174,15 +1173,11 @@ Function RegisterPlayer()
     RegisterGlobalProperty("int WearingHazmat", &WearingHazmat)
     RegisterGlobalProperty("int WearingVest", &WearingVest)
     RegisterGlobalProperty("int Wearing714", &Wearing714)
-    RegisterGlobalProperty("int WearingPumpkin", &WearingPumpkin)
     RegisterGlobalProperty("int WearingNightVision", &WearingNightVision)
     RegisterGlobalProperty("float NVTimer", &NVTimer)
 
     RegisterGlobalProperty("bool SuperMan", &SuperMan)
     RegisterGlobalProperty("float SuperManTimer", &SuperManTimer)
-
-    RegisterGlobalProperty("bool LostHands", &LostHands)
-    RegisterGlobalFunction("void SliceOffHands()", @SliceOffHands)
 
     RegisterGlobalProperty("float Injuries", &Injuries)
     RegisterGlobalProperty("float Bloodloss", &Bloodloss)

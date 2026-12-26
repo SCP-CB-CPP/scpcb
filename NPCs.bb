@@ -7633,6 +7633,7 @@ Function Console_SpawnNPC(npcType%, c_state$ = "")
 			CreateConsoleMsg(Console_NPCTypeToName(npcType, True) + " cannot be spawned with the console. Sorry!", 255, 0, 0) : Return
 		Case NPCtypeTentacle, NPCtype2536
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider), EntityZ(Collider))
+			RotateEntity(n\Collider, 0, EntityYaw(Camera), 0)
 		Case -1
 			CreateConsoleMsg("NPC type not found.", 255, 0, 0) : Return
 		Case -2
