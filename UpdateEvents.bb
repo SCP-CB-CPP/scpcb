@@ -44,7 +44,7 @@ Function UpdateEvents()
 					e\room\RoomDoors[4]\locked=False
 					
 					If Curr096 <> Null Then
-						If Curr096\State = 0 Or Curr096\State = 5 Then
+						If Curr096\State = 0 Lor Curr096\State = 5 Lor Curr096\State = 7 Then
 							e\EventState2 = UpdateElevators(e\EventState2, e\room\RoomDoors[0], e\room\RoomDoors[1], e\room\Objects[8], e\room\Objects[9], e)
 						Else
 							e\EventState2 = Update096ElevatorEvent(e,e\EventState2,e\room\RoomDoors[0],e\room\Objects[8])
@@ -1893,7 +1893,7 @@ Function UpdateEvents()
 						Next
 						
 						If Curr096 <> Null Then
-							If Curr096\State = 0 Or Curr096\State = 5 Then
+							If Curr096\State = 0 Lor Curr096\State = 5 Lor Curr096\State = 7 Then
 								e\EventState = UpdateElevators(e\EventState, e\room\RoomDoors[0], gatea\RoomDoors[1], e\room\Objects[0], e\room\Objects[1], e)
 							Else
 								e\EventState = Update096ElevatorEvent(e,e\EventState,e\room\RoomDoors[0],e\room\Objects[0])
@@ -4385,6 +4385,8 @@ Function UpdateEvents()
 							de\Size = Rnd(0.5,0.7)
 							ScaleSprite(de\obj, de\Size,de\Size)
 							
+							ShowEntity(e\room\Objects[10])
+
 							Curr096\State=5
 							If Curr096\SoundChn <> 0 Then
 								StopStream_Strict(Curr096\SoundChn) : Curr096\SoundChn=0 : Curr096\SoundChn_isStream = False
@@ -4406,6 +4408,8 @@ Function UpdateEvents()
 						EndIf
 						
 						If PlayerRoom = e\room Then
+							ShowEntity(e\room\Objects[10])
+							
 							If e\SoundCHN<>0 Then
 								If	ChannelPlaying(e\SoundCHN) Then 
 									LightBlink = Rnd(0.5,6.0)
@@ -4429,6 +4433,8 @@ Function UpdateEvents()
 					EndIf
 					
 				ElseIf PlayerRoom = e\room
+					ShowEntity(e\room\Objects[10])
+
 					temp = UpdateLever(e\room\Objects[1]) ;power switch
 					x = UpdateLever(e\room\Objects[3]) ;fuel pump
 					z = UpdateLever(e\room\Objects[5]) ;generator
@@ -4704,7 +4710,7 @@ Function UpdateEvents()
 											TFormPoint EntityX(it2\collider),EntityY(it2\collider),EntityZ(it2\collider),0,e\room\obj
 											DebugLog TFormedZ()+" - "+z
 											
-											If TFormedZ()=z Then RemoveItem(it2) : DebugLog "item removed"									
+											If TFormedZ()=z Then RemoveItem(it2, True, False) : DebugLog "item removed"									
 										EndIf
 									Next
 								EndIf
@@ -5629,7 +5635,7 @@ Function UpdateEvents()
 									ElseIf EntityDistance(Collider,e\room\RoomDoors[3]\frameobj)<3.0
 										i = 3
 									EndIf
-									If i > 0
+									If i > 0 And (Not IsInElevator(Collider, e\room\Objects[i]))
 										PositionEntity e\room\NPC[0]\Collider,EntityX(e\room\Objects[i],True),EntityY(e\room\Objects[i],True),EntityZ(e\room\Objects[i],True)
 										ResetEntity e\room\NPC[0]\Collider
 										PlaySound2(ElevatorBeepSFX, Camera, e\room\Objects[i], 4.0)
@@ -7307,20 +7313,12 @@ Function UpdateEvents()
 							ElseIf GrabbedEntity = e\room\Objects[1]
 								If e\EventState = 0 Then
 									DrawHandIcon = True
-									TurnEntity(GrabbedEntity, 0, 0, -mouse_x_speed_1 * 2.5)
+									e\EventState3 = Max(-90, Min(90, e\EventState3 - mouse_x_speed_1 * 2.5))
 									
-									angle# = WrapAngle(EntityRoll(e\room\Objects[1]))
 									DrawArrowIcon(3) = True
 									DrawArrowIcon(1) = True
-									
-									If angle > 90 Then
-										If angle < 180 Then
-											RotateEntity(GrabbedEntity, 0, 0, 90.0)
-										ElseIf angle < 270
-											RotateEntity(GrabbedEntity, 0, 0, 270)
-										EndIf
-									EndIf
-									
+
+									RotateEntity(GrabbedEntity, 0, 0, e\EventState3)
 								End If
 							End If
 						End If
@@ -7331,27 +7329,24 @@ Function UpdateEvents()
 					Local setting$ = ""
 					
 					If GrabbedEntity <> e\room\Objects[1] Then
-						angle# = WrapAngle(EntityRoll(e\room\Objects[1]))
-						If angle < 22.5 Then
+						If e\EventState3 < -67.5 Then
+							angle = -90
+							setting = "very fine"
+						ElseIf e\EventState3 < -22.5
+							angle = -40
+							setting = "fine"
+						ElseIf e\EventState3 < 22.5
 							angle = 0
 							setting = "1:1"
-						ElseIf angle < 67.5
+						ElseIf e\EventState3 < 67.5
 							angle = 40
 							setting = "coarse"
-						ElseIf angle < 180
+						Else
 							angle = 90
 							setting = "rough"
-						ElseIf angle > 337.5
-							angle = 359 - 360
-							setting = "1:1"
-						ElseIf angle > 292.5
-							angle = 320 - 360
-							setting = "fine"
-						Else
-							angle = 270 - 360
-							setting = "very fine"
 						End If
-						RotateEntity(e\room\Objects[1], 0, 0, CurveValue(angle, EntityRoll(e\room\Objects[1]), 20))
+						e\EventState3 = CurveValue(angle, e\EventState3, 20)
+						RotateEntity(e\room\Objects[1], 0, 0, e\EventState3)
 					EndIf
 					
 					For i% = 0 To 1
@@ -7458,20 +7453,20 @@ Function UpdateEvents()
 					End If
 
 					If e\room\Objects[4] <> 0 Then
-						Select e\EventState3
-							Case 0
+						Select e\EventStr
+							Case ""
 								FreeEntity(e\room\Objects[4]) : e\room\Objects[4] = 0
-							Case 1
+							Case "duck"
 								If EntityDistance(Collider, e\room\Objects[4]) < 1.0 Then
 									If IsBirthday Then PlaySound2(LoadTempSound("SFX\Room\BD\Horn.ogg"), Camera, e\room\Objects[4])
-									e\EventState3 = 2
+									e\EventStr = "duck_played"
 								EndIf
-							Case 2
+							Case "duck_played"
 								If EntityDistance(Collider, e\room\Objects[4]) > 5 Then
-									e\EventState3 = 1
+									e\EventStr = "duck"
 								EndIf
 						End Select
-					Else If e\EventState3 > 0 Then
+					Else If e\EventStr = "duck_played" Then
 						e\Room\Objects[4] = LoadMesh_Strict("GFX\npcs\duck_low_res.b3d")
 						ScaleEntity(e\Room\Objects[4], 0.07, 0.07, 0.07)
 						If IsBirthday Then
@@ -7484,8 +7479,8 @@ Function UpdateEvents()
 					EndIf
 
 					If e\room\Objects[5] <> 0 Then
-						If e\EventState3 = 0 Then FreeEntity(e\room\Objects[5]) : e\room\Objects[5] = 0
-					Else If e\EventState3 < 0 Then
+						If e\EventStr = "" Then FreeEntity(e\room\Objects[5]) : e\room\Objects[5] = 0
+					Else If e\EventStr = "pumpkin" Then
 						e\Room\Objects[5] = CreatePropObj("pumpkin.b3d")
 						PositionEntity(e\Room\Objects[5], EntityX(e\room\Objects[3], True), 8 * RoomScale, EntityZ(e\room\Objects[3], True))
 						RotateEntity(e\Room\Objects[5], 0, Rnd(360), 0)
@@ -7793,7 +7788,7 @@ Function UpdateEvents()
 							Else
 								PlaySound_Strict LoadTempSound("SFX\SCP\1162\BodyHorrorExchange"+Rand(1,4)+".ogg")
 								LightFlash = 5.0
-								Msg = I_Loc\Message_1162ExchangeSuccess
+								Msg = I_Loc\Message_1162ExchangeFailure
 								MsgTimer = 70*5
 							EndIf
 							e\EventState2 = 0.0
@@ -8632,8 +8627,8 @@ Function UpdateEvents()
 
 						x# = EntityX(Curr106\obj, True)
 						z# = EntityZ(Curr106\obj, True)
-						px# = EntityX(Collider, True)
-						pz# = EntityZ(Collider, True)
+						Local px# = EntityX(Collider, True)
+						Local pz# = EntityZ(Collider, True)
 						count% = 0
 						For w.WayPoints = Each WayPoints
 							Local wx# = EntityX(w\obj, True), wz# = EntityZ(w\obj, True)

@@ -5,6 +5,7 @@ Const NPCtype372% = 6, NPCtypeApache% = 7, NPCtypeMTF% = 8, NPCtype096 = 9
 Const NPCtype049% = 10, NPCtypeZombie% = 11, NPCtype5131% = 12, NPCtypeTentacle% = 13
 Const NPCtype860% = 14, NPCtype939% = 15, NPCtype066% = 16, NPCtypePdPlane% = 17
 Const NPCtype966% = 18, NPCtype1048a = 19, NPCtype1499% = 20, NPCtype008% = 21, NPCtypeClerk% = 22
+Const NPCtype2536% = 23
 ;[End Block]
 
 Const NPCBones$ = "Data\NPCBones.ini"
@@ -19,7 +20,7 @@ Type NPCs
 	Field Frame#
 	
 	Field Angle#
-	Field Sound%, SoundChn%, SoundTimer#
+	Field Sound%, SoundChn%
 	Field Sound2%, SoundChn2%
 	
 	Field Speed#, CurrSpeed#
@@ -44,7 +45,6 @@ Type NPCs
 	Field GravityMult# = 1.0
 	Field MaxGravity# = 0.2
 	
-	Field MTFVariant%
 	Field MTFLeader.NPCs
 	Field IsDead%
 	Field BlinkTimer# = 1.0
@@ -622,6 +622,22 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			
 			n\CollRadius = 0.32
 			;[End Block]
+		Case NPCtype2536
+			;[Block]
+			n\NVName = I_Loc\NPC_2536
+			n\Collider = CreatePivot()
+			n\CollRadius = 0
+			EntityType n\Collider, HIT_PLAYER
+
+			n\obj = LoadAnimMesh_Strict("GFX\npcs\Christmas\SCP2536.b3d")
+			ScaleEntity(n\obj, RoomScale, RoomScale, RoomScale)
+			n\obj2 = FindChild(n\obj, "lights_group_A")
+			n\obj3 = FindChild(n\obj, "lights_group_B")
+			AddLightsToChildren(n\obj2)
+			AddLightsToChildren(n\obj3)
+
+			n\Sound2 = LoadSound_Strict("SFX\SCP\2536\rustle.ogg")
+			;[End Block]
 	End Select
 	
 	PositionEntity(n\Collider, x, y, z, True)
@@ -645,6 +661,22 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 	Return n
 End Function
 
+Function AddLightsToChildren(root%)
+	Local childCount% = CountChildren(root)
+	For i = 1 To childCount
+		Local light% = GetChild(root, i)
+		Local lightSprite% = CreateSprite(light)
+		ScaleSprite(lightSprite, 0.05, 0.05)
+		EntityTexture(lightSprite, LightSpriteTex(0))
+		If Right(EntityName(light), 1) = "r" Then
+			EntityColor(lightSprite, 128, 0, 128)
+		Else
+			EntityColor(lightSprite, 128, 128, 128)
+		EndIf
+		EntityBlend (lightSprite, 3)
+	Next
+End Function
+
 Function RemoveNPC(n.NPCs)
 	
 	If n=Null Then Return
@@ -656,7 +688,7 @@ Function RemoveNPC(n.NPCs)
 		If CallHook(RemoveNPC.Hooks) Then Return
 	EndIf
 
-	If n\NPCtype = NPCtype066 And n\TextureID = 1 Then
+	If n\NPCtype = NPCtype066 And n\TextureID = 1 Lor n\NPCtype = NPCtype2536 Then
 		For it.Items = Each Items
 			If GetParent(it\collider) = n\ManipulationType Then
 				EntityParent(it\collider, 0)
@@ -1700,6 +1732,20 @@ Function UpdateNPCs()
 							EndIf
 						EndIf
 						;[End Block]
+					Case 6 ; Do nothing (used by some events)
+					Case 7 ; Return to idle
+						;[Block]
+						If n\Frame >= 677 And n\Frame <= 737 Then
+							AnimateNPC(n,737,677,-0.15,False)
+							If n\Frame = 677 Then n\State = 5 : n\State2 = 0
+						Else If n\Frame > 737 And n\Frame <= 822 Then
+							AnimateNPC(n,822,737,-0.2,False)
+						Else
+							SetNPCFrame(n, 422)
+							n\State = 5
+							n\State2 = 0
+						EndIf
+						;[End Block]
 				End Select
 				
 				;ResetEntity(n\Collider)
@@ -1712,6 +1758,7 @@ Function UpdateNPCs()
 				;n\state = the "main state" of the NPC
 				;n\state2 = attacks the player when the value is above 0.0
 				;n\state3 = timer for updating the path again
+				;n\LastDist = take-off timer for hazmat suit and SCP-714
 				
 				prevFrame# = n\Frame
 				
@@ -1792,22 +1839,21 @@ Function UpdateNPCs()
 									
 									If dist < 0.5 Then
 										If WearingHazmat>0 Then
-											BlurTimer = BlurTimer+FPSfactor*2.5
-											If BlurTimer>250 And BlurTimer-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
+											n\LastDist = n\LastDist+FPSfactor*2.5
+											If n\LastDist>250 And n\LastDist-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
 												If n\SoundChn2 <> 0 Then StopChannel(n\SoundChn2)
 												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\TakeOffHazmat.ogg"),Camera,n\obj)
 												n\PrevState=3
-											ElseIf BlurTimer => 500
+											ElseIf n\LastDist => 500
 												For i = 0 To MaxItemAmount-1
 													If Inventory(i)<>Null Then
 														If Inventory(i)\itemtemplate\group = "hazmat" And WearingHazmat<3 Then
 															If Inventory(i)\state2 < 3 Then
 																Inventory(i)\state2 = Inventory(i)\state2 + 1
-																BlurTimer = 260.0
+																n\LastDist = 260.0
 																CameraShake = 2.0
 															Else
 																RemoveItem(Inventory(i))
-																WearingHazmat = False
 															EndIf
 															Exit
 														EndIf
@@ -1815,19 +1861,23 @@ Function UpdateNPCs()
 												Next
 											EndIf
 										ElseIf Wearing714 Then
-											BlurTimer = BlurTimer+FPSfactor*2.5
-											If BlurTimer>250 And BlurTimer-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
+											n\LastDist = n\LastDist+FPSfactor*2.5
+											If n\LastDist>250 And n\LastDist-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
 												If n\SoundChn2 <> 0 Then StopChannel(n\SoundChn2)
 												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\714Equipped.ogg"),Camera,n\obj)
 												n\PrevState=3
-											ElseIf BlurTimer => 500
-												Wearing714=False
+											ElseIf n\LastDist => 500
+												For i = 0 To MaxItemAmount-1
+													If Inventory(i)<>Null And Inventory(i)\Picked = 2 And Inventory(i)\itemtemplate\name = "scp714" Then
+														RemoveItem(Inventory(i))
+													EndIf
+												Next
 											EndIf
 										Else
 											CurrCameraZoom = 20.0
 											BlurTimer = 500.0
 											
-											If (Not GodMode) Then
+											If (Not GodMode) And FallTimer >= 0 Then
 												If PlayerRoom\RoomTemplate\Name$ = "room049"
 													DeathMSG = I_Loc\DeathMessage_049Chamber
 													For e.events = Each Events
@@ -1844,6 +1894,7 @@ Function UpdateNPCs()
 												n\State = 3
 											EndIf										
 										EndIf
+										BlurTimer = Max(BlurTimer, n\LastDist)
 									Else
 										n\CurrSpeed = CurveValue(n\Speed, n\CurrSpeed, 20.0)
 										MoveEntity n\Collider, 0, 0, n\CurrSpeed * FPSfactor	
@@ -2200,6 +2251,8 @@ Function UpdateNPCs()
 				n\LastSeen = Max(n\LastSeen-FPSfactor,0)
 				
 				n\State2 = Max(n\State2-FPSfactor,0)
+
+				n\LastDist = Max(n\LastDist-FPSfactor,0)
 				
 				;[End Block]
 			Case NPCtypeZombie
@@ -5169,6 +5222,176 @@ Function UpdateNPCs()
 				RotateEntity n\obj,0,EntityYaw(n\Collider)-180,0
 				PositionEntity n\obj,EntityX(n\Collider),EntityY(n\Collider)-0.2,EntityZ(n\Collider)
 				;[End Block]
+			Case NPCtype2536
+				;[Block]
+				Select n\State
+					Case -1
+						If n\State3 = 0 And Playable And InFacility<>0 And BlinkTimer <= -5 And (Not NoTarget) Then
+							n\State3 = 1
+							; Reaches max chance in 15 minutes
+							If Rand(Max(50, 500 - n\State2)) = 1 And PlayerRoom\RoomTemplate\Name <> "room2storage" Then
+								closestDist# = INFINITY
+								Local closest.WayPoints = Null
+								For w.WayPoints = Each WayPoints
+									dist# = EntityDistance(w\obj, Collider)
+									If dist < closestDist And dist < 8 And EntityVisible(Collider, w\obj) Then
+										closestDist = dist
+										closest = w
+									EndIf
+								Next
+								If closest <> Null And closest\room\RoomTemplate\Name <> "room2storage" Then
+									ShowEntity(n\Collider)
+									PositionEntity(n\Collider, EntityX(closest\obj, True), EntityY(closest\obj, True) + 0.25, EntityZ(closest\obj, True))
+									PointEntity(n\Collider, Collider)
+									RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
+									ResetEntity(n\Collider)
+									EntityRadius(n\Collider, 0.5)
+									If closest\door <> Null Then
+										If closestDist >= 1.5 Then
+											MoveEntity(n\Collider, 0, 0, closestDist - 0.5)
+										Else
+											MoveEntity(n\Collider, 0, 0, closestDist - 2)
+										EndIf
+									Else
+										MoveEntity(n\Collider, 0, 0, closestDist - 1)
+									EndIf
+									n\State = 0
+								EndIf
+							EndIf
+						Else If n\State3 = 1 And BlinkTimer > 0 Then
+							n\State3 = 0
+						EndIf
+						n\State2 = n\State2 + FPSfactor / 70 / 2
+					Case 0
+						n\Reload = RoomScale
+						If LinePick(EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider), 0, -1.2, 0) Then
+							PositionEntity(n\Collider, EntityX(n\Collider), PickedY() + 0.2, EntityZ(n\Collider))
+						EndIf
+						If LinePick(EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider), 0, MeshHeight(n\obj) * RoomScale, 0, 0.01) Then
+							n\Reload = Min(RoomScale, (PickedY() - EntityY(n\Collider)) / MeshHeight(n\obj))
+						EndIf
+
+						If n\Reload / RoomScale < 0.6 Then
+							n\State = -1
+						Else
+							LightVolume = -1.25
+							PointEntity(n\Collider, Collider)
+							RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
+							it.Items = CreateItem("scp2536-1", EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider))
+							RotateEntity(it\collider, 0, EntityYaw(n\Collider), 0)
+							MoveEntity(it\collider, 0, 0, 0.5)
+							n\SoundChn = PlaySound2(LoadTempSound("SFX\SCP\2536\appear.ogg"), Camera, n\Collider)
+							n\CollRadius = 0
+							n\State = 1
+
+							If SteamActive And (Not UsedConsole) Then
+								Steam_SetStatInt("tree_appeared", Steam_GetStatInt("tree_appeared") + 1)
+								Steam_SetStatInt("has_tree_appeared", 1)
+							EndIf
+						EndIf
+					Case 1
+						If n\CollRadius = 0 Then
+							n\CollRadius = n\Reload
+							ScaleEntity(n\obj, n\Reload, n\Reload, n\Reload)
+							EntityRadius(n\Collider, 0.05, 0.2)
+						EndIf
+
+						Local isOn% = (MilliSecs() / 429) Mod 2
+						SetAnimTime(n\obj, 90 + isOn)
+						If isOn Then
+							HideEntity(n\obj2)
+							ShowEntity(n\obj3)
+						Else
+							ShowEntity(n\obj2)
+							HideEntity(n\obj3)
+						EndIf
+						If n\Sound = 0 Then
+							If (Not ChannelPlaying(n\SoundChn)) Then n\Sound = LoadSound_Strict("SFX\SCP\2536\music.ogg")
+						Else
+							n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 16)
+						EndIf
+
+						If n\State3 = 0 And BlinkTimer <= -5 Then
+							n\State3 = 1
+							If Rand(3) = 1 Then TurnEntity(n\Collider, 0, Rand(-20, 20), 0)
+						Else If n\State3 = 1 And BlinkTimer > 0 Then
+							n\State3 = 0
+						EndIf
+
+						If n\ManipulationType = 0 Then
+							n\ManipulationType = FindChild(n\obj, GetModdedINIString(NPCBones, "SCP-2536", "note_bonename"))
+							Local foundItem.Items = Null
+							For it.Items = Each Items
+								If it\itemtemplate\name = "note2536" And EntityDistance(it\collider, n\Collider) < 1 And GetParent(it\collider) = 0 Then
+									foundItem = it
+									Exit
+								EndIf
+							Next
+							If foundItem = Null Then foundItem = CreateItem("note2536", 0, 0, 0)
+							EntityParent(foundItem\collider, n\ManipulationType)
+							PositionEntity(foundItem\collider, 0, 0, 0)
+							RotateEntity(foundItem\collider, 0, 0, 0)
+							HideEntity(foundItem\model)
+						Else
+							For it.Items = Each Items
+								If GetParent(it\collider) = n\ManipulationType Then
+									it\DropSpeed = 0
+									PositionEntity(it\collider, 0, 0, 0)
+									Exit
+								EndIf
+							Next
+						EndIf
+		
+						If SelectedItem <> Null And GetParent(SelectedItem\collider) = n\ManipulationType And EntityDistance(n\ManipulationType, Camera) > 1.3 Then
+							SelectedItem = Null
+						EndIf
+
+						Local scaleFactor# = 0.5 * EntityScaleY(n\obj) / RoomScale
+						dist = EntityDistance(Collider, n\Collider)
+						Local rustleVolumeTarget# = 0
+						If dist > 16 Then
+							For it.Items = Each Items
+								If it\itemtemplate\name = "scp2536-1" And it\Picked = 0 And EntityDistance(n\Collider, it\collider) < 2 Then
+									RemoveItem(it)
+									If SteamActive And (Not UsedConsole) Then
+										Steam_SetStatInt("gifts_disappeared", Steam_GetStatInt("gifts_disappeared") + 1)
+										Steam_SetStatInt("has_let_gift_disappear", 1)
+									EndIf
+									Exit
+								EndIf
+							Next
+							For it.Items = Each Items
+								If GetParent(it\collider) = n\ManipulationType Then
+									RemoveItem(it)
+									Exit
+								EndIf
+							Next
+							RemoveNPC(n)
+							Return
+						Else If dist < scaleFactor Then
+							If Not ChannelPlaying(n\SoundChn2) Then n\SoundChn2 = PlaySound_Strict(n\Sound2)
+							CurrSpeed = Min(Lerp(0.003, CurrSpeed, dist / scaleFactor), CurrSpeed)
+							rustleVolumeTarget = scaleFactor / dist * CurrSpeed * 175
+							BlurVolume = Max(BlurVolume, 1 - (dist / scaleFactor) ^ 5)
+						EndIf
+						n\LastDist = CurveValue(rustleVolumeTarget, n\LastDist, 20)
+						ChannelVolume(n\SoundChn2, Min(n\LastDist, 1) * SFXVolume)
+				End Select
+
+
+				If n\State < 0 Then
+					HideEntity(n\obj)
+					HideEntity(n\Collider)
+					n\HideFromNVG = True
+				ElseIf n\State > 0 Then
+					ShowEntity(n\obj)
+					ShowEntity(n\Collider)
+					n\HideFromNVG = False
+				EndIf
+				
+				RotateEntity n\obj,0,EntityYaw(n\Collider),0
+				PositionEntity(n\obj, EntityX(n\Collider), EntityY(n\Collider) - 0.2, EntityZ(n\Collider))
+				;[End Block]
 		End Select
 		
 		If n\IsDead
@@ -5177,8 +5400,8 @@ Function UpdateNPCs()
 		
 		Local gravityDist = Distance(EntityX(Collider),EntityZ(Collider),EntityX(n\Collider),EntityZ(n\Collider))
 		
-		If gravityDist<HideDistance*0.7 Lor n\NPCtype = NPCtype1499 Lor (n\NPCtype = NPCtype939 And n\InFacility = InFacility) Then
-			If n\InFacility = InFacility
+		If gravityDist<HideDistance*0.7 Lor n\NPCtype = NPCtype1499 Lor n\NPCtype = NPCtype939 Then
+			If n\InFacility = InFacility And n\NPCtype <> NPCtype2536
 				TranslateEntity n\Collider, 0, n\DropSpeed, 0
 				
 				Local CollidedFloor% = False
@@ -5398,7 +5621,10 @@ Function Sees096Face%(n.NPCs, isSitting%=False)
 	Else
 		Return False
 	EndIf
-	Return (Not NoTarget) And (angle < 55 Lor angle > 360-55) And EntityVisible(Camera, n\obj2) And EntityInView(n\obj2, Camera) And (BlinkTimer < - 16 Lor BlinkTimer > - 6) And (Not IsNVGBlinking)
+End Function
+
+Function Is096TriggeredByPlayer%(n.NPCs)
+	Return n\NPCtype = NPCtype096 And n\State >= 1 And n\State <= 4 And n\Target = Null
 End Function
 
 Function TeleportMTFGroup(n.NPCs)
@@ -5472,7 +5698,7 @@ Function UpdateMTFUnit(n.NPCs)
 	Local prevDist#,newDist#
 	Local n2.NPCs
 	
-	Local p.Particles, target, dist#, dist2#
+	Local p.Particles, target, dist# = EntityDistance(n\Collider,Collider), dist2#
 	
 	If n\IsDead Then
 		n\BlinkTimer = -1.0
@@ -5525,7 +5751,7 @@ Function UpdateMTFUnit(n.NPCs)
 					Else ;i am the leader
 						If Curr173\Idle<>2
 							For r = Each Rooms
-								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True)/8.0)),2))=1) Then
+								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True))/8.0),2))=1) Then
 									x = r\x
 									y = 0.1
 									z = r\z
@@ -5533,6 +5759,15 @@ Function UpdateMTFUnit(n.NPCs)
 									Exit
 								EndIf
 							Next
+							If Curr173\Idle = 3 Then
+								r = FindRoom("start")
+								If r <> Null And r\RoomDoors[1]\open Then
+									TFormPoint(4736, 0, 1692, r\obj, 0)
+									If Distance(TFormedX(),TFormedZ(),EntityX(n\Collider),EntityZ(n\Collider)) > 4.0
+										UseDoor(r\RoomDoors[1],False)
+									EndIf
+								EndIf
+							EndIf
 						Else
 							Local tmp = False
 							If EntityDistance(n\Collider,Curr173\Collider)>4.0
@@ -5544,30 +5779,18 @@ Function UpdateMTFUnit(n.NPCs)
 							If (Not tmp)
 								For r = Each Rooms
 									If r\RoomTemplate\Name$ = "start"
-										Local foundChamber% = False
-										Local pvt% = CreatePivot()
-										PositionEntity pvt%,EntityX(r\obj,True)+4736*RoomScale,0.5,EntityZ(r\obj,True)+1692*RoomScale
+										TFormPoint(4736, 0, 1692, r\obj, 0)
 										
-										If Distance(EntityX(pvt%),EntityZ(pvt%),EntityX(n\Collider),EntityZ(n\Collider))<3.5
-											foundChamber% = True
-											DebugLog Distance(EntityX(pvt%),EntityZ(pvt%),EntityX(n\Collider),EntityZ(n\Collider))
-										EndIf
-										
-										If Curr173\Idle = 3 And Distance(EntityX(pvt%),EntityZ(pvt%),EntityX(n\Collider),EntityZ(n\Collider)) > 4.0
-											If r\RoomDoors[1]\open = True Then UseDoor(r\RoomDoors[1],False)
-										EndIf
-										
-										FreeEntity pvt%
-										
-										If Distance(EntityX(n\Collider),EntityZ(n\Collider),EntityX(r\obj,True)+4736*RoomScale,EntityZ(r\obj,True)+1692*RoomScale)>1.6 And (Not foundChamber)
-											x = EntityX(r\obj,True)+4736*RoomScale
+										Local chamberDist# = Distance(TFormedX(),TFormedZ(),EntityX(n\Collider),EntityZ(n\Collider))
+										If chamberDist > 3.5
+											x = TFormedX()
 											y = 0.1
-											z = EntityZ(r\obj,True)+1692*RoomScale
+											z = TFormedZ()
 											DebugLog "Move to 173's chamber"
 											Exit
-										ElseIf Distance(EntityX(n\Collider),EntityZ(n\Collider),EntityX(r\obj,True)+4736*RoomScale,EntityZ(r\obj,True)+1692*RoomScale)>1.6 And foundChamber
-											n\PathX = EntityX(r\obj,True)+4736*RoomScale
-											n\PathZ = EntityZ(r\obj,True)+1692*RoomScale
+										ElseIf chamberDist > 1.6
+											n\PathX = TFormedX()
+											n\PathZ = TFormedZ()
 											DebugLog "Move inside 173's chamber"
 											Exit
 										Else
@@ -5672,7 +5895,7 @@ Function UpdateMTFUnit(n.NPCs)
 						EndIf
 						n\PathTimer=n\PathTimer-FPSfactor ;timer goes down slow
 					ElseIf n\PathX#<>0.0
-						pvt = CreatePivot()
+						Local pvt = CreatePivot()
 						PositionEntity pvt,n\PathX#,0.5,n\PathZ#
 						
 						PointEntity n\Collider,pvt
@@ -6506,7 +6729,7 @@ Function UpdateMTFUnit(n.NPCs)
 							n\PathStatus = FindPath(n,EntityX(n\MTFLeader\Collider,True),EntityY(n\MTFLeader\Collider,True)+0.1,EntityZ(n\MTFLeader\Collider,True))
 						Else
 							For r = Each Rooms
-								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True)/8.0)),2))=1) Then
+								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True))/8.0),2))=1) Then
 									If EntityDistance(r\obj,n\Target\Collider)>6.0
 										x = r\x
 										y = 0.1
@@ -6704,7 +6927,7 @@ Function UpdateMTFUnit(n.NPCs)
 						n\PathStatus = FindPath(n,EntityX(n\MTFLeader\Collider,True),EntityY(n\MTFLeader\Collider,True)+0.1,EntityZ(n\MTFLeader\Collider,True)) ;whatever you say boss
 					Else ;i am the leader
 						For r = Each Rooms
-							If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True)/8.0)),2))=1) Then
+							If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True))/8.0),2))=1) Then
 								x = r\x
 								y = 0.1
 								z = r\z
@@ -7301,6 +7524,8 @@ Function Console_NPCNameToType%(c_input$)
 			Return NPCtypeTentacle
 		Case "clerk"
 			Return NPCtypeClerk
+		Case "2536", "scp2536", "scp-2536", "christmastree"
+			Return NPCtype2536
 		Default
 			Return -1
 	End Select
@@ -7358,6 +7583,8 @@ Function Console_NPCTypeToName$(npcType%, plural% = False)
 			name = "SCP-035 tentacle" : hasPlural = True
 		Case NPCtypeClerk
 			name = "Clerk" : hasPlural = True
+		Case NPCtype2536
+			name = "SCP-2536"
 		Default
 			name = "Unknown"
 	End Select
@@ -7368,8 +7595,8 @@ End Function
 Function Console_ListNPCTypes()
 	; TODO: Script hooking?
 	CreateConsoleMsg("008zombie / 049 / 049-2 / 066 / 096 / 106 / 173")
-	CreateConsoleMsg("/ 372 / 513-1 / 966 / 1048-a / 1499-1 / class-d")
-	CreateConsoleMsg("/ guard / mtf / apache / tentacle")
+	CreateConsoleMsg("/ 372 / 513-1 / 966 / 1048-a / 1499-1 / 2536")
+	CreateConsoleMsg("/ class-d / guard / mtf / apache / tentacle")
 End Function
 
 Function Console_SpawnNPC(npcType%, c_state$ = "")
@@ -7404,7 +7631,7 @@ Function Console_SpawnNPC(npcType%, c_state$ = "")
 			If (Curr173\Idle = 3) Then Curr173\Idle = False
 		Case NPCType860, NPCtype939, -3
 			CreateConsoleMsg(Console_NPCTypeToName(npcType, True) + " cannot be spawned with the console. Sorry!", 255, 0, 0) : Return
-		Case NPCtypeTentacle
+		Case NPCtypeTentacle, NPCtype2536
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider), EntityZ(Collider))
 		Case -1
 			CreateConsoleMsg("NPC type not found.", 255, 0, 0) : Return
@@ -7936,7 +8163,7 @@ Function UpgradeNPC914(n.NPCs, setting$, x#, y#, z#)
 			Select setting
 				Case "rough"
 					; yeah, he bleeds blood, what about it?
-					de.Decals = CreateDecal(2, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
+					Local de.Decals = CreateDecal(2, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					de\Size = 0.4 : ScaleSprite(de\obj, de\Size, de\Size)
 					RemoveNPC(n) : n = Null
 				Case "coarse"

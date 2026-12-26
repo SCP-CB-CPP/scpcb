@@ -20,6 +20,7 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
     ConsoleReissue = Null
     ConsoleScroll = 0
     CreateConsoleMsg(cmd,255,255,0,True)
+    Local StrTemp$, StrTemp2$, StrTemp3$
     If Instr(cmd, " ") > 0 Then
         StrTemp$ = Lower(Left(cmd, Instr(cmd, " ") - 1))
     Else
@@ -77,6 +78,7 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                     CreateConsoleMsg("- enable [npc type]")
                     CreateConsoleMsg("- disable [npc type]")
                     CreateConsoleMsg("- reset096")
+                    CreateConsoleMsg("- reset2536")
                     CreateConsoleMsg("- halloween")
                     CreateConsoleMsg("- scp-420-j")
                     CreateConsoleMsg("******************************")
@@ -463,25 +465,21 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                 CreateConsoleMsg("To spawn SCP-294 drinks, use the spawncup command.",255,150,0)
             Else
                 CreateConsoleMsg(itt\displayname + " spawned.")
-                it.Items = CreateItem(itt\name, EntityX(Collider), EntityY(Camera,True), EntityZ(Collider))
+                Local it.Items = CreateItem(itt\name, EntityX(Collider), EntityY(Camera,True), EntityZ(Collider))
             End If
             ;[End Block]
         Case "giveitem"
             ;[Block]
-            If ItemAmount >= MaxItemAmount Then
-                CreateConsoleMsg("No free inventory slot.",255,150,0)
+            itt.ItemTemplates = FindItemTemplate(Right(cmd, Len(cmd) - Instr(cmd, " ")))
+            If itt = Null Then
+                CreateConsoleMsg("Item not found.",255,150,0)
+            Elseif itt\name = "cup"
+                CreateConsoleMsg("To spawn SCP-294 drinks, use the spawncup command.",255,150,0)
             Else
-                itt.ItemTemplates = FindItemTemplate(Right(cmd, Len(cmd) - Instr(cmd, " ")))
-                If itt = Null Then
-                    CreateConsoleMsg("Item not found.",255,150,0)
-                Elseif itt\name = "cup"
-                    CreateConsoleMsg("To spawn SCP-294 drinks, use the spawncup command.",255,150,0)
-                Else
-                    CreateConsoleMsg(itt\displayname + " given.")
-                    it.Items = CreateItem(itt\name, EntityX(Collider), EntityY(Camera,True), EntityZ(Collider))
-                    PickItem(it)
-                End If
-            EndIf
+                CreateConsoleMsg(itt\displayname + " given.")
+                it.Items = CreateItem(itt\name, EntityX(Collider), EntityY(Camera,True), EntityZ(Collider))
+                PickItem(it)
+            End If
             ;[End Block]
         Case "itemlist", "items"
             CreateConsoleMsg("Listing items:")
@@ -580,6 +578,28 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                 EndIf
             Next
             ;[End Block]
+        Case "reset2536"
+            ;[Block]
+            For n.NPCs = Each NPCs
+                If n\NPCtype = NPCtype2536 Then
+                    n\State = -1
+                    If n\SoundChn<>0
+                        StopChannel n\SoundChn : n\SoundChn=0
+                        FreeSound_Strict n\Sound : n\Sound=0
+                    EndIf
+                    If n\ManipulationType <> 0 Then
+                        For it.Items = Each Items
+                            If GetParent(it\collider) = n\ManipulationType Then
+                                RemoveItem(it)
+                                Exit
+                            EndIf
+                        Next
+                        n\ManipulationType = 0
+                    EndIf
+                    Exit
+                EndIf
+            Next
+            ;[End Block]
         Case "disable173"
             ;[Block]
             DisableNPC(Curr173)
@@ -672,6 +692,7 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             ResetEntity Head
 
             KillTimer = 0
+            PrevKillTimer = 0
             KillAnim = 0
             ;[End Block]
         Case "noclip","fly"
@@ -1058,8 +1079,9 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                 CreateConsoleMsg("Particle emitter with ID "+Int(StrTemp)+" not found.",255,150,0)
             EndIf
             ;[End Block]
-        Case "giveachievement"
+        Case "giveachievement", "revokeachievement"
             ;[Block]
+            Local isUnlocked% = StrTemp = "giveachievement"
             If Instr(cmd, " ")<>0 Then
                 StrTemp$ = Lower(Right(cmd, Len(cmd) - Instr(cmd, " ")))
             Else
@@ -1070,8 +1092,12 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             Local searched% = Int(StrTemp)
             For a.Achievements = Each Achievements
                 If i = searched%
-                    a\Unlocked = True
-                    CreateConsoleMsg("Achievement "+a\LocalName+" unlocked.")
+                    a\Unlocked = isUnlocked
+                    If isUnlocked
+                        CreateConsoleMsg("Achievement "+a\Name+" unlocked.")
+                    Else
+                        CreateConsoleMsg("Achievement "+a\Name+" revoked.")
+                    EndIf
                     i = -1
                     Exit
                 EndIf
