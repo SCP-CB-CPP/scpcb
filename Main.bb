@@ -10073,9 +10073,8 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 				Case "fine"
 					it2 = CreateItem("origami", x, y, z)
 				Case "very fine"
-					For e.Events = Each Events
-						If e\EventName = "914" Then e\EventState3 = 1 : Exit
-					Next
+					Local e.Events = FindEvent("914")
+					If e <> Null Then e\EventStr = "duck"
 			End Select
 
 			RemoveItem(item)
@@ -10283,8 +10282,10 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 					RemoveItem(item)
 				Case "1:1"
 					e.Events = FindEvent("914")
-					If e\room\Objects[5] <> 0 Then FreeEntity(e\room\Objects[5])
-					e\EventState3 = -1
+					If e <> Null Then
+						If e\room\Objects[5] <> 0 Then FreeEntity(e\room\Objects[5])
+						e\EventStr = "pumpkin"
+					EndIf
 					RemoveItem(item)
 				Case "fine"
 					SetAnimTime item\model, 2

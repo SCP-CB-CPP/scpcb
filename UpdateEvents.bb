@@ -7307,20 +7307,12 @@ Function UpdateEvents()
 							ElseIf GrabbedEntity = e\room\Objects[1]
 								If e\EventState = 0 Then
 									DrawHandIcon = True
-									TurnEntity(GrabbedEntity, 0, 0, -mouse_x_speed_1 * 2.5)
+									e\EventState3 = Max(-90, Min(90, e\EventState3 - mouse_x_speed_1 * 2.5))
 									
-									angle# = WrapAngle(EntityRoll(e\room\Objects[1]))
 									DrawArrowIcon(3) = True
 									DrawArrowIcon(1) = True
-									
-									If angle > 90 Then
-										If angle < 180 Then
-											RotateEntity(GrabbedEntity, 0, 0, 90.0)
-										ElseIf angle < 270
-											RotateEntity(GrabbedEntity, 0, 0, 270)
-										EndIf
-									EndIf
-									
+
+									RotateEntity(GrabbedEntity, 0, 0, e\EventState3)
 								End If
 							End If
 						End If
@@ -7331,27 +7323,24 @@ Function UpdateEvents()
 					Local setting$ = ""
 					
 					If GrabbedEntity <> e\room\Objects[1] Then
-						angle# = WrapAngle(EntityRoll(e\room\Objects[1]))
-						If angle < 22.5 Then
+						If e\EventState3 < -67.5 Then
+							angle = -90
+							setting = "very fine"
+						ElseIf e\EventState3 < -22.5
+							angle = -40
+							setting = "fine"
+						ElseIf e\EventState3 < 22.5
 							angle = 0
 							setting = "1:1"
-						ElseIf angle < 67.5
+						ElseIf e\EventState3 < 67.5
 							angle = 40
 							setting = "coarse"
-						ElseIf angle < 180
+						Else
 							angle = 90
 							setting = "rough"
-						ElseIf angle > 337.5
-							angle = 359 - 360
-							setting = "1:1"
-						ElseIf angle > 292.5
-							angle = 320 - 360
-							setting = "fine"
-						Else
-							angle = 270 - 360
-							setting = "very fine"
 						End If
-						RotateEntity(e\room\Objects[1], 0, 0, CurveValue(angle, EntityRoll(e\room\Objects[1]), 20))
+						e\EventState3 = CurveValue(angle, e\EventState3, 20)
+						RotateEntity(e\room\Objects[1], 0, 0, e\EventState3)
 					EndIf
 					
 					For i% = 0 To 1
@@ -7458,20 +7447,20 @@ Function UpdateEvents()
 					End If
 
 					If e\room\Objects[4] <> 0 Then
-						Select e\EventState3
-							Case 0
+						Select e\EventStr
+							Case ""
 								FreeEntity(e\room\Objects[4]) : e\room\Objects[4] = 0
-							Case 1
+							Case "duck"
 								If EntityDistance(Collider, e\room\Objects[4]) < 1.0 Then
 									If IsBirthday Then PlaySound2(LoadTempSound("SFX\Room\BD\Horn.ogg"), Camera, e\room\Objects[4])
-									e\EventState3 = 2
+									e\EventStr = "duck_played"
 								EndIf
-							Case 2
+							Case "duck_played"
 								If EntityDistance(Collider, e\room\Objects[4]) > 5 Then
-									e\EventState3 = 1
+									e\EventStr = "duck"
 								EndIf
 						End Select
-					Else If e\EventState3 > 0 Then
+					Else If e\EventStr = "duck_played" Then
 						e\Room\Objects[4] = LoadMesh_Strict("GFX\npcs\duck_low_res.b3d")
 						ScaleEntity(e\Room\Objects[4], 0.07, 0.07, 0.07)
 						If IsBirthday Then
@@ -7484,8 +7473,8 @@ Function UpdateEvents()
 					EndIf
 
 					If e\room\Objects[5] <> 0 Then
-						If e\EventState3 = 0 Then FreeEntity(e\room\Objects[5]) : e\room\Objects[5] = 0
-					Else If e\EventState3 < 0 Then
+						If e\EventStr = "" Then FreeEntity(e\room\Objects[5]) : e\room\Objects[5] = 0
+					Else If e\EventStr = "pumpkin" Then
 						e\Room\Objects[5] = CreatePropObj("pumpkin.b3d")
 						PositionEntity(e\Room\Objects[5], EntityX(e\room\Objects[3], True), 8 * RoomScale, EntityZ(e\room\Objects[3], True))
 						RotateEntity(e\Room\Objects[5], 0, Rnd(360), 0)
