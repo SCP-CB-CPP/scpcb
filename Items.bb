@@ -1,9 +1,15 @@
 Global BurntNote%
 
-Const MaxItemAmount% = 10
 Global ItemAmount%
-Dim Inventory.Items(MaxItemAmount + 1)
-Global InvSelect%, SelectedItem.Items
+Global PlayerInventory.Inventories = New Inventories
+PlayerInventory\Size = 13
+Function Inventory.Items(n%)
+	Return PlayerInventory\Items[n]
+End Function
+Function SetInventory(n%, it.Items)
+	PlayerInventory\Items[n] = it
+End Function
+Global SelectedItem.Items
 
 Global ClosestItem.Items
 
@@ -279,8 +285,9 @@ Function FindItemTemplate.ItemTemplates(name$)
 	Next
 End Function
 
+Const MAX_INVENTORY_SLOTS% = 20
 Type Inventories
-	Field Items.Items[20]
+	Field Items.Items[MAX_INVENTORY_SLOTS]
 	Field Size%
 End Type
 
@@ -484,10 +491,10 @@ Function RemoveItem(i.Items, inGame%=True, recurseInventory%=True)
 	FreeEntity(i\model) : FreeEntity(i\collider) : i\collider = 0
 	
 	If i\Picked<>0 And inGame Then
-		For n% = 0 To MaxItemAmount - 1
+		For n% = 0 To PlayerInventory\Size - 1
 			If Inventory(n) = i
 				DebugLog "Removed "+i\itemtemplate\name+" from slot "+n
-				Inventory(n) = Null
+				SetInventory(n, Null)
 				ItemAmount = ItemAmount-1
 				Exit
 			EndIf
@@ -727,7 +734,7 @@ Function UpdateItems()
 					ElseIf i\state > 70 * 15 Then
 						RemoveItem(i)
 						Local bonesInInv% = 0
-						For j = 0 To MaxItemAmount - 1
+						For j = 0 To PlayerInventory\Size - 1
 							it.Items = Inventory(j)
 							If it <> Null And it\itemtemplate\name = "bone" Then
 								bonesInInv = bonesInInv + 1
@@ -885,7 +892,7 @@ Function PickItem(item.Items)
 	Local canpickitem = True
 	Local fullINV% = True
 	
-	For n% = 0 To MaxItemAmount - 1
+	For n% = 0 To PlayerInventory\Size - 1
 		If Inventory(n)=Null
 			fullINV = False
 			Exit
@@ -900,7 +907,7 @@ Function PickItem(item.Items)
 	
 	CatchErrors("Uncaught (PickItem)")
 	If (Not fullINV) Then
-		For n% = 0 To MaxItemAmount - 1
+		For n% = 0 To PlayerInventory\Size - 1
 			If Inventory(n) = Null Then
 				Select item\itemtemplate\name
 					Case "scp1123"
@@ -1046,7 +1053,7 @@ Function PickItem(item.Items)
 
 				ItemAmount = ItemAmount + 1
 				
-				Inventory(n) = item
+				SetInventory(n, item)
 				HideEntity(item\collider)
 				Exit
 			EndIf
@@ -1075,7 +1082,7 @@ Function SliceOffHands()
 	CameraShake = 3
 	LostHands = True
 	If Wearing714 Then
-		For n% = 0 To MaxItemAmount-1
+		For n% = 0 To PlayerInventory\Size-1
 			If Inventory(n) <> Null And Inventory(n)\itemtemplate\name = "scp714" And Inventory(n)\Picked = 2 Then
 				Local it.Items = Inventory(n)
 				DropItem(it)
@@ -1119,9 +1126,9 @@ Function DropItem(item.Items,playdropsound%=True)
 			EndIf
 		Next
 	Else
-		For z% = 0 To MaxItemAmount - 1
+		For z% = 0 To PlayerInventory\Size - 1
 			If Inventory(z) = item Then
-				Inventory(z) = Null
+				SetInventory(z, Null)
 				Exit
 			EndIf
 		Next
@@ -1266,7 +1273,7 @@ Function FindItemByGroup.Items(group$)
 End Function
 
 Function PlayerHasItem%(name$)
-	For n%=0 To MaxItemAmount-1
+	For n%=0 To PlayerInventory\Size-1
 		If Inventory(n) = Null Then Continue
 		If Inventory(n)\itemtemplate\name = name Then Return True
 		If Inventory(n)\Inventory <> Null Then
@@ -1280,7 +1287,7 @@ Function PlayerHasItem%(name$)
 End Function
 
 Function PlayerHasItemFromGroup%(group$)
-	For n%=0 To MaxItemAmount-1
+	For n%=0 To PlayerInventory\Size-1
 		If Inventory(n) = Null Then Continue
 		If Inventory(n)\itemtemplate\group = group Then Return True
 		If Inventory(n)\Inventory <> Null Then

@@ -1657,7 +1657,7 @@ Function UpdateEvents()
 					
 					If WearingNightVision > 0 Then
 						Local hasBatteryFor895% = 0
-						For i% = 0 To MaxItemAmount - 1
+						For i% = 0 To PlayerInventory\Size - 1
 							If (Inventory(i) <> Null) Then
 								If (WearingNightVision = 1 And Inventory(i)\itemtemplate\name = "nvgoggles") Or (WearingNightVision = 2 And Inventory(i)\itemtemplate\name = "supernv") Or (WearingNightVision = 3 And Inventory(i)\itemtemplate\name = "finenvgoggles") Then
 									If Inventory(i)\state > 0.0 Or WearingNightVision=3 Then
@@ -1699,7 +1699,7 @@ Function UpdateEvents()
 								If Rand(3) = 1 Then EntityTexture(NVOverlay, NVTexture)
 								If Rand(6) < 5 Then
 									EntityTexture(NVOverlay, GorePics(Rand(0, 5)))
-									For i% = 0 To MaxItemAmount - 1
+									For i% = 0 To PlayerInventory\Size - 1
 										If (Inventory(i) <> Null) Then
 											If (WearingNightVision = 1 And Inventory(i)\itemtemplate\name = "nvgoggles") Or (WearingNightVision = 2 And Inventory(i)\itemtemplate\name = "supernv") Or (WearingNightVision = 3 And Inventory(i)\itemtemplate\name = "finenvgoggles") Then
 												If Inventory(i)\state2 = 1 Then PlaySound_Strict(HorrorSFX(1))
@@ -1717,7 +1717,7 @@ Function UpdateEvents()
 								If Rand(7/FPSfactor) = 1 Then EntityTexture(NVOverlay, NVTexture)
 								If Rand(50/FPSfactor) = 1 Then
 									EntityTexture(NVOverlay, GorePics(Rand(0, 5)))
-									For i% = 0 To MaxItemAmount - 1
+									For i% = 0 To PlayerInventory\Size - 1
 										If (Inventory(i) <> Null) Then
 											If (WearingNightVision = 1 And Inventory(i)\itemtemplate\name = "nvgoggles") Or (WearingNightVision = 2 And Inventory(i)\itemtemplate\name = "supernv") Or (WearingNightVision = 3 And Inventory(i)\itemtemplate\name = "finenvgoggles") Then
 												If Inventory(i)\state2 = 0 Then PlaySound_Strict(HorrorSFX(0))
@@ -1729,7 +1729,7 @@ Function UpdateEvents()
 								EndIf
 							Else
 								EntityTexture(NVOverlay, NVTexture)
-								For i% = 0 To MaxItemAmount - 1
+								For i% = 0 To PlayerInventory\Size - 1
 									If (Inventory(i) <> Null) Then
 										If (WearingNightVision = 1 And Inventory(i)\itemtemplate\name = "nvgoggles") Or (WearingNightVision = 2 And Inventory(i)\itemtemplate\name = "supernv") Or (WearingNightVision = 3 And Inventory(i)\itemtemplate\name = "finenvgoggles") Then
 											Inventory(i)\state2 = 0
@@ -4107,7 +4107,7 @@ Function UpdateEvents()
 								DrawHandIcon = True
 								
 								If MouseHit1 Then
-									If ItemAmount >= MaxItemAmount Then
+									If ItemAmount >= PlayerInventory\Size Then
 										Msg = I_Loc\MessageItem_Full
 										MsgTimer = 70 * 5
 									Else
@@ -4586,20 +4586,20 @@ Function UpdateEvents()
 						
 						Select e\EventState 
 							Case 2
-								i = Rand(0,MaxItemAmount-1)
+								i = Rand(0,PlayerInventory\Size-1)
 								If Inventory(i)<>Null Then RemoveItem(Inventory(i))								
 							Case 5
 								Injuries = Injuries + 0.3
 							Case 10
 								de.Decals = CreateDecal(3, EntityX(e\room\obj)+Cos(e\room\angle-90)*760*RoomScale, 0.0005, EntityZ(e\room\obj)+Sin(e\room\angle-90)*760*RoomScale,90,Rnd(360),0)
 							Case 14
-								For i = 0 To MaxItemAmount-1
+								For i = 0 To PlayerInventory\Size-1
 									If Inventory(i)<> Null Then
 										If Inventory(i)\itemtemplate\group = "paper" Then
 											RemoveItem(Inventory(i))
 											For itt.ItemTemplates = Each ItemTemplates
 												If itt\group = "paper" And Rand(6)=1 Then
-													Inventory(i) = CreateItem(itt\name, 1,1,1)
+													SetInventory(i, CreateItem(itt\name, 1,1,1))
 													HideEntity Inventory(i)\collider
 													Inventory(i)\Picked = True
 													Exit
@@ -4622,9 +4622,9 @@ Function UpdateEvents()
 								SetAnimTime(e\room\NPC[0]\obj,80)
 								e\room\NPC[0]\State=10
 							Case 30
-								i = Rand(0,MaxItemAmount-1)
+								i = Rand(0,PlayerInventory\Size-1)
 								If Inventory(i)<>Null Then RemoveItem(Inventory(i))
-								Inventory(i) = CreateItem("docStrange", 1,1,1)
+								SetInventory(i, CreateItem("docStrange", 1,1,1))
 								HideEntity Inventory(i)\collider
 								Inventory(i)\Picked = True
 							Case 35
@@ -6723,7 +6723,7 @@ Function UpdateEvents()
 						PrevSecondaryLightOn = 0.0
 						Crouch = False
 						CanSave = True
-						For i = 0 To MaxItemAmount-1
+						For i = 0 To PlayerInventory\Size-1
 							If Inventory(i) <> Null Then
 								If Inventory(i)\itemtemplate\name = "leaflet"
 									RemoveItem(Inventory(i))
@@ -7610,19 +7610,19 @@ Function UpdateEvents()
 					EndIf
 					
 					If GrabbedEntity <> 0
-						e\EventState2 = Rand(0,MaxItemAmount-1)
+						e\EventState2 = Rand(0,PlayerInventory\Size-1)
 						If Inventory(e\EventState2)<>Null
 							;randomly picked item slot has an item in it, using this slot
 							e\EventState3 = 1.0
 							DebugLog "pick1"
 						Else
 							;randomly picked item slot is empty, getting the first available slot
-							For i = 0 To MaxItemAmount-1
-								Local isSlotEmpty% = (Inventory((i+e\EventState2) Mod MaxItemAmount) = Null)
+							For i = 0 To PlayerInventory\Size-1
+								Local isSlotEmpty% = (Inventory((i+e\EventState2) Mod PlayerInventory\Size) = Null)
 								
 								If (Not isSlotEmpty) Then
 									;successful
-									e\EventState2 = (i+e\EventState2) Mod MaxItemAmount
+									e\EventState2 = (i+e\EventState2) Mod PlayerInventory\Size
 								EndIf
 								
 								If Rand(8)=1 Then
