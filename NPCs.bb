@@ -683,8 +683,7 @@ Function RemoveNPC(n.NPCs)
 	
 	If RemoveNPC\Subscribers > 0 Then
 		PrepareFunction(1)
-		Local nn.NPCS = n
-		SetArgObj(0, &nn)
+		SetArgObj(0, &n)
 		If CallHook(RemoveNPC.Hooks) Then Return
 	EndIf
 
@@ -7748,9 +7747,8 @@ End Function
 
 Function EnableNPC(n.NPCs)
 	If EnableNPC\Subscribers > 0 Then
-		Local nn.NPCs = n
 		PrepareFunction(1)
-		SetArgObj(0, &nn)
+		SetArgObj(0, &n)
 		If CallHook(EnableNPC) Then Return
 	EndIf
 
@@ -7767,9 +7765,8 @@ End Function
 
 Function DisableNPC(n.NPCs)
 	If DisableNPC\Subscribers > 0 Then
-		Local nn.NPCs = n
 		PrepareFunction(1)
-		SetArgObj(0, &nn)
+		SetArgObj(0, &n)
 		If CallHook(DisableNPC) Then Return
 	EndIf
 
@@ -8056,9 +8053,8 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 	Local oldObj = n\obj
 
 	If ChangeNPCTexture\Subscribers > 0 Then
-		Local nn.NPCs = n
 		PrepareFunction(1)
-		SetArgObj(0, &nn)
+		SetArgObj(0, &n)
 		SetArgInt(1, prevID)
 		If CallHook(ChangeNPCTexture) Then
 			If AnimTime(n\Obj) <> -1 Then SetAnimTime(n\obj,n\Frame)
@@ -8149,9 +8145,8 @@ Function UpgradeNPC914(n.NPCs, setting$, x#, y#, z#)
 			Case "fine" settingEnum = SCP914_FINE
 			Case "very fine" settingEnum = SCP914_VERY_FINE
 		End Select
-		Local nn.NPCs = n
 		PrepareFunction(5)
-		SetArgObj(0, &nn)
+		SetArgObj(0, &n)
 		SetArgInt(1, settingEnum)
 		SetArgFloat(2, x)
 		SetArgFloat(3, y)

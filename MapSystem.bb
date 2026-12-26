@@ -306,9 +306,8 @@ Function LoadRMesh(file$,rt.RoomTemplates)
 	For i%=1 To count
 		temp1s=ReadString(f)
 		If LoadRoomTemplateEntity\Subscribers > 0 Then
-			Local rtt.RoomTemplates = rt
 			PrepareFunction(4)
-			SetArgObj(0, &rtt)
+			SetArgObj(0, &rt)
 			SetArgInt(1, version)
 			SetArgIntObj(2, f)
 			SetArgString(3, temp1s)
@@ -2226,8 +2225,7 @@ Function FillRoom(r.Rooms)
 
 	If FillRoom\Subscribers > 0 Then
 		PrepareFunction(1)
-		Local rr.Rooms = r ; TODO: Fucking stupid!
-		SetArgObj(0, &rr)
+		SetArgObj(0, &r)
 		If CallHook(FillRoom) Then Return
 	EndIf
 	
@@ -5727,8 +5725,7 @@ Function FillRoom(r.Rooms)
 
 	If PostFillRoom\Subscribers > 0 Then
 		PrepareFunction(1)
-		rr.Rooms = r ; TODO: Fucking stupid!
-		SetArgObj(0, &rr)
+		SetArgObj(0, &r)
 		CallHook(PostFillRoom)
 	EndIf
 	

@@ -1627,9 +1627,8 @@ Global ElevatorButtonSpamCount%
 
 Function CanUseDoor%(d.Doors, showmsg, playsfx)
 	If CanUseDoor\Subscribers > 0 Then
-		Local dd.Doors = d
 		PrepareFunction(3)
-		SetArgObj(0, &dd)
+		SetArgObj(0, &d)
 		SetArgInt(1, showmsg)
 		SetArgInt(2, playsfx)
 		Select CallHook(CanUseDoor)
@@ -1806,9 +1805,8 @@ Function UseDoor(d.Doors, showmsg%=True, playsfx%=True)
 	If Not CanUseDoor(d, showmsg, playsfx) Then Return
 	
 	If UseDoor\Subscribers > 0 Then
-		Local dd.Doors = d
 		PrepareFunction(3)
-		SetArgObj(0, &dd)
+		SetArgObj(0, &d)
 		SetArgInt(1, showmsg)
 		SetArgInt(2, playsfx)
 		If CallHook(UseDoor) Then Return
@@ -9874,9 +9872,8 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 			Case "fine" settingEnum = SCP914_FINE
 			Case "very fine" settingEnum = SCP914_VERY_FINE
 		End Select
-		Local ii.Items = item
 		PrepareFunction(5)
-		SetArgObj(0, &ii)
+		SetArgObj(0, &item)
 		SetArgInt(1, settingEnum)
 		SetArgFloat(2, x)
 		SetArgFloat(3, y)

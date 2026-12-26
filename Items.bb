@@ -510,8 +510,7 @@ Function RemoveItem(i.Items, inGame%=True, recurseInventory%=True)
 		
 		If RemoveItem\Subscribers > 0 Then
 			PrepareFunction(1)
-			Local ii.Items = i
-			SetArgObj(0, &ii)
+			SetArgObj(0, &i)
 			CallHook(RemoveItem)
 		EndIf
 
@@ -932,8 +931,7 @@ Function PickItem(item.Items)
 			If Inventory(n) = Null Then
 				If PickItem\Subscribers > 0 Then
 					PrepareFunction(1)
-					Local ii.Items = item
-					SetArgObj(0, &ii)
+					SetArgObj(0, &item)
 					If CallHook(PickItem) Then Exit
 				EndIf
 
@@ -1164,8 +1162,7 @@ Function DropItem(item.Items,playdropsound%=True)
 
 	If DropItem\Subscribers > 0 Then
 		PrepareFunction(1)
-		Local ii.Items = item
-		SetArgObj(0, &ii)
+		SetArgObj(0, &item)
 		If CallHook(DropItem) Then item\Picked = False : Return
 	EndIf
 
