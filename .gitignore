@@ -9,8 +9,6 @@ UpdateEvents.bb.rej
 *.bb_bak*
 Saves/*
 error_log_*
-.vscode
-!Mods/.vscode
 updates/
 *.SI
 options.ini

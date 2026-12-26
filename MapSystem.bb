@@ -306,9 +306,8 @@ Function LoadRMesh(file$,rt.RoomTemplates)
 	For i%=1 To count
 		temp1s=ReadString(f)
 		If LoadRoomTemplateEntity\Subscribers > 0 Then
-			Local rtt.RoomTemplates = rt
 			PrepareFunction(4)
-			SetArgObj(0, &rtt)
+			SetArgObj(0, &rt)
 			SetArgInt(1, version)
 			SetArgIntObj(2, f)
 			SetArgString(3, temp1s)
@@ -1410,7 +1409,7 @@ Function PlaceForestProps(parent%, hmap%, tempf3#, yscale#, treeMesh%, leafMesh%
 	Local width = TextureWidth(hmap)
 	Local buf% = TextureBuffer(hmap)
 	LockBuffer(buf)
-	tempf4# = (tempf3/Float(width))
+	Local tempf4# = (tempf3/Float(width))
 	For lx = 3 To width-2
 		For ly = 3 To width-2
 			Local red% = (ReadPixelFast(lx,width-ly,buf) And $FF0000) Shr 16
@@ -1593,7 +1592,7 @@ Function CreateRoomTemplate.RoomTemplates(name$)
 	
 	rt\SetRoom = -1
 
-	rt\Name = Lower(name)
+	rt\Name = name
 
 	rt\R = 255 : rt\G = 255 : rt\B = 255
 	
@@ -1614,7 +1613,7 @@ Function LoadRoomTemplates(file$)
 	While Not Eof(f)
 		Local l$ = Trim(ReadLine(f))
 		If Left(l,1) = "[" Then
-			l = Mid(l, 2, Len(l) - 2)
+			l = Lower(Mid(l, 2, Len(l) - 2))
 
 			rt = Null
 			For rtt.RoomTemplates = Each RoomTemplates
@@ -2226,8 +2225,7 @@ Function FillRoom(r.Rooms)
 
 	If FillRoom\Subscribers > 0 Then
 		PrepareFunction(1)
-		Local rr.Rooms = r ; TODO: Fucking stupid!
-		SetArgObj(0, &rr)
+		SetArgObj(0, &r)
 		If CallHook(FillRoom) Then Return
 	EndIf
 	
@@ -3869,6 +3867,14 @@ Function FillRoom(r.Rooms)
 			
 			r\Objects[9]=CreatePivot(r\obj)
 			PositionEntity(r\Objects[9], r\x - 848*RoomScale, 0.5, r\z+576*RoomScale, True)
+
+			r\Objects[10]=CreateCube(r\obj)
+			PositionEntity(r\Objects[10], r\x - 205*RoomScale, 0.5, r\z, True)
+			ScaleEntity(r\Objects[10], 1.0, 1.0 / RoomScale, 2.0 / RoomScale)
+			EntityType(r\Objects[10], HIT_MAP)
+			EntityPickMode(r\Objects[10], 2)
+			EntityAlpha(r\Objects[10], 0)
+			HideEntity(r\Objects[10])
 			;[End Block]
 		Case "room3servers"
 			;[Block]
@@ -5629,6 +5635,14 @@ Function FillRoom(r.Rooms)
 				it = CreateItem("scp330", r\x + 1.3, r\y + 0.56, r\z - 2.75)
 				RotateEntity(it\collider, 0, -100, 0)
 				EntityParent(it\collider, r\obj)
+			ElseIf IsChristmas Then
+				it = CreateItem("doc2536", r\x + 1.25, r\y + 0.56, r\z - 2.85)
+				RotateEntity(it\collider, 0, 280, 0)
+				EntityParent(it\collider, r\obj)
+
+				it = CreateItem("eyedrops", r\x + 1.2, r\y + 0.56, r\z - 2.6)
+				RotateEntity(it\collider, 0, 155, 0)
+				EntityParent(it\collider, r\obj)
 			EndIf
 		Case "halloweenfields"
 			Local hmap% = LoadTexture_Strict("GFX\map\halloween\fields.png", hmapFlags)
@@ -5696,7 +5710,7 @@ Function FillRoom(r.Rooms)
 			r\Objects[17] = CreatePivot(r\obj)
 			PositionEntity(r\Objects[17], -5 / RoomScale, 0.5 / RoomScale, 6.5 / RoomScale)
 		Case "halloweenpd"
-			count% = 0
+			Local count% = 0
 			tempIt.TempItems = r\RoomTemplate\FirstTempItem
 			While tempIt <> Null
 				If tempIt\Name = "bone" Then
@@ -5711,8 +5725,7 @@ Function FillRoom(r.Rooms)
 
 	If PostFillRoom\Subscribers > 0 Then
 		PrepareFunction(1)
-		rr.Rooms = r ; TODO: Fucking stupid!
-		SetArgObj(0, &rr)
+		SetArgObj(0, &r)
 		CallHook(PostFillRoom)
 	EndIf
 	
@@ -6721,7 +6734,7 @@ Function UpdateSecurityCams()
 						EndIf
 					Else
 						If sc\InSight Then
-							If (Wearing714) Or (WearingHazmat=3) Or (WearingGasMask=3) Then
+							If (Wearing714<>0) Lor (WearingHazmat=3) Lor (WearingGasMask=3) Then
 								EntityTexture(sc\ScrOverlay, MonitorTexture)
 							EndIf
 						EndIf
@@ -7362,7 +7375,7 @@ Function ForceRoom2CsAnd4s(desired2CCountPerZone%, desired4CountPerZone%)
 			For y = y_min To y_max
 				For x = x_min To x_max
 					If MapTemp(x,y)=3 Then
-						placed=False
+						Local placed%=False
 						Select 1 ;see if adding a ROOM4 is possible
 							Case (x<>x_max And MapTemp(x+1,y)+MapTemp(x+1,y+1)+MapTemp(x+1,y-1)+MapTemp(x+2,y)=0)
 								MapTemp(x+1,y)=1
@@ -8814,13 +8827,12 @@ Function IsInRoom%(r.Rooms, x#, z#)
 	Return x > MinX And x < MaxX And z > MinZ And z < MaxZ
 End Function
 
-
-
-
-
-
-
-
+Function FindRoom.Rooms(name$)
+	For r.Rooms = Each Rooms
+		If r\RoomTemplate\Name$ = name Then Return r
+	Next
+	Return Null
+End Function
 
 ;~IDEal Editor Parameters:
 ;~F#2#A#35#102#111#118#11F#126#13F#147#14F#143E#145F

@@ -405,7 +405,7 @@ Function SaveGame(file$)
 		
 		If SelectedItem = it Then WriteByte f, 1 Else WriteByte f, 0
 		Local ItemFound% = False
-		For i = 0 To MaxItemAmount - 1
+		For i = 0 To PlayerInventory\Size - 1
 			If Inventory(i) = it Then ItemFound = True : Exit
 		Next
 		If ItemFound Then WriteByte f, i Else WriteByte f, 66
@@ -1041,25 +1041,19 @@ Function LoadGame(file$)
 		it\state = ReadFloat(f)
 		it\Picked = ReadByte(f)
 		If it\Picked Then HideEntity(it\collider)
+		If it\Picked = 2 And it\itemtemplate\bodyregion <> Null Then EquipItem(it)
 		
 		Local nt = ReadByte(f)
 		If nt = True Then SelectedItem = it
 		
 		nt = ReadByte(f)
 		If nt < 66
-			Inventory(nt) = it
+			SetInventory(nt, it)
 			ItemAmount = ItemAmount + 1
 		EndIf
 		
-		; Evil fucked up save compatibility hack
 		If it\itemtemplate\isAnim<>0 Then
-			If it\itemtemplate\name = "scp330" And version = "1.3.12.7" Then
-				SetAnimTime it\model,it\state + 1
-			ElseIf it\itemtemplate\name = "pumpkin" And version = "1.3.12.7" Then
-				; Keep anim time at 0
-			Else
-				SetAnimTime it\model,ReadFloat(f)
-			EndIf
+			SetAnimTime it\model,ReadFloat(f)
 		EndIf
 		
 		Local invSize% = ReadByte(f)
@@ -1240,6 +1234,7 @@ Function LoadGameQuick(file$)
 	BlurTimer = 0
 	
 	KillTimer = 0
+	PrevKillTimer = 0
 	FallTimer = 0
 	MenuOpen = False
 	
@@ -1725,6 +1720,7 @@ Function LoadGameQuick(file$)
 		RemoveItem(it, False)
 	Next
 	
+	OccupiedBodySlots = 0
 	temp = ReadInt(f)
 	For i = 1 To temp
 		Local ittName$ = ReadString(f)
@@ -1753,25 +1749,19 @@ Function LoadGameQuick(file$)
 		it\state = ReadFloat(f)
 		it\Picked = ReadByte(f)
 		If it\Picked Then HideEntity(it\collider)
+		If it\Picked = 2 And it\itemtemplate\bodyregion <> Null Then EquipItem(it)
 		
 		Local nt = ReadByte(f)
 		If nt = True Then SelectedItem = it
 		
 		nt = ReadByte(f)
 		If nt < 66
-			Inventory(nt) = it
+			SetInventory(nt, it)
 			ItemAmount = ItemAmount + 1
 		EndIf
 		
-		; Evil fucked up save compatibility hack
 		If it\itemtemplate\isAnim<>0 Then
-			If it\itemtemplate\name = "scp330" And version = "1.3.12.7" Then
-				SetAnimTime it\model,it\state + 1
-			ElseIf it\itemtemplate\name = "pumpkin" And version = "1.3.12.7" Then
-				; Keep anim time at 0
-			Else
-				SetAnimTime it\model,ReadFloat(f)
-			EndIf
+			SetAnimTime it\model,ReadFloat(f)
 		EndIf
 		
 		Local invSize% = ReadByte(f)
@@ -1996,7 +1986,7 @@ Function LoadSaveGames()
 	Dim VisibleSaveIndex%(SaveGameAmount + 1)
 	VisibleSaveAmount = 0
 	For i = 1 To SaveGameAmount
-		If (Not HideIncompatibleSaves) Lor SaveGameVersion(i - 1) = CompatibleNumber Lor SaveGameVersion(i - 1) = "1.3.12.7" Then
+		If (Not HideIncompatibleSaves) Lor SaveGameVersion(i - 1) = CompatibleNumber Then
 			VisibleSaveIndex(VisibleSaveAmount) = i - 1
 			VisibleSaveAmount = VisibleSaveAmount + 1
 		EndIf

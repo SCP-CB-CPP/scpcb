@@ -1,3 +1,9 @@
+Function PushNamespace$(ns$)
+    Local prev$ = GetDefaultNamespace()
+    If prev = "" Then SetDefaultNamespace(ns) Else SetDefaultNamespace(prev + "::" + ns)
+    Return prev
+End Function
+
 Function RegisterCommon()
     RegisterGlobalProperty("float FPSFactor", &FPSFactor)
     RegisterGlobalProperty("float TimeScale", &TimeScale)
@@ -16,8 +22,7 @@ Function RegisterCommon()
 End Function
 
 Function RegisterMenu()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Menu") Else SetDefaultNamespace("Menu")
+    Local ns$ = PushNamespace("Menu")
 
     RegisterGlobalProperty("const float Scale", &MenuScale)
 
@@ -65,8 +70,7 @@ Function RegisterLoadingScreens()
     RegisterTypeField("LoadingScreen", "carray<int> TextDelay", %LoadingScreens\txtDelay)
     RegisterTypeField("LoadingScreen", "int TotalTextDelay", %LoadingScreens\totalTxtDelay)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::LoadingScreen") Else SetDefaultNamespace("LoadingScreen")
+    Local ns$ = PushNamespace("LoadingScreen")
 
     RegisterGlobalFunction("void Initialize()", @InitLoadingScreens)
     RegisterGlobalFunction("void LoadFromFile(string file)", @LoadLoadingScreens)
@@ -83,8 +87,7 @@ Function RegisterLoadingScreens()
 End Function
 
 Function RegisterOptions()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Options") Else SetDefaultNamespace("Options")
+    Local ns$ = PushNamespace("Options")
 
     RegisterGlobalFunction("int GetInt(string section, string key)", @GetOptionInt)
     RegisterGlobalFunction("float GetFloat(string section, string key)", @GetOptionFloat)
@@ -166,8 +169,7 @@ Function RegisterOptions()
 End Function
 
 Function RegisterPath()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Path") Else SetDefaultNamespace("Path")
+    Local ns$ = PushNamespace("Path")
     
     RegisterGlobalFunction("string GetDirectoryName(string path)", @File_GetDirName)
     RegisterGlobalFunction("string GetFileName(string path)", @File_GetFileName)
@@ -227,8 +229,7 @@ Function RegisterCBAudio()
     RegisterObjectMethod("Stream", "void SetPaused(bool paused)", @SetStreamPaused_Strict)
     RegisterObjectMethod("Stream", "bool get_IsPlaying() property", @IsStreamPlaying_Strict)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Sound") Else SetDefaultNamespace("Sound")
+    Local ns$ = PushNamespace("Sound")
     RegisterGlobalFunction("CB::Sound@ Load(string file)", @LoadSound_Strict)
     RegisterGlobalFunction("CB::Sound@ LoadTemporary(string file)", @LoadTempSound)
     RegisterGlobalFunction("CB::Stream@ Stream(string file, float volume=1, int customMode=2)", @StreamSound_Strict)
@@ -262,10 +263,9 @@ Function RegisterCBAudio()
     RegisterEnumValue("Music", "Ending", 23)
     RegisterEnumValue("Music", "Credits", 24)
     RegisterEnumValue("Music", "AfterCredits", 25)
-    RegisterEnumValue("Music", "HalloweenFields", 26)
     RegisterEnumValue("Music", "Invalid", 66)
 
-    If ns <> "" Then SetDefaultNamespace(ns + "::Music") Else SetDefaultNamespace("Music")
+    ns = PushNamespace("Music")
     RegisterGlobalFunction("Music RegisterCustom(string file)", @RegisterCustomMusic)
     RegisterGlobalProperty("Music NowPlaying", &NowPlaying)
     RegisterGlobalProperty("Music ShouldPlay", &ShouldPlay)
@@ -276,8 +276,7 @@ Function RegisterCBAudio()
 End Function
 
 Function RegisterCBInput()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Input") Else SetDefaultNamespace("Input")
+    Local ns$ = PushNamespace("Input")
 
     RegisterGlobalProperty("int MouseHit1", &MouseHit1)
     RegisterGlobalProperty("bool MouseDown1", &MouseDown1)
@@ -292,8 +291,7 @@ Function RegisterCBInput()
 End Function
 
 Function RegisterPostProcess()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Effect") Else SetDefaultNamespace("Effect")
+    Local ns$ = PushNamespace("Effect")
 
     RegisterGlobalProperty("B3D::Effect@ Gamma", &GammaEffect)
     RegisterGlobalProperty("B3D::Effect@ FXAA", &FXAAEffect)
@@ -301,7 +299,7 @@ Function RegisterPostProcess()
 
     RegisterGlobalFunction("void RenderQuad(B3D::Effect@ effect, B3D::Buffer@ buffer, string technique, int blend=0)", @RenderEffectQuad)
 
-    SetDefaultNamespace(GetDefaultNamespace() + "::Internal")
+    PushNamespace("Internal")
     RegisterGlobalProperty("B3D::Camera@ Camera", &QuadCamera)
     RegisterGlobalProperty("B3D::Sprite@ Quad", &PostEffectQuad)
 
@@ -400,14 +398,13 @@ Function RegisterParticleSystem()
     RegisterGlobalProperty("ParticleTemplate@ ConfettiYellow", &ParticleConfettiYellow)
     RegisterGlobalProperty("ParticleTemplate@ ConfettiBlue", &ParticleConfettiBlue)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Particles") Else SetDefaultNamespace("Particles")
+    Local ns$ = PushNamespace("Particles")
     RegisterGlobalFunction("void Initialize(B3D::Camera@ camera)", @InitParticles)
     RegisterGlobalFunction("void Update()", @UpdateParticles_Devil)
     RegisterGlobalFunction("void FreeAll()", @FreeParticles)
 
 
-    SetDefaultNamespace(GetDefaultNamespace() + "::Internal")
+    PushNamespace("Internal")
 
     RegisterTypeFromPtr("Template", %Template)
     RegisterTypeField("Template", "carray<Template@> SubTemplate", %Template\sub_template)
@@ -534,18 +531,17 @@ Function RegisterDoor()
     RegisterObjectMethod("Door", "bool CanUse(bool showMsg=true, bool playSFX=true)", @CanUseDoor)
     RegisterObjectMethod("Door", "void Use(bool showMsg=true, bool playSFX=true)", @UseDoor)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Door") Else SetDefaultNamespace("Door")
+    Local ns$ = PushNamespace("Door")
     RegisterGlobalFunction("Door@+ Create(int lvl, float x, float y, float z, float yawAngle, Room@ room, bool startOpen=false, int big=0, int keycard=0, string code=" + Chr(34) + Chr(34) + ", bool useCollisionMesh=false)", @CreateDoor)
 
     RegisterGlobalFunction("void UpdateAll()", @UpdateDoors)
 
     RegisterGlobalFunction("void ActivateKeyCardMessageCooldown()", @ActivateKeyCardMsgCooldown)
-    RegisterGlobalFunction("void HasKeyCardMessage()", @HasKeyCardMsg)
+    RegisterGlobalFunction("bool HasKeyCardMessage()", @HasKeyCardMsg)
     RegisterGlobalProperty("int KeyCardMessageCooldownUntilMillis", &KeyCardMsgCooldown)
 
     RegisterGlobalFunction("void ActivateScannerMessageCooldown()", @ActivateScannerMsgCooldown)
-    RegisterGlobalFunction("void HasScannerMessage()", @HasScannerMsg)
+    RegisterGlobalFunction("bool HasScannerMessage()", @HasScannerMsg)
     RegisterGlobalProperty("int ScannerMessageCooldownUntilMillis", &ScannerMsgCooldown)
     SetDefaultNamespace(ns)
 End Function
@@ -645,6 +641,8 @@ Function RegisterRoomTemplate()
 End Function
 
 Function RegisterWayPoint()
+    RegisterTypeConstructor("Waypoint", "Waypoint@+ f(float x, float y, float z, Door@ door, Room@ room)", @CreateWaypoint)
+
     RegisterTypeField("Waypoint", "B3D::Pivot@ Object", %WayPoints\obj)
     RegisterTypeField("Waypoint", "Door@ Door", %WayPoints\door)
     RegisterTypeField("Waypoint", "Room@ Room", %WayPoints\room)
@@ -655,11 +653,6 @@ Function RegisterWayPoint()
     RegisterTypeField("Waypoint", "float GCost", %WayPoints\Gcost)
     RegisterTypeField("Waypoint", "float HCost", %WayPoints\Hcost)
     RegisterTypeField("Waypoint", "Waypoint@ Parent", %WayPoints\parent)
-
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Waypoint") Else SetDefaultNamespace("Waypoint")
-    RegisterGlobalFunction("Waypoint@+ f(float x, float y, float z, Door@ door, Room@ room)", @CreateWaypoint)
-    SetDefaultNamespace(ns)
 End Function
 
 Function RegisterTriggerbox()
@@ -674,8 +667,7 @@ Function RegisterTriggerbox()
     RegisterTypeField("Triggerbox", "string Name", %Triggerboxes\Name)
     RegisterTypeField("Triggerbox", "Triggerbox@ Successor", %Triggerboxes\Successor)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Triggerbox") Else SetDefaultNamespace("Triggerbox")
+    Local ns$ = PushNamespace("Triggerbox")
     RegisterGlobalFunction("string Check(Room@ room, float x, float y, float z)", @CheckTriggers)
     SetDefaultNamespace(ns)
 End Function
@@ -703,8 +695,7 @@ Function RegisterMaintenanceTunnel()
 End Function
 
 Function RegisterMapGen()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Map") Else SetDefaultNamespace("Map")
+    Local ns$ = PushNamespace("Map")
 
     RegisterGlobalProperty("int Width", &MapWidth)
     RegisterGlobalProperty("int Height", &MapHeight)
@@ -739,8 +730,7 @@ End Function
 Function RegisterNPC()
     RegisterTypeFromPtr("NPC", %NPCs)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::NPC") Else SetDefaultNamespace("NPC")
+    Local ns$ = PushNamespace("NPC")
 
     RegisterEnum("Type")
     RegisterEnumValue("Type", "SCP173", 1)
@@ -812,7 +802,6 @@ Function RegisterNPC()
 
     RegisterTypeField("NPC", "Sound@ Sound", %NPCs\Sound)
     RegisterTypeField("NPC", "B3D::Channel@ Channel", %NPCs\SoundChn)
-    RegisterTypeField("NPC", "float SoundTimer", %NPCs\SoundTimer)
 
     RegisterTypeField("NPC", "Sound@ Sound2", %NPCs\Sound2)
     RegisterTypeField("NPC", "B3D::Channel@ Channel2", %NPCs\SoundChn2)
@@ -853,7 +842,6 @@ Function RegisterNPC()
     RegisterTypeField("NPC", "float GravityMultiplier", %NPCs\GravityMult)
     RegisterTypeField("NPC", "float MaxGravity", %NPCs\MaxGravity)
 
-    RegisterTypeField("NPC", "int MTFVariant", %NPCs\MTFVariant)
     RegisterTypeField("NPC", "NPC@ MTFLeader", %NPCs\MTFLeader)
     RegisterTypeField("NPC", "int IsDead", %NPCs\IsDead)
     RegisterTypeField("NPC", "float BlinkTimer", %NPCs\BlinkTimer)
@@ -933,12 +921,11 @@ Function RegisterMap()
     RegisterMaintenanceTunnel()
     RegisterMapGen()
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Room") Else SetDefaultNamespace("Room")
+    Local ns$ = PushNamespace("Room")
     RegisterGlobalFunction("Room@+ Create(int zone, int shape, float x, float y, float z, int angle, string name)", @CreateRoom)
     SetDefaultNamespace(ns)
 
-    If ns <> "" Then SetDefaultNamespace(ns + "::Map") Else SetDefaultNamespace("Map")
+    ns = PushNamespace("Map")
     RegisterGlobalFunction("void SetupTriggerBoxes(Room@ room)", @SetupTriggerBoxes)
     SetDefaultNamespace(ns)
 
@@ -1009,8 +996,7 @@ End Function
 Function RegisterDecal()
     RegisterTypeFromPtr("Decal", %Decals)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Decal") Else SetDefaultNamespace("Decal")
+    Local ns$ = PushNamespace("Decal")
     ; TODO: Ability to register custom decal textures.
     RegisterGlobalFunction("Decal@+ Create(int id, float x, float y, float z, float pitch, float yaw, float roll)", @CreateDecal)
     SetDefaultNamespace(ns)
@@ -1043,8 +1029,7 @@ Function RegisterSkybox()
     RegisterTypeInheritance("CB::Skybox", "B3D::Entity")
     RegisterObjectMethod("Skybox", "void Update()", @sky_Update)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Skybox") Else SetDefaultNamespace("Skybox")
+    Local ns$ = PushNamespace("Skybox")
     RegisterGlobalFunction("Skybox@ Create(string filename, B3D::Entity@ parent=null)", @sky_CreateSky)
     RegisterGlobalProperty("Skybox@ Sky", &Sky)
     RegisterGlobalProperty("Skybox@ Sky1499", &NTF_1499Sky)
@@ -1071,8 +1056,7 @@ Function RegisterItem()
     RegisterTypeField("ItemTemplate", "B3D::Texture@ Texture", %ItemTemplates\tex)
     RegisterTypeField("ItemTemplate", "string TexturePath", %ItemTemplates\texpath)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::ItemTemplate") Else SetDefaultNamespace("ItemTemplate")
+    Local ns$ = PushNamespace("ItemTemplate")
     Local decl$ = "ItemTemplate@+ Create(string name, string group, string displayName, string modelPath, string invImgPath, string imgPath, float scale, string textureOverridePath=" + Chr(34) + Chr(34)
     decl = decl + ", string invImg2Path=" + Chr(34) + Chr(34) + ", bool animated = false, int textureFlags = 9)"
     RegisterGlobalFunction(decl, @CreateItemTemplate)
@@ -1118,8 +1102,7 @@ Function RegisterItem()
     RegisterObjectMethod("Item", "void DrawHeldHUD()", @DrawItemImg)
     RegisterObjectMethod("Item", "void DrawUseProgressHUD()", @DrawItemUseProgress)
 
-    ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Item") Else SetDefaultNamespace("Item")
+    ns = PushNamespace("Item")
     RegisterGlobalFunction("Item@+ Create(string name, float x, float y, float z)", @CreateItem)
     ; TODO: Overload
     RegisterGlobalFunction("Item@+ CreateCup(string drinkName, float x, float y, float z, int r, int g, int b, float a=1)", @CreateCup)
@@ -1129,8 +1112,7 @@ Function RegisterItem()
 End Function
 
 Function RegisterPlayer()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Player") Else SetDefaultNamespace("Player")
+    Local ns$ = PushNamespace("Player")
     
     RegisterGlobalProperty("B3D::Pivot@ Collider", &Collider)
     RegisterGlobalProperty("B3D::Camera@ Camera", &Camera)
@@ -1174,15 +1156,11 @@ Function RegisterPlayer()
     RegisterGlobalProperty("int WearingHazmat", &WearingHazmat)
     RegisterGlobalProperty("int WearingVest", &WearingVest)
     RegisterGlobalProperty("int Wearing714", &Wearing714)
-    RegisterGlobalProperty("int WearingPumpkin", &WearingPumpkin)
     RegisterGlobalProperty("int WearingNightVision", &WearingNightVision)
     RegisterGlobalProperty("float NVTimer", &NVTimer)
 
     RegisterGlobalProperty("bool SuperMan", &SuperMan)
     RegisterGlobalProperty("float SuperManTimer", &SuperManTimer)
-
-    RegisterGlobalProperty("bool LostHands", &LostHands)
-    RegisterGlobalFunction("void SliceOffHands()", @SliceOffHands)
 
     RegisterGlobalProperty("float Injuries", &Injuries)
     RegisterGlobalProperty("float Bloodloss", &Bloodloss)
@@ -1238,8 +1216,7 @@ End Function
 Function RegisterDifficulty()
     RegisterTypeFromPtr("Difficulty", %Difficulty)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Difficulty") Else SetDefaultNamespace("Difficulty")
+    Local ns$ = PushNamespace("Difficulty")
     RegisterEnum("SaveType")
     RegisterEnumValue("SaveType", "Anywhere", 0)
     RegisterEnumValue("SaveType", "OnQuit", 1)
@@ -1277,8 +1254,7 @@ Function RegisterDifficulty()
 End Function
 
 Function RegisterDreamfilter()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Dreamfilter") Else SetDefaultNamespace("Dreamfilter")
+    Local ns$ = PushNamespace("Dreamfilter")
 
     RegisterGlobalProperty("B3D::Texture@ Texture", &ark_blur_texture)
     RegisterGlobalProperty("B3D::Image@ Image", &ark_blur_image)
@@ -1295,8 +1271,7 @@ Function RegisterDreamfilter()
 End Function
 
 Function RegisterConsole()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Console") Else SetDefaultNamespace("Console")
+    Local ns$ = PushNamespace("Console")
 
     RegisterTypeFromPtr("Msg", %ConsoleMsg)
     RegisterTypeField("Msg", "string Text", %ConsoleMsg\txt)
@@ -1398,8 +1373,7 @@ Function RegisterEvent()
     RegisterTypeField("Event", "string String", %Events\EventStr)
     RegisterTypeField("Event", "B3D::Image@ Image", %Events\img)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Event") Else SetDefaultNamespace("Event")
+    Local ns$ = PushNamespace("Event")
 
     RegisterGlobalFunction("Sound@ LoadSound(Event@ event, string file, int num=0)", @LoadEventSound)
 
@@ -1412,7 +1386,7 @@ Function RegisterEvent()
     RegisterGlobalFunction("void UpdateAll()", @UpdateEvents)
     RegisterGlobalFunction("void UpdateDimension1499()", @UpdateDimension1499)
     RegisterGlobalFunction("void UpdateEndings()", @UpdateEndings)
-    RegisterGlobalFunction("void IsIn914Input(Room@ room, float x, float y, float z)", @IsIn914Input)
+    RegisterGlobalFunction("bool IsIn914Input(Room@ room, float x, float y, float z)", @IsIn914Input)
 
     SetDefaultNamespace(ns)
 End Function
@@ -1472,8 +1446,7 @@ Function RegisterSubtitles()
     RegisterTypeField("SubtitleMsg", "float Y", %SubtitleMsg\curYPos)
     RegisterTypeField("SubtitleMsg", "float TimeLeft", %SubtitleMsg\timeLeft)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Subtitles") Else SetDefaultNamespace("Subtitles")
+    Local ns$ = PushNamespace("Subtitles")
 
     RegisterGlobalProperty("float TextHeight", &SubtitleTextHeight)
     RegisterGlobalProperty("float EarlyDelay", &SubtitleEarlyDelay)
@@ -1536,8 +1509,7 @@ Function GetLocalString$(section$, key$)
 End Function
 
 Function RegisterLocalization()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Localization") Else SetDefaultNamespace("Localization")
+    Local ns$ = PushNamespace("Localization")
 
     RegisterGlobalFunction("void Initialize()", @InitializeLocalization)
     RegisterGlobalFunction("void Load(string file)", @LoadLocalizationFromFile)
@@ -1570,8 +1542,7 @@ Function RegisterAchievements()
     RegisterObjectMethod("Achievement", "void DrawImage(int x, int y)", @DrawAchvIMG, True)
     RegisterObjectMethod("Achievement", "AchievementMessage@+ CreateMessage()", @CreateAchievementMsg)
 
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Achievement") Else SetDefaultNamespace("Achievement")
+    Local ns$ = PushNamespace("Achievement")
 
     RegisterGlobalProperty("int TotalCount", &AchievementCount)
 
@@ -1628,8 +1599,7 @@ Function RegisterAchievements()
 End Function
 
 Function Register294()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::SCP294") Else SetDefaultNamespace("SCP294")
+    Local ns$ = PushNamespace("SCP294")
 
     RegisterGlobalFunction("void Load()", @Load294)
     RegisterGlobalFunction("void UpdateEffects()", @Update294)
@@ -1639,8 +1609,7 @@ Function Register294()
 End Function
 
 Function Register914()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::SCP914") Else SetDefaultNamespace("SCP914")
+    Local ns$ = PushNamespace("SCP914")
 
     RegisterEnum("Setting")
     RegisterEnumValue("Setting", "Rough", 0)
@@ -1657,8 +1626,7 @@ Function Register914()
 End Function
 
 Function RegisterEnding()
-    Local ns$ = GetDefaultNamespace()
-    If ns <> "" Then SetDefaultNamespace(ns + "::Ending") Else SetDefaultNamespace("Ending")
+    Local ns$ = PushNamespace("Ending")
 
     RegisterGlobalProperty("float Timer", &EndingTimer)
     RegisterGlobalProperty("string Selected", &SelectedEnding)
