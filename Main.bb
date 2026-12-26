@@ -12078,6 +12078,9 @@ Function ResetInput()
 	
 	FlushKeys()
 	FlushMouse()
+	MouseXSpeed() : MouseYSpeed() : MouseZSpeed()
+	mouse_x_speed_1# = 0.0
+	mouse_y_speed_1# = 0.0
 	MouseHit1 = 0
 	MouseHit2 = 0
 	MouseDown1 = 0
