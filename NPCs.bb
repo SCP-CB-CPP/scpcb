@@ -1850,7 +1850,7 @@ Function UpdateNPCs()
 											CurrCameraZoom = 20.0
 											BlurTimer = 500.0
 											
-											If (Not GodMode) Then
+											If (Not GodMode) And FallTimer >= 0 Then
 												If PlayerRoom\RoomTemplate\Name$ = "room049"
 													DeathMSG = I_Loc\DeathMessage_049Chamber
 													For e.events = Each Events
