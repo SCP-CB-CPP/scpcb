@@ -7601,18 +7601,19 @@ End Function
 Function Console_SpawnNPC(npcType%, c_state$ = "")
 	Local n.NPCs
 
+	Local checkType% = npcType
 	If ConsoleSpawnNPC\Subscribers > 0 Then
 		PrepareFunction(1)
 		SetArgInt(0, npcType)
 		Select CallHook(ConsoleSpawnNPC)
 			Case 0
-				npcType = -3
+				checkType = -3
 			Case 1
-				npcType = -2
+				checkType = -2
 		End Select
 	EndIf
 
-	Select npcType
+	Select checkType
 		Case NPCtype008, NPCtype049, NPCtypeZombie
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider) + 0.2, EntityZ(Collider))
 			n\State = 1
@@ -7651,18 +7652,19 @@ Function Console_SpawnNPC(npcType%, c_state$ = "")
 End Function
 
 Function Console_ChangeNPCSpeed(npcType%, c_speed#)
+	Local checkType% = npcType
 	If ConsoleCheckCanChangeNPCSpeed\Subscribers > 0 Then
 		PrepareFunction(1)
 		SetArgInt(0, npcType)
 		Select CallHook(ConsoleCheckCanChangeNPCSpeed)
 			Case 0
-				npcType = -3
+				checkType = -3
 			Case 1
-				npcType = -2
+				checkType = -2
 		End Select
 	EndIf
 
-	Select npcType
+	Select checkType
 		Case NPCtype372, NPCtype5131, NPCtypeApache, NPCtypeTentacle, NPCtype1048a, -3
 			CreateConsoleMsg(Console_NPCTypeToName(npcType) + " speed cannot be changed with the console. Sorry!", 255, 0, 0) : Return
 		Case -1
@@ -7700,18 +7702,19 @@ Function Console_PrintNPCState(npcType%)
 End Function
 
 Function Console_CheckCanToggleNPC(npcType%)
+	Local checkType% = npcType
 	If ConsoleCheckCanToggleNPC\Subscribers > 0 Then
 		PrepareFunction(1)
 		SetArgInt(0, npcType)
 		Select CallHook(ConsoleCheckCanToggleNPC)
 			Case 0
-				npcType = -3
+				checkType = -3
 			Case 1
-				npcType = -2
+				checkType = -2
 		End Select
 	EndIf
 
-	Select npcType
+	Select checkType
 		Case -1
 			CreateConsoleMsg("NPC type not found.", 255, 0, 0) : Return False
 		Case NPCtypeOldMan, NPCtype173, -2

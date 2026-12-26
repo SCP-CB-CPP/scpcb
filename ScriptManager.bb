@@ -12,8 +12,9 @@ End Type
 Global HookCount% = 0
 Const HOOK_TYPE_RUN_ALL% = 0
 Const HOOK_TYPE_OVERRIDABLE% = 1
-Const HOOK_TYPE_RETURN_INT% = 2
+Const HOOK_TYPE_RETURN_BOOL% = 2
 Const HOOK_TYPE_RETURN_STR% = 3
+Const HOOK_TYPE_RETURN_INT% = 4
 
 Delete Each Hooks
 Global InitializeLauncher.Hooks = CreateHook("Hook_InitializeLauncher")
@@ -64,9 +65,9 @@ Global UpdateNPC.Hooks = CreateHook("Hook_UpdateNPC", HOOK_TYPE_OVERRIDABLE)
 Global ChangeNPCTexture.Hooks = CreateHook("Hook_ChangeNPCTexture", HOOK_TYPE_OVERRIDABLE)
 Global ConsoleNPCNameToType.Hooks = CreateHook("Hook_ConsoleNPCNameToType", HOOK_TYPE_RETURN_INT)
 Global ConsoleNPCTypeToName.Hooks = CreateHook("Hook_ConsoleNPCTypeToName", HOOK_TYPE_RETURN_STR)
-Global ConsoleSpawnNPC.Hooks = CreateHook("Hook_ConsoleSpawnNPC", HOOK_TYPE_OVERRIDABLE)
-Global ConsoleCheckCanChangeNPCSpeed.Hooks = CreateHook("Hook_ConsoleCheckCanChangeNPCSpeed", HOOK_TYPE_RETURN_INT)
-Global ConsoleCheckCanToggleNPC.Hooks = CreateHook("Hook_ConsoleCheckCanToggleNPC", HOOK_TYPE_RETURN_INT)
+Global ConsoleSpawnNPC.Hooks = CreateHook("Hook_ConsoleSpawnNPC", HOOK_TYPE_RETURN_BOOL)
+Global ConsoleCheckCanChangeNPCSpeed.Hooks = CreateHook("Hook_ConsoleCheckCanChangeNPCSpeed", HOOK_TYPE_RETURN_BOOL)
+Global ConsoleCheckCanToggleNPC.Hooks = CreateHook("Hook_ConsoleCheckCanToggleNPC", HOOK_TYPE_RETURN_BOOL)
 Global EnableNPC.Hooks = CreateHook("Hook_EnableNPC", HOOK_TYPE_OVERRIDABLE)
 Global DisableNPC.Hooks = CreateHook("Hook_DisableNPC", HOOK_TYPE_OVERRIDABLE)
 Global UpgradeNPC914.Hooks = CreateHook("Hook_UpgradeNPC914", HOOK_TYPE_OVERRIDABLE)
@@ -74,7 +75,7 @@ Global UpgradeNPC914.Hooks = CreateHook("Hook_UpgradeNPC914", HOOK_TYPE_OVERRIDA
 Global CreateDoor.Hooks = CreateHook("Hook_CreateDoor", HOOK_TYPE_OVERRIDABLE)
 Global PostCreateDoor.Hooks = CreateHook("Hook_PostCreateDoor")
 Global UpdateDoor.Hooks = CreateHook("Hook_UpdateDoor", HOOK_TYPE_OVERRIDABLE)
-Global CanUseDoor.Hooks = CreateHook("Hook_CanUseDoor", HOOK_TYPE_RETURN_INT)
+Global CanUseDoor.Hooks = CreateHook("Hook_CanUseDoor", HOOK_TYPE_RETURN_BOOL)
 Global UseDoor.Hooks = CreateHook("Hook_UseDoor", HOOK_TYPE_OVERRIDABLE)
 Global Use914.Hooks = CreateHook("Hook_Use914", HOOK_TYPE_OVERRIDABLE)
 
@@ -118,11 +119,19 @@ Function CallHook%(h.Hooks)
                 ExecuteFunction(HookFuncs%(h\ID, i), &ret)
                 If ret Then Return True
             Next
+        Case HOOK_TYPE_RETURN_BOOL
+            For i = 0 To h\Subscribers-1
+                ExecuteFunction(HookFuncs%(h\ID, i), &ret)
+                If ret < -1 Lor ret > 1 Then RuntimeErrorExt("Invalid return value from bool hook " + h\FuncName + " (" + ret + ").")
+                If ret <> -1 Then Return ret
+            Next
+            Return -1
         Case HOOK_TYPE_RETURN_INT
             For i = 0 To h\Subscribers-1
                 ExecuteFunction(HookFuncs%(h\ID, i), &ret)
-                Return ret
+                If ret <> -1 Then Return ret
             Next
+            Return -1
         Case HOOK_TYPE_RETURN_STR
             RuntimeErrorExt("Incorrect call hook function called for return type string!")
     End Select
