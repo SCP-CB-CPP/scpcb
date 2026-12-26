@@ -5629,7 +5629,7 @@ Function UpdateEvents()
 									ElseIf EntityDistance(Collider,e\room\RoomDoors[3]\frameobj)<3.0
 										i = 3
 									EndIf
-									If i > 0
+									If i > 0 And (Not IsInElevator(Collider, e\room\Objects[i]))
 										PositionEntity e\room\NPC[0]\Collider,EntityX(e\room\Objects[i],True),EntityY(e\room\Objects[i],True),EntityZ(e\room\Objects[i],True)
 										ResetEntity e\room\NPC[0]\Collider
 										PlaySound2(ElevatorBeepSFX, Camera, e\room\Objects[i], 4.0)
