@@ -1,37 +1,4 @@
 {
-	"CB and B3D namespaces": {
-		"prefix": "_namespaces",
-		"body": [
-			"using namespace CB;",
-			"using namespace B3D;",
-			"$0"
-		],
-		"description": "Use CB and B3D namespaces."
-	},
-	"CB namespace": {
-		"prefix": "_CB",
-		"body": [
-			"using namespace CB;",
-			"$0"
-		],
-		"description": "Use CB namespace."
-	},
-	"B3D namespace": {
-		"prefix": "_B3D",
-		"body": [
-			"using namespace B3D;",
-			"$0"
-		],
-		"description": "Use B3D namespace."
-	},
-	"Steam namespace": {
-		"prefix": "_Steam",
-		"body": [
-			"using namespace Steam;",
-			"$0"
-		],
-		"description": "Use Steam namespace."
-	},
 	"Hook_InitializeLauncher": {
   		"prefix": "_InitializeLauncher",
   		"body": [
@@ -223,7 +190,7 @@
 	"Hook_MapPreventRoomOverlaps": {
   		"prefix": "_MapPreventRoomOverlaps",
   		"body": [
-    		"bool Hook_MapSetRooms() {",
+    		"bool Hook_MapPreventRoomOverlaps() {",
     		"    return ${0:false};",
     		"}"
  		],
@@ -322,7 +289,7 @@
 	"Hook_RemoveItem": {
   		"prefix": "_RemoveItem",
   		"body": [
-    		"void Hook_RemoveItem() {",
+    		"void Hook_RemoveItem(CB::Item it) {",
     		"    $0",
     		"}"
  		],
@@ -349,7 +316,7 @@
 	"Hook_SelectItem": {
   		"prefix": "_SelectItem",
   		"body": [
-    		"void Hook_SelectItem() {",
+    		"void Hook_SelectItem(CB::Item it) {",
     		"    $0",
     		"}"
  		],
