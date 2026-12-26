@@ -5208,7 +5208,7 @@ Function UpdateNPCs()
 								Local closest.WayPoints = Null
 								For w.WayPoints = Each WayPoints
 									dist# = EntityDistance(w\obj, Collider)
-									If dist < closestDist And dist < 8 And EntityVisible(w\obj, Collider) Then
+									If dist < closestDist And dist < 8 And EntityVisible(Collider, w\obj) Then
 										closestDist = dist
 										closest = w
 									EndIf
