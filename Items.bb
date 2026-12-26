@@ -2,7 +2,7 @@ Global BurntNote%
 
 Global ItemAmount%
 Global PlayerInventory.Inventories = New Inventories
-PlayerInventory\Size = 13
+PlayerInventory\Size = 10
 Function Inventory.Items(n%)
 	Return PlayerInventory\Items[n]
 End Function
