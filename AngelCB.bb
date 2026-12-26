@@ -1109,6 +1109,11 @@ Function RegisterItem()
     RegisterGlobalFunction("Item@+ CreateCup(string drinkName, float x, float y, float z, int r, int g, int b, float a=1)", @CreateCup)
     RegisterGlobalFunction("void UpdateAll()", @UpdateItems)
     RegisterGlobalProperty("int LastItemID", &LastItemID)
+
+    RegisterObjectMethod("Item", "void PlayPickSound()", @PlayPickSound)
+
+    RegisterGlobalFunction("Item@+ Find(string name)", @FindItem)
+    RegisterGlobalFunction("Item@+ FindByGroup(string group)", @FindItemByGroup)
     SetDefaultNamespace(ns)
 End Function
 
@@ -1193,12 +1198,16 @@ Function RegisterPlayer()
 
     RegisterGlobalProperty("float PlayerSoundVolume", &PlayerSoundVolume)
 
+    RegisterGlobalProperty("Inventory@ Inventory", &PlayerInventory)
     RegisterGlobalProperty("int ItemAmount", &ItemAmount)
     RegisterGlobalProperty("Item@ SelectedItem", &SelectedItem)
     RegisterGlobalProperty("Item@ ClosestItem", &ClosestItem)
 
     RegisterGlobalProperty("bool InventoryOpen", &InvOpen)
     RegisterGlobalProperty("Item@ OpenInventoryItem", &OtherOpen)
+
+    RegisterGlobalFunction("bool HasItem(string name)", @PlayerHasItem)
+    RegisterGlobalFunction("bool HasItemFromGroup(string group)", @PlayerHasItemFromGroup)
 
     RegisterGlobalProperty("float MessageTimer", &MsgTimer)
     RegisterGlobalProperty("string Message", &Msg)
