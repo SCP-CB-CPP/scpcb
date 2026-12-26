@@ -9611,7 +9611,7 @@ Function AnimateNPC(n.NPCs, start#, quit#, speed#, loop=True)
 End Function
 
 Function SetNPCFrame(n.NPCs, frame#)
-	If (Abs(n\Frame-frame)<0.001) Then Return
+	If n\Frame = frame Then Return
 	
 	SetAnimTime n\obj, frame
 	
