@@ -6412,7 +6412,6 @@ Function UpdateEvents()
 											
 											e\EventState = 0.0
 											e\EventState3 = 0.0
-                                            e\EventState4 = 0.0
 										Else
 											PlaySound_Strict(LoadTempSound("SFX\Door\WoodenDoorBudge.ogg"))
 											Msg = I_Loc\Message_860Doorbudge
@@ -6424,16 +6423,10 @@ Function UpdateEvents()
 						Next
 						
 						If e\room\NPC[0] <> Null Then
-						    If e\room\NPC[0]\State >= 2 Then
-						        e\EventState4 = Min(e\EventState4 + FPSfactor, 270.0)
-						    Else
-						        e\EventState4 = Max(e\EventState4 - FPSfactor, 0.0)
-						    EndIf
+						    x = Max(1.0-(e\room\NPC[0]\State3/300.0),0.1)
 						Else
-                        	e\EventState4 = Max(e\EventState4 - FPSfactor, 0.0)
+                        	x = 2.0
 						EndIf
-
-                        x = Max(1.0-(e\EventState4 / 300.0), 0.1)
 
 						If (Not DebugHUD)
 							CameraClsColor Camera,98*x,133*x,162*x
