@@ -3652,6 +3652,7 @@ Function UpdateNPCs()
 							If NoTarget Then
 						        AnimateNPC(n, 2, 199, 0.5)
 						    Else
+
                                 prevFrame = n\Frame
 
                                 angle = CurveAngle(Find860Angle(n, fr),EntityYaw(n\Collider)+90,40.0)
