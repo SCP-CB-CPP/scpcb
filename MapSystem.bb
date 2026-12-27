@@ -3,7 +3,7 @@ Type Materials
 	Field Diff
 	Field Bump
 	
-	Field StepSound%
+	Field StepSound.Footsteps
 End Type
 
 Const MATERIALS_DATA_PATH$ = "Data\materials.ini"
@@ -57,7 +57,19 @@ Function LoadMaterials(file$)
 				EndIf
 			EndIf
 			
-			mat\StepSound = (GetINIInt(file, TemporaryString, "stepsound")+1)
+			Local stepSound$ = GetINIString(file, TemporaryString, "stepsound")
+			; Legacy ini files
+			Select stepSound
+				Case "1" stepSound = "metal"
+				Case "2" stepSound = "mtf"
+				Case "3" stepSound = "scp049"
+				Case "4" stepSound = "scp"
+				Case "5" stepSound = "wood"
+			End Select
+			If stepSound <> "" And stepSound <> "0" Then
+				mat\StepSound = FindFootsteps(stepSound)
+				If mat\StepSound = Null Then RuntimeErrorExt("Unknown footsteps "+Chr(34)+stepSound+Chr(34)+" in material "+Chr(34)+TemporaryString+Chr(34)+".")
+			EndIf
 		EndIf
 	Wend
 	
@@ -1677,7 +1689,7 @@ Function InitRoomTemplates()
 	Local lowest.ActiveMods = Last ActiveMods
 	For m.ActiveMods = Each ActiveMods
 		modRooms$ = m\Path + ROOMS_DATA_PATH
-		If FileType(m\Path + ROOMS_DATA_PATH) = 1 And FileType(m\Path + ROOMS_DATA_PATH + ".OVERRIDE") = 1 Then
+		If FileType(modRooms) = 1 And FileType(modRooms + ".OVERRIDE") = 1 Then
 			hasOverride = True
 			lowest = m
 			Exit

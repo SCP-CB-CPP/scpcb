@@ -689,7 +689,7 @@ Function UpdateItems()
 				EndIf
 			Case "chocolate"
 				If i\state > 0 Then
-					CurrStepSFX = 1
+					CurrStepSFX = PDSteps
 
 					If i\state > 35 * 15 Then
 						CrouchState = (i\state - 35 * 15) / (35 * 15)

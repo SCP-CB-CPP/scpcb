@@ -50,7 +50,6 @@ Function InitBodyRegionsFromFile(file$)
 				End Select
 		End Select
 	Wend
-
 	ParseIniEnd(parse)
 End Function
 
@@ -58,12 +57,12 @@ Function InitBodyRegions()
 	Delete Each BodyRegions
     LastBodyRegionSlot = 0
 
-	Local modRooms$
+	Local modRegions$
 	Local hasOverride%
 	Local lowest.ActiveMods = Last ActiveMods
 	For m.ActiveMods = Each ActiveMods
-		modRooms$ = m\Path + BODY_REGIONS_DATA_PATH
-		If FileType(m\Path + BODY_REGIONS_DATA_PATH) = 1 And FileType(m\Path + BODY_REGIONS_DATA_PATH + ".OVERRIDE") = 1 Then
+		modRegions$ = m\Path + BODY_REGIONS_DATA_PATH
+		If FileType(modRegions) = 1 And FileType(modRegions + ".OVERRIDE") = 1 Then
 			hasOverride = True
 			lowest = m
 			Exit
@@ -72,8 +71,8 @@ Function InitBodyRegions()
 	; We load the vanilla regions first, so that they will be able to be included by modded ones.
 	If Not hasOverride Then InitBodyRegionsFromFile(BODY_REGIONS_DATA_PATH)
 	While lowest<>Null
-		modRooms$ = lowest\Path + BODY_REGIONS_DATA_PATH
-		InitBodyRegionsFromFile(modRooms)
+		modRegions$ = lowest\Path + BODY_REGIONS_DATA_PATH
+		InitBodyRegionsFromFile(modRegions)
 		lowest = Before lowest
 	Wend
 End Function
