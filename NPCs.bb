@@ -8002,12 +8002,16 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 			If n\TextureID = 1 Then
 				n\obj = LoadAnimMesh_Strict("GFX\npcs\Halloween\pumpkinmonster.b3d")
 				temp# = (GetModdedINIFloat("DATA\NPCs.ini", "forestmonster", "scale") / 20.0)
-				n\NVName = I_Loc\NPC_Unidentified
 			Else
 				n\obj = LoadAnimMesh_Strict("GFX\NPCs\scp-939.b3d")
 				temp# = GetModdedINIFloat("DATA\NPCs.ini", "SCP-939", "scale")/2.5
 			EndIf
 			ScaleEntity n\obj, temp, temp, temp
+		EndIf
+		If n\TextureID = 1 Then
+			n\NVName = I_Loc\NPC_Unidentified
+		Else
+			n\NVName = Format(I_Loc\NPC_939, Rand(10, 99))
 		EndIf
 	ElseIf n\NPCtype = NPCtype173 Then
 		oldObj = 0 ; We don't change the obj
