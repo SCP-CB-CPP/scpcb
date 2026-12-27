@@ -493,6 +493,13 @@ End Function
 
 Function RemoveItem(i.Items, inGame%=True, recurseInventory%=True)
 	CatchErrors("Uncaught (RemoveItem)")
+	
+	If RemoveItem\Subscribers > 0 Then
+		PrepareFunction(1)
+		SetArgObj(0, &i)
+		CallHook(RemoveItem)
+	EndIf
+	
 	Local n%
 	FreeEntity(i\model) : FreeEntity(i\collider) : i\collider = 0
 	
@@ -505,12 +512,6 @@ Function RemoveItem(i.Items, inGame%=True, recurseInventory%=True)
 				Exit
 			EndIf
 		Next
-		
-		If RemoveItem\Subscribers > 0 Then
-			PrepareFunction(1)
-			SetArgObj(0, &i)
-			CallHook(RemoveItem)
-		EndIf
 
 		If i\Picked = 2 Then
 			Select i\itemtemplate\name 

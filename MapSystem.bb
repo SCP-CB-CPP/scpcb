@@ -7564,7 +7564,7 @@ Const spacing# = 8.0
 Function CreateRooms(loadingstart,loadingcount#)
 	If MapCreateRooms\Subscribers > 0 Then
 		PrepareFunction(2)
-		SetArgFloat(0, loadingstart)
+		SetArgInt(0, loadingstart)
 		SetArgFloat(1, loadingcount)
 		If CallHook(MapCreateRooms) Then Return
 	EndIf
@@ -7869,7 +7869,8 @@ End Function
 
 Function ConnectAdjacentRooms(r.Rooms)
 	If MapConnectAdjacentRooms\Subscribers > 0 Then
-		PrepareFunction(0)
+		PrepareFunction(1)
+		SetArgObj(0, &r)
 		If CallHook(MapConnectAdjacentRooms) Then Return
 	EndIf
 

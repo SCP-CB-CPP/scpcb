@@ -65,7 +65,7 @@ Function RegisterLoadingScreens()
     RegisterTypeField("LoadingScreen", "string ImagePath", %LoadingScreens\imgpath)
     RegisterTypeField("LoadingScreen", "B3D::Image@ Image", %LoadingScreens\img)
     RegisterTypeField("LoadingScreen", "int ID", %LoadingScreens\ID)
-    RegisterTypeField("LoadingScreen", "int Title", %LoadingScreens\Title)
+    RegisterTypeField("LoadingScreen", "string Title", %LoadingScreens\Title)
     RegisterTypeField("LoadingScreen", "int AlignX", %LoadingScreens\alignx)
     RegisterTypeField("LoadingScreen", "int AlignY", %LoadingScreens\aligny)
     RegisterTypeField("LoadingScreen", "bool DisableBackground", %LoadingScreens\DisableBackground)
@@ -163,7 +163,7 @@ Function RegisterOptions()
 
     RegisterGlobalProperty("bool SpeedRunMode", &SpeedRunMode)
     RegisterGlobalProperty("bool NumericSeeds", &UseNumericSeeds)
-    RegisterGlobalProperty("bool KeepDuplicateSaveCount", &KeepDuplicateSaveCount)
+    RegisterGlobalProperty("int KeepDuplicateSaveCount", &KeepDuplicateSaveCount)
     RegisterGlobalProperty("bool HideIncompatibleSaves", &HideIncompatibleSaves)
 
     RegisterGlobalProperty("bool DebugMapGen", &DebugMapGen)
@@ -315,8 +315,8 @@ Function RegisterPostProcess()
 
     RegisterGlobalProperty("B3D::Texture@ ScreenTexture", &ScreenTexture)
 
-    RegisterGlobalProperty("int PixelWidth", &PixelWidth)
-    RegisterGlobalProperty("int PixelHeight", &PixelHeight)
+    RegisterGlobalProperty("float PixelWidth", &PixelWidth)
+    RegisterGlobalProperty("float PixelHeight", &PixelHeight)
 
     RegisterGlobalFunction("void Initialize()", @InitPostProcess)
     RegisterGlobalFunction("void Update()", @UpdatePostProcess)
@@ -388,6 +388,7 @@ Function RegisterParticleSystem()
     RegisterObjectMethod("ParticleTemplate", "ParticleEmitter@ Emit(B3D::Entity@ owner, bool fixed=false)", @SetParticleSystemEmitter)
 
     ; Currently, there is no support for taking pointers into fixed-size arrays.
+    Local ns$ = PushNamespace("Particles")
     ParticleSpark = ParticleEffect[0]
     ParticleVentSmoke = ParticleEffect[1]
     ParticleBigDoorSmashDust = ParticleEffect[2]
@@ -406,7 +407,6 @@ Function RegisterParticleSystem()
     RegisterGlobalProperty("ParticleTemplate@ ConfettiYellow", &ParticleConfettiYellow)
     RegisterGlobalProperty("ParticleTemplate@ ConfettiBlue", &ParticleConfettiBlue)
 
-    Local ns$ = PushNamespace("Particles")
     RegisterGlobalFunction("void Initialize(B3D::Camera@ camera)", @InitParticles)
     RegisterGlobalFunction("void Update()", @UpdateParticles_Devil)
     RegisterGlobalFunction("void FreeAll()", @FreeParticles)
@@ -530,7 +530,7 @@ Function RegisterDoor()
     RegisterTypeField("Door", "int Level", %Doors\Level) ; TODO: Unused? (See function parameter)
     RegisterTypeField("Door", "bool AutoClose", %Doors\AutoClose)
     RegisterTypeField("Door", "Door@ LinkedDoor", %Doors\LinkedDoor)
-    RegisterTypeField("Door", "bool IsElevatorDoor", %Doors\IsElevatorDoor)
+    RegisterTypeField("Door", "int IsElevatorDoor", %Doors\IsElevatorDoor)
     RegisterTypeField("Door", "bool MTFClose", %Doors\MTFClose)
     RegisterTypeField("Door", "bool NPCCalledElevator", %Doors\NPCCalledElevator) ; TODO: Dead code?
     RegisterTypeField("Door", "B3D::Mesh@ HitObject", %Doors\DoorHitOBJ)
@@ -730,7 +730,7 @@ Function RegisterMapGen()
     RegisterGlobalFunction("void PreventRoomOverlaps()", @PreventRoomOverlaps)
     RegisterGlobalFunction("void DrawDebug()", @DrawDebugMap)
     RegisterGlobalFunction("void CreateDoors()", @CreateDoors)
-    RegisterGlobalFunction("void ConnectAdjacentRooms()", @ConnectAdjacentRooms)
+    RegisterGlobalFunction("void ConnectAdjacentRooms(Room@ room)", @ConnectAdjacentRooms)
 
     SetDefaultNamespace(ns)
 End Function
@@ -888,7 +888,7 @@ Function RegisterNPC()
 
     RegisterTypeField("NPC", "float FallingPickDistance", %NPCs\FallingPickDistance)
 
-    RegisterObjectMethod("NPC", "void TeleportCloser()", @TeleportCloser)
+    RegisterObjectMethod("NPC", "void TeleportCloser(int minDist=16)", @TeleportCloser)
     RegisterObjectMethod("NPC", "void TeleportMTFGroup()", @TeleportMTFGroup)
     
     RegisterObjectMethod("NPC", "int FindPath(float x, float y, float z)", @FindPath)
@@ -1533,7 +1533,7 @@ Function RegisterSubtitles()
     RegisterGlobalFunction("SubtitleEntry@+ CreateEntry(string key, string value, SubtitleColor@ color, int tokenType, bool isCaptionDefault)", @CreateSubtitleEntry)
     RegisterGlobalFunction("void CreateToken(SubtitleEntry@ entry, string soundPathGroup, int tokenType)", @CreateSubtitleToken)
     RegisterGlobalFunction("SubtitleToken@+ GetToken(string soundPath)", @GetSubtitleToken)
-    RegisterGlobalFunction("string ParseSettings(SubtitleEntry@ entry, string txt, bool isCaption=false)", @ParseSubtitleSettings)
+    RegisterGlobalFunction("string ParseSettings(SubtitleEntry@ entry, string txt)", @ParseSubtitleSettings)
     RegisterGlobalFunction("bool ApplyDataSetting(string key, string value, SubtitleEntry@ entry)", @ApplySubtitleDataSetting)
     RegisterGlobalFunction("bool ApplyColorSetting(string key, string value, SubtitleColor@ color)", @ApplySubtitleColorSetting)
     RegisterGlobalFunction("SubtitleColor@+ FindOrAddVoice(string voice)", @FindOrAddSubtitleVoice)
@@ -1591,8 +1591,8 @@ Function RegisterAchievements()
     Local ns$ = PushNamespace("Achievement")
 
     RegisterGlobalProperty("float Scale", &AchievementScale)
-    RegisterGlobalProperty("float Width", &AchievementWidth)
-    RegisterGlobalProperty("float Height", &AchievementHeight)
+    RegisterGlobalProperty("int Width", &AchievementWidth)
+    RegisterGlobalProperty("int Height", &AchievementHeight)
 
     RegisterGlobalProperty("int TotalCount", &AchievementCount)
 

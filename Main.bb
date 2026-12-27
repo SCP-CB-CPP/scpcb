@@ -2873,6 +2873,11 @@ While IsRunning
 	Flip Vsync Lor MainMenuOpen
 Wend
 
+If Shutdown\Subscribers > 0 Then
+	PrepareFunction(0)
+	CallHook(Shutdown)
+EndIf
+
 If ShouldRestart Then
 	IsRestart = True
 	Goto Start
@@ -9443,13 +9448,13 @@ Function UpdateMusic()
 				Local m.ScriptMusic = Object.ScriptMusic(NowPlaying - SCRIPT_MUSIC_START)
 				musicFile = m\File
 			EndIf
-		EndIf
 
-		If CurrMusic = 0
-			MusicCHN = StreamSound_Strict(musicFile,0.0)
-			CurrMusic = 1
+			If CurrMusic = 0
+				MusicCHN = StreamSound_Strict(musicFile,0.0)
+				CurrMusic = 1
+			EndIf
+			SetStreamVolume_Strict(MusicCHN,CurrMusicVolume)
 		EndIf
-		SetStreamVolume_Strict(MusicCHN,CurrMusicVolume)
 	Else
 		If FPSfactor > 0 Or OptionsMenu = 2 Then
 			;CurrMusicVolume = 1.0

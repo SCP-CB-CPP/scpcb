@@ -349,7 +349,7 @@ End Function
 Function RegisterB3DEntitySubtype(name$, isActualSubType%=True)
     RegisterType(name)
     
-    RegisterObjectMethod(name, "B3D::Channel@ EmitSound(B3D::Sound@ entity)", @EmitSound)
+    RegisterObjectMethod(name, "B3D::Channel@ EmitSound(B3D::Sound@ sound)", @EmitSound, True)
 
     RegisterObjectMethod(name, name + "@ Copy(B3D::Entity@=null)", @CopyEntity)
     
@@ -368,12 +368,12 @@ Function RegisterB3DEntitySubtype(name$, isActualSubType%=True)
     RegisterObjectMethod(name, "void Reset()", @ResetEntity)
     RegisterObjectMethod(name, "void SetType(int collisionType, int recursive=0)", @EntityType)
     RegisterObjectMethod(name, "void SetPickMode(int pickGeometry, int obscurer=1)", @EntityPickMode)
-    RegisterObjectMethod(name, "void GetPickMode(int pickGeometry, int obscurer)", @GetEntityPickMode)
+    RegisterObjectMethod(name, "void GetPickMode(int& out pickGeometry, int& out obscurer)", @GetEntityPickMode)
     RegisterObjectMethod(name, "B3D::Entity@ GetParent()", @GetParent)
     RegisterObjectMethod(name, "int GetEntityType()", @GetEntityType)
     RegisterObjectMethod(name, "void SetRadius(float xRadius, float yRadius=0)", @EntityRadius)
     RegisterObjectMethod(name, "void SetBox(float x, float y, float z, float width, float height, float depth)", @EntityBox)
-    RegisterObjectMethod(name, "void GetBox(int x, int y, int z, int width, int height, int depth)", @GetEntityBox)
+    RegisterObjectMethod(name, "void GetBox(float& out x, float& out y, float& out z, float& out width, float& out height, float& out depth)", @GetEntityBox)
     RegisterObjectMethod(name, "float Distance(B3D::Entity@ destinationEntity)", @EntityDistance)
     RegisterObjectMethod(name, "float DistanceSquared(B3D::Entity@ destinationEntity)", @EntityDistanceSquared)
     
@@ -474,7 +474,7 @@ Function RegisterB3DModelSubtype(name$, isActualSubType%=True, propagateDown%=Tr
     RegisterObjectMethod(name, "float get_Alpha() const property", @GetEntityAlpha)
     RegisterObjectMethod(name, "void set_Alpha(float alpha) property", @EntityAlpha)
 
-    RegisterObjectMethod(name, "int get_GetColorR() const property", @EntityColorR)
+    RegisterObjectMethod(name, "int get_ColorR() const property", @EntityColorR)
     RegisterObjectMethod(name, "int get_ColorG() const property", @EntityColorG)
     RegisterObjectMethod(name, "int get_ColorB() const property", @EntityColorB)
     RegisterObjectMethod(name, "void SetColor(float red, float green, float blue)", @EntityColor)
@@ -526,7 +526,7 @@ Function RegisterB3DMeshSubtype(name$, isActualSubType%=True, propagateDown%=Tru
     RegisterObjectMethod(name, "B3D::Surface@ GetSurface(int surfaceIndex)", @GetSurface)
     RegisterObjectMethod(name, "void SetCullBox(float x, float y, float z, float width, float height, float depth)", @MeshCullBox)
     ; TODO: Test if this works as expected.
-    RegisterObjectMethod(name, "void GetBox(float& out, float& out, float& out, float& out, float& out, float& out)", @GetMeshBox)
+    RegisterObjectMethod(name, "void GetMeshBox(float& out, float& out, float& out, float& out, float& out, float& out)", @GetMeshBox)
 
     If isActualSubtype Then RegisterTypeInheritance(name, "B3D::Mesh")
 End Function
@@ -605,10 +605,10 @@ Function RegisterGraphics()
     RegisterObjectMethod("Buffer", "int get_Depth() const property", @BufferDepth)
     RegisterObjectMethod("Buffer", "int Lock()", @LockBuffer)
     RegisterObjectMethod("Buffer", "void Unlock()", @UnlockBuffer)
-    RegisterObjectMethod("Buffer", "int ReadPixel(int y, int buffer)", @ReadPixel, True)
-    RegisterObjectMethod("Buffer", "void WritePixel(int y, int argb, int buffer)", @WritePixel, True)
-    RegisterObjectMethod("Buffer", "int ReadPixelFast(int y, int buffer)", @ReadPixelFast, True)
-    RegisterObjectMethod("Buffer", "void WritePixelFast(int y, int argb, int buffer)", @WritePixelFast, True)
+    RegisterObjectMethod("Buffer", "int ReadPixel(int x, int y)", @ReadPixel, True)
+    RegisterObjectMethod("Buffer", "void WritePixel(int x, int y, int argb)", @WritePixel, True)
+    RegisterObjectMethod("Buffer", "int ReadPixelFast(int x, int y)", @ReadPixelFast, True)
+    RegisterObjectMethod("Buffer", "void WritePixelFast(int x, int y, int argb)", @WritePixelFast, True)
 
     Local ns$ = GetDefaultNamespace()
     If ns <> "" Then SetDefaultNamespace(ns + "::Buffer") Else SetDefaultNamespace("Buffer")

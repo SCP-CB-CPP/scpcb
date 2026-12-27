@@ -29,7 +29,7 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
 
     If ExecuteConsoleCommand\Subscribers > 0 Then
         PrepareFunction(1)
-        SetArgString(0, StrTemp)
+        SetArgString(0, cmd)
         If CallHook(ExecuteConsoleCommand) Then Return
     End If
     
@@ -1244,7 +1244,7 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             If Initialize\Subscribers > 0 Then PrepareFunction(0) : CallHook(Initialize)
             CreateConsoleMsg("Reloaded all scripts.")
         Case "exec"
-            StrTemp$ = Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " "))
+            StrTemp$ = Right(cmd, Len(cmd) - Instr(cmd, " "))
             ExecuteString(StrTemp$)
         Case "clear", "cls"
             Delete Each ConsoleMsg

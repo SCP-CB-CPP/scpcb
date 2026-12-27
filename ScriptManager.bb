@@ -121,6 +121,7 @@ Function CallHook%(h.Hooks)
             Next
         Case HOOK_TYPE_RETURN_BOOL
             For i = 0 To h\Subscribers-1
+                ret = -1
                 ExecuteFunction(HookFuncs%(h\ID, i), &ret)
                 If ret < -1 Lor ret > 1 Then RuntimeErrorExt("Invalid return value from bool hook " + h\FuncName + " (" + ret + ").")
                 If ret <> -1 Then Return ret
@@ -128,6 +129,7 @@ Function CallHook%(h.Hooks)
             Return -1
         Case HOOK_TYPE_RETURN_INT
             For i = 0 To h\Subscribers-1
+                ret = -1
                 ExecuteFunction(HookFuncs%(h\ID, i), &ret)
                 If ret <> -1 Then Return ret
             Next

@@ -7441,7 +7441,7 @@ Function ForceSetNPCID(n.NPCs, newID%)
 	Next
 End Function
 
-Function Find860Angle(n.NPCs, fr.Forest)
+Function Find860Angle#(n.NPCs, fr.Forest)
 	TFormPoint(EntityX(Collider),EntityY(Collider),EntityZ(Collider),0,fr\Forest_Pivot)
 	Local playerx = Floor((TFormedX()+6.0)/12.0)
 	Local playerz = Floor((TFormedZ()+6.0)/12.0)
@@ -8048,15 +8048,13 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 		Return
 	EndIf
 
-	If n\TextureID = textureid Then Return
-	
 	Local prevID = n\TextureID
 	n\TextureID = textureid
 
 	Local oldObj = n\obj
 
 	If ChangeNPCTexture\Subscribers > 0 Then
-		PrepareFunction(1)
+		PrepareFunction(2)
 		SetArgObj(0, &n)
 		SetArgInt(1, prevID)
 		If CallHook(ChangeNPCTexture) Then

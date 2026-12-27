@@ -51,7 +51,7 @@
     		"    return ${0:false};",
     		"}"
  		],
-  		"description": "Update Hook"
+  		"description": "DrawHUD Hook"
 	},
 	"Hook_IsAnyMenuOpen": {
   		"prefix": "_IsAnyMenuOpen",
@@ -109,8 +109,8 @@
 	"Hook_LoadEntities": {
   		"prefix": "_LoadEntities",
   		"body": [
-    		"bool Hook_LoadEntities() {",
-    		"    return ${0:false};",
+    		"void Hook_LoadEntities() {",
+    		"    $0",
     		"}"
  		],
   		"description": "LoadEntities Hook"
@@ -208,7 +208,7 @@
 	"Hook_MapConnectAdjacentRooms": {
   		"prefix": "_MapConnectAdjacentRooms",
   		"body": [
-    		"bool Hook_MapConnectAdjacentRooms() {",
+    		"bool Hook_MapConnectAdjacentRooms(CB::Room r) {",
     		"    return ${0:false};",
     		"}"
  		],
