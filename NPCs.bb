@@ -3648,43 +3648,47 @@ Function UpdateNPCs()
 						Case 3 ;runs towards the player and attacks
 							ShowEntity n\obj
 							ShowEntity n\Collider
-							
-							prevFrame = n\Frame
-							
-							angle = CurveAngle(Find860Angle(n, fr),EntityYaw(n\Collider)+90,40.0)
-							
-							RotateEntity n\Collider, 0, angle-90, 0, True
-							
-							If n\Sound = 0 Then n\Sound = LoadSound_Strict("SFX\General\Slash1.ogg")
-							If n\Sound2 = 0 Then n\Sound2 = LoadSound_Strict("SFX\General\Slash2.ogg")
-							
-							;if close enough to attack OR already attacking, play the attack anim
-							If (dist<1.1 Or (n\Frame>451 And n\Frame<493) Or KillTimer < 0) And (Not NoTarget) Then
-								DeathMSG = ""
-								
-								n\CurrSpeed = CurveValue(0.0, n\CurrSpeed, 5.0)
-								
-								AnimateNPC(n, 451,493, 0.5, False)
-								
-								;Animate2(n\obj, AnimTime(n\obj), 451,493, 0.5, False)
-								If (prevFrame < 461 And n\Frame=>461) Then 
-									If KillTimer => 0 Then Kill() : KillAnim = 0
-									PlaySound_Strict(n\Sound)
-								EndIf
-								If (prevFrame < 476 And n\Frame=>476) Then PlaySound_Strict(n\Sound2)
-								If (prevFrame < 486 And n\Frame=>486) Then PlaySound_Strict(n\Sound2)
-							Else
-								n\CurrSpeed = CurveValue(n\Speed*0.8, n\CurrSpeed, 10.0)
-								
-								AnimateNPC(n, 298, 316, n\CurrSpeed*10)
-								;Animate2(n\obj, AnimTime(n\obj), 298, 316, n\CurrSpeed*10)
-								
-								If (prevFrame < 307 And n\Frame=>307) Then
-									PlayFootstep(n, ForestSteps, 10.0)
-								EndIf
-							EndIf
-							
-							MoveEntity n\Collider, 0,0,n\CurrSpeed*FPSfactor
+
+							If NoTarget Then
+						        AnimateNPC(n, 2, 199, 0.5)
+						    Else
+                                prevFrame = n\Frame
+
+                                angle = CurveAngle(Find860Angle(n, fr),EntityYaw(n\Collider)+90,40.0)
+
+                                RotateEntity n\Collider, 0, angle-90, 0, True
+
+                                If n\Sound = 0 Then n\Sound = LoadSound_Strict("SFX\General\Slash1.ogg")
+                                If n\Sound2 = 0 Then n\Sound2 = LoadSound_Strict("SFX\General\Slash2.ogg")
+
+                                ;if close enough to attack OR already attacking, play the attack anim
+                                If (dist<1.1 Or (n\Frame>451 And n\Frame<493) Or KillTimer < 0) Then
+                                    DeathMSG = ""
+
+                                    n\CurrSpeed = CurveValue(0.0, n\CurrSpeed, 5.0)
+
+                                    AnimateNPC(n, 451,493, 0.5, False)
+
+                                    ;Animate2(n\obj, AnimTime(n\obj), 451,493, 0.5, False)
+                                    If (prevFrame < 461 And n\Frame=>461) Then
+                                        If KillTimer => 0 Then Kill() : KillAnim = 0
+                                        PlaySound_Strict(n\Sound)
+                                    EndIf
+                                    If (prevFrame < 476 And n\Frame=>476) Then PlaySound_Strict(n\Sound2)
+                                    If (prevFrame < 486 And n\Frame=>486) Then PlaySound_Strict(n\Sound2)
+                                Else
+                                    n\CurrSpeed = CurveValue(n\Speed*0.8, n\CurrSpeed, 10.0)
+
+                                    AnimateNPC(n, 298, 316, n\CurrSpeed*10)
+                                    ;Animate2(n\obj, AnimTime(n\obj), 298, 316, n\CurrSpeed*10)
+
+                                    If (prevFrame < 307 And n\Frame=>307) Then
+                                        PlayFootstep(n, ForestSteps, 10.0)
+                                    EndIf
+                                EndIf
+
+                                MoveEntity n\Collider, 0,0,n\CurrSpeed*FPSfactor
+						    EndIf
 					End Select
 					
 					If n\State <> 0 Then
