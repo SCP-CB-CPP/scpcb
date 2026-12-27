@@ -3652,7 +3652,7 @@ Function UpdateNPCs()
 							If NoTarget Then
 						        AnimateNPC(n, 2, 199, 0.5)
 						    Else
-						        n\State3 = n\State3 + FPSfactor
+						        n\State3 = n\State3 + FPSfactor * 3
 
                                 prevFrame = n\Frame
 
