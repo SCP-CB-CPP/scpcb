@@ -133,41 +133,30 @@ void GenerateStaticLocalizationCode() {
     Console.WriteLine(
         """
         Function LoadLocalization(loc.LocalizationTable, file$)
-            Local section$
-            Local f% = OpenFile(file)
-            While Not Eof(f)
-                Local l$ = Trim(ReadLine(f))
-                If l <> "" And Instr(l, "#") <> 1 And Instr(l, ";") <> 1 Then
-                    Local splitterPos = Instr(l, "=")
-                    If splitterPos = 0 And Instr(l, "[") = 1 Then
-                        section = Trim(Mid(l, 2, Len(l) - 2))
-                    Else
-                        If splitterPos = 0 Then Continue
-                        Local key$ = Trim(Left(l, splitterPos - 1))
-                        Local value$ = Trim(Right(l, Len(l) - splitterPos))
-                        Select section
+            Local parse.ParsingStates = ParseIniBegin(file, False)
+            While ParseIniMove(parse)
+                If parse\State <> PARSE_KEY_VALUE Then Continue
+                Select parse\Section
         """);
     foreach (var group in values.GroupBy(x => x.Group)) {
-        Console.WriteLine($"                    Case \"{group.Key}\"");
-        Console.WriteLine($"                        Select key");
+        Console.WriteLine($"            Case \"{group.Key}\"");
+        Console.WriteLine($"                Select parse\\Key");
         foreach (var (f, g, k, c) in group) {
             if (c > 1) {
                 for (var i = 0; i < c; i++) {
-                    Console.WriteLine($"                            Case \"{k}_{i+1}\" If loc\\{f}[{i+1}] = \"\" Then loc\\{f}[{i+1}] = value");
+                    Console.WriteLine($"                    Case \"{k}_{i+1}\" If loc\\{f}[{i+1}] = \"\" Then loc\\{f}[{i+1}] = parse\\Value");
                 }
             } else {
-                Console.WriteLine($"                            Case \"{k}\" If loc\\{f} = \"\" Then loc\\{f} = value");
+                Console.WriteLine($"                    Case \"{k}\" If loc\\{f} = \"\" Then loc\\{f} = parse\\Value");
             }
         }
-        Console.WriteLine($"                        End Select");
+        Console.WriteLine($"                End Select");
     }
     Console.WriteLine(
         """
-                        End Select
-                    EndIf
-                EndIf
+                End Select
             Wend
-            CloseFile(f)
+            ParseIniEnd(parse)
         End Function
         """);
 }

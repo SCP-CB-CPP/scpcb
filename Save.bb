@@ -868,93 +868,7 @@ Function LoadGame(file$)
 	
 	If ReadInt(f) <> 954 Then RuntimeErrorExt("Couldn't load the game, save file may be corrupted (error 2)")
 	
-	Local spacing# = 8.0
-	Local zone%,shouldSpawnDoor%
-	For y = MapHeight To 0 Step -1
-		
-		If y<I_Zone\Transition[1]-(SelectedMap=-1) Then
-			zone=3
-		ElseIf y>=I_Zone\Transition[1]-(SelectedMap=-1) And y<I_Zone\Transition[0]-(SelectedMap=-1) Then
-			zone=2
-		Else
-			zone=1
-		EndIf
-		
-		For x = MapWidth To 0 Step -1
-			If MapTemp(x,y) > 0 Then
-				If zone = 2 Then temp=2 Else temp=0
-                
-                For r.Rooms = Each Rooms
-					r\angle = WrapAngle(r\angle)
-					If Int(r\x/8.0)=x And Int(r\z/8.0)=y Then
-						shouldSpawnDoor = False
-						Select r\RoomTemplate\Shape
-							Case ROOM1
-								If r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2
-								If r\angle=90 Or r\angle=270
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2C
-								If r\angle=0 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM3
-								If r\angle=0 Or r\angle=180 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Default
-								shouldSpawnDoor = True
-						End Select
-						If shouldSpawnDoor
-							If (x+1)<(MapWidth+1)
-								If MapTemp(x + 1, y) > 0 Then
-									do.Doors = CreateDoor(r\zone, Float(x) * spacing + spacing / 2.0, 0, Float(y) * spacing, 90, r, Max(Rand(-3, 1), 0), temp)
-									r\AdjDoor[0] = do
-								EndIf
-							EndIf
-						EndIf
-						
-						shouldSpawnDoor = False
-						Select r\RoomTemplate\Shape
-							Case ROOM1
-								If r\angle=180
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2
-								If r\angle=0 Or r\angle=180
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2C
-								If r\angle=180 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM3
-								If r\angle=180 Or r\angle=90 Or r\angle=270
-									shouldSpawnDoor = True
-								EndIf
-							Default
-								shouldSpawnDoor = True
-						End Select
-						If shouldSpawnDoor
-							If (y+1)<(MapHeight+1)
-								If MapTemp(x, y + 1) > 0 Then
-									do.Doors = CreateDoor(r\zone, Float(x) * spacing, 0, Float(y) * spacing + spacing / 2.0, 0, r, Max(Rand(-3, 1), 0), temp)
-									r\AdjDoor[3] = do
-								EndIf
-							EndIf
-						EndIf
-						
-						Exit
-					EndIf
-                Next
-                
-			End If
-			
-		Next
-	Next
+	CreateDoors()
 	
 	temp = ReadInt (f)
 	
@@ -2235,8 +2149,8 @@ Function LoadMap(file$, loadingstart, loadingcount#)
 	If Right(file,6)="cbmap2" Then
 		ReadLine(f)
 		ReadLine(f)
-		I_Zone\Transition[0] = ReadByte(f)
-		I_Zone\Transition[1] = ReadByte(f)
+		I_Zone\Transition[0] = ReadByte(f)+1
+		I_Zone\Transition[1] = ReadByte(f)+1
 		roomamount = ReadInt(f)
 		forestpieceamount = ReadInt(f)
 		mtpieceamount = ReadInt(f)
@@ -2421,8 +2335,8 @@ Function LoadMap(file$, loadingstart, loadingcount#)
 		;	PlaceGrid_MapCreator(MTRoom)
 		;EndIf
 	Else
-		I_Zone\Transition[0] = 13
-		I_Zone\Transition[1] = 7
+		I_Zone\Transition[0] = 14
+		I_Zone\Transition[1] = 8
 		I_Zone\HasCustomForest = False
 		I_Zone\HasCustomMT = False
 		While Not Eof(f)
@@ -2471,95 +2385,7 @@ Function LoadMap(file$, loadingstart, loadingcount#)
 	
 	CloseFile f
 	
-	Local temp = 0, zone
-	Local spacing# = 8.0
-	Local shouldSpawnDoor% = False
-	Local d.Doors
-	For y = MapHeight To 0 Step -1
-		
-		If y<I_Zone\Transition[1] Then
-			zone=3
-		ElseIf y>=I_Zone\Transition[1] And y<I_Zone\Transition[0] Then
-			zone=2
-		Else
-			zone=1
-		EndIf
-		
-		For x = MapWidth To 0 Step -1
-			If MapTemp(x,y) > 0 Then
-				If zone = 2 Then temp=2 Else temp=0
-                
-                For r.Rooms = Each Rooms
-					r\angle = WrapAngle(r\angle)
-					If Int(r\x/8.0)=x And Int(r\z/8.0)=y Then
-						shouldSpawnDoor = False
-						Select r\RoomTemplate\Shape
-							Case ROOM1
-								If r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2
-								If r\angle=90 Or r\angle=270
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2C
-								If r\angle=0 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM3
-								If r\angle=0 Or r\angle=180 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Default
-								shouldSpawnDoor = True
-						End Select
-						If shouldSpawnDoor
-							If (x+1)<(MapWidth+1)
-								If MapTemp(x + 1, y) > 0 Then
-									d.Doors = CreateDoor(r\zone, Float(x) * spacing + spacing / 2.0, 0, Float(y) * spacing, 90, r, Max(Rand(-3, 1), 0), temp)
-									r\AdjDoor[0] = d
-								EndIf
-							EndIf
-						EndIf
-						
-						shouldSpawnDoor = False
-						Select r\RoomTemplate\Shape
-							Case ROOM1
-								If r\angle=180
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2
-								If r\angle=0 Or r\angle=180
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2C
-								If r\angle=180 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM3
-								If r\angle=180 Or r\angle=90 Or r\angle=270
-									shouldSpawnDoor = True
-								EndIf
-							Default
-								shouldSpawnDoor = True
-						End Select
-						If shouldSpawnDoor
-							If (y+1)<(MapHeight+1)
-								If MapTemp(x, y + 1) > 0 Then
-									d.Doors = CreateDoor(r\zone, Float(x) * spacing, 0, Float(y) * spacing + spacing / 2.0, 0, r, Max(Rand(-3, 1), 0), temp)
-									r\AdjDoor[3] = d
-								EndIf
-							EndIf
-						EndIf
-						
-						Exit
-					EndIf
-                Next
-                
-			End If
-			
-		Next
-	Next
+	CreateDoors()
 	
 	;r = CreateRoom(0, ROOM1, 8, 0, (MapHeight-1) * 8, "173")
 	;r = CreateRoom(0, ROOM1, (MapWidth-1) * 8, 0, (MapHeight-1) * 8, "pocketdimension")

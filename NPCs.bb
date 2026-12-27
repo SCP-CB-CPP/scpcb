@@ -1120,10 +1120,8 @@ Function UpdateNPCs()
 											AnimateNPC(n, 284, 333, n\CurrSpeed*43)
 											;Animate2(n\obj, AnimTime(n\obj), 284, 333, n\CurrSpeed*43)
 											
-											If prevFrame =< 286 And n\Frame>286 Then
-												PlaySound2(Step2SFX(Rand(0,2)),Camera, n\Collider, 6.0, Rnd(0.8,1.0))	
-											ElseIf prevFrame=<311 And n\Frame>311.0 
-												PlaySound2(Step2SFX(Rand(0,2)),Camera, n\Collider, 6.0, Rnd(0.8,1.0))
+											If prevFrame =< 286 And n\Frame>286 Lor prevFrame =< 311 And n\Frame>311 Then
+												PlayFootstep(n, PDSteps, 6.0, Rnd(0.8,1.0))
 											EndIf
 										Else 
 											n\CurrSpeed = 0
@@ -1170,10 +1168,8 @@ Function UpdateNPCs()
 													prevFrame# = AnimTime(n\obj)
 													AnimateNPC(n, 284, 333, n\CurrSpeed*43)
 													;Animate2(n\obj, AnimTime(n\obj), 284, 333, n\CurrSpeed*43)
-													If prevFrame =< 286 And n\Frame>286 Then
-														PlaySound2(Step2SFX(Rand(0,2)),Camera, n\Collider, 6.0, Rnd(0.8,1.0))	
-													ElseIf prevFrame=<311 And n\Frame>311.0 
-														PlaySound2(Step2SFX(Rand(0,2)),Camera, n\Collider, 6.0, Rnd(0.8,1.0))
+													If prevFrame =< 286 And n\Frame>286 Lor prevFrame =< 311 And n\Frame>311 Then
+														PlayFootstep(n, PDSteps, 6.0, Rnd(0.8,1.0))
 													EndIf
 													
 													If dist2 < 0.2 Then n\PathLocation = n\PathLocation + 1
@@ -2065,10 +2061,8 @@ Function UpdateNPCs()
 								EndIf
 								
 								If n\CurrSpeed > 0.005 Then
-									If (prevFrame < 361 And n\Frame=>361) Or (prevFrame < 377 And n\Frame=>377) Then
-										PlaySound2(StepSFX(3,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.8,1.0))						
-									ElseIf (prevFrame < 431 And n\Frame=>431) Or (prevFrame < 447 And n\Frame=>447) Then
-										PlaySound2(StepSFX(3,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.8,1.0))
+									If (prevFrame < 361 And n\Frame=>361) Lor (prevFrame < 377 And n\Frame=>377) Lor (prevFrame < 431 And n\Frame=>431) Lor (prevFrame < 447 And n\Frame=>447) Then
+										PlayFootstep(n, SCP049Steps, 8.0, Rnd(0.8,1.0))						
 									EndIf
 								EndIf
 							ElseIf (Not n\Idle)
@@ -2208,10 +2202,8 @@ Function UpdateNPCs()
 							EndIf
 							
 							If n\CurrSpeed > 0.005 Then
-								If (prevFrame < 361 And n\Frame=>361) Or (prevFrame < 377 And n\Frame=>377) Then
-									PlaySound2(StepSFX(3,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.8,1.0))						
-								ElseIf (prevFrame < 431 And n\Frame=>431) Or (prevFrame < 447 And n\Frame=>447)
-									PlaySound2(StepSFX(3,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.8,1.0))
+								If (prevFrame < 361 And n\Frame=>361) Lor (prevFrame < 377 And n\Frame=>377) Lor (prevFrame < 431 And n\Frame=>431) Lor (prevFrame < 447 And n\Frame=>447) Then
+									PlayFootstep(n, SCP049Steps, 8.0, Rnd(0.8,1.0))
 								EndIf
 							EndIf
 							;[End Block]
@@ -2342,8 +2334,7 @@ Function UpdateNPCs()
 								;65, 80, 93, 109, 123
 								If n\CurrSpeed > 0.005 Then
 									If (prevFrame < 977 And n\Frame=>977) Or (prevFrame > 1010 And n\Frame<940) Then
-										;PlaySound2(StepSFX(0,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
-										PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
+										PlayFootstep(n, MTFSteps, 8.0, Rnd(0.3,0.5))
 									EndIf
 								EndIf
 								;[End Block]
@@ -2711,10 +2702,8 @@ Function UpdateNPCs()
 									EndIf
 								EndIf
 								
-								If prevFrame < 43 And n\Frame=>43 Then
-									PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))						
-								ElseIf prevFrame < 61 And n\Frame=>61
-									PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))
+								If (prevFrame < 43 And n\Frame=>43) Lor (prevFrame < 61 And n\Frame=>61) Then
+									PlayFootstep(n, MTFSteps, 8.0, Rnd(0.5,0.7))
 								EndIf
 							EndIf
 							
@@ -2791,10 +2780,8 @@ Function UpdateNPCs()
 							n\State = 13
 						EndIf
 						
-						If prevFrame < 43 And n\Frame=>43 Then
-							PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))						
-						ElseIf prevFrame < 61 And n\Frame=>61
-							PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))
+						If (prevFrame < 43 And n\Frame=>43) Lor (prevFrame < 61 And n\Frame=>61) Then
+							PlayFootstep(n, MTFSteps, 8.0, Rnd(0.5,0.7))
 						EndIf
 						;[End Block]
 					Default
@@ -2808,10 +2795,8 @@ Function UpdateNPCs()
 				End Select
 				
 				If n\CurrSpeed > 0.01 Then
-					If prevFrame < 5 And n\Frame>=5
-						PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))						
-					ElseIf prevFrame < 23 And n\Frame>=23
-						PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))						
+					If (prevFrame < 5 And n\Frame>=5) Lor (prevFrame < 23 And n\Frame>=23) Then
+						PlayFootstep(n, MTFSteps, 8.0, Rnd(0.5,0.7))
 					EndIf
 				EndIf
 				
@@ -2859,18 +2844,14 @@ Function UpdateNPCs()
 				If n\State2 <> 2
 					If n\State = 1
 						If n\CurrSpeed > 0.01 Then
-							If prevFrame < 244 And AnimTime(n\obj)=>244 Then
-								PlaySound2(StepSFX(GetStepSound(n\Collider),0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))						
-							ElseIf prevFrame < 256 And AnimTime(n\obj)=>256
-								PlaySound2(StepSFX(GetStepSound(n\Collider),0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
+							If (prevFrame < 244 And AnimTime(n\obj)=>244) Lor (prevFrame < 256 And AnimTime(n\obj)=>256) Then
+								PlayFootstep(n, GetStepSound(n\Collider), 8.0, Rnd(0.3,0.5))
 							EndIf
 						EndIf
 					ElseIf n\State = 2
 						If n\CurrSpeed > 0.01 Then
-							If prevFrame < 309 And AnimTime(n\obj)=>309
-								PlaySound2(StepSFX(GetStepSound(n\Collider),1,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
-							ElseIf prevFrame =< 319 And AnimTime(n\obj)=<301
-								PlaySound2(StepSFX(GetStepSound(n\Collider),1,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
+							If (prevFrame < 309 And AnimTime(n\obj)=>309) Lor (prevFrame =< 319 And AnimTime(n\obj)=<301) Then
+								PlayRunFootstep(n, GetStepSound(n\Collider), 8.0, Rnd(0.3,0.5))
 							EndIf
 						EndIf
 					EndIf
@@ -3473,7 +3454,7 @@ Function UpdateNPCs()
 								Next
 								
 								If EntityY(n\Collider)> -100 Then
-									PlaySound2(Step2SFX(Rand(3,5)), Camera, n\Collider, 15.0, 0.5)
+									PlayFootstep(n, ForestSteps, 15.0, 0.5)
 									
 									If ForestNPCData[2]<>1 Then ForestNPCData[2]=0
 									
@@ -3547,12 +3528,12 @@ Function UpdateNPCs()
 								Else
 									If n\Frame<=199 Then
 										AnimateNPC(n, 2, 199, 0.5,False)
-										If n\Frame=199 Then n\Frame = 298 : PlaySound2(Step2SFX(Rand(3,5)), Camera, n\Collider, 15.0)
+										If n\Frame=199 Then n\Frame = 298 : PlayFootstep(n, ForestSteps, 15.0)
 									ElseIf n\Frame <= 297
 										PointEntity n\Collider, Collider
 										
 										AnimateNPC(n, 200, 297, 0.5, False)
-										If n\Frame=297 Then n\Frame=298 : PlaySound2(Step2SFX(Rand(3,5)), Camera, n\Collider, 15.0)
+										If n\Frame=297 Then n\Frame=298 : PlayFootstep(n, ForestSteps, 15.0)
 									Else
 										angle = CurveAngle(point_direction(EntityX(n\Collider),EntityZ(n\Collider),EntityX(Collider),EntityZ(Collider)),EntityYaw(n\Collider)+90,20.0)
 										
@@ -3661,7 +3642,7 @@ Function UpdateNPCs()
 							
 							;535, 568
 							If (prevFrame < 533 And n\Frame=>533) Or (prevFrame > 568 And n\Frame<2) Then
-								PlaySound2(Step2SFX(Rand(3,5)), Camera, n\Collider, 15.0, 0.6)
+								PlayFootstep(n, ForestSteps, 15.0, 0.6)
 							EndIf
 							
 						Case 3 ;runs towards the player and attacks
@@ -3794,13 +3775,11 @@ Function UpdateNPCs()
 							;Animate2(n\obj,AnimTime(n\obj),644,683,28*n\CurrSpeed) ;walk
 							
 							If (prevFrame<664 And n\Frame=>664) Or (prevFrame>673 And n\Frame<654) Then
-								Local stepSound%
 								If n\TextureID = 1 Then
-									stepSound = Step2SFX(Rand(3,5))
+									PlayFootstep(n, ForestSteps, 12.0)
 								Else
-									stepSound = StepSFX(4, 0, Rand(0,3))
+									PlayFootstep(n, SCPSteps, 12.0)
 								EndIf
-								PlaySound2(stepSound, Camera, n\Collider, 12.0)
 								If Rand(10)=1 Then
 									temp = False
 									If n\SoundChn = 0 Then 
@@ -3885,11 +3864,10 @@ Function UpdateNPCs()
 										
 										If (prevFrame<452 And n\Frame=>452) Or (prevFrame<459 And n\Frame=>459) Then
 											If n\TextureID = 1 Then
-												stepSound = Step2SFX(Rand(3,5))
+												PlayFootstep(n, ForestSteps, 12.0)
 											Else
-												stepSound = StepSFX(0, 1, Rand(0,7))
+												PlayRunFootstep(n, DefaultSteps, 12.0)
 											EndIf
-											PlaySound2(stepSound, Camera, n\Collider, 12.0)
 										EndIf										
 										
 										If Distance(n\EnemyX, n\EnemyZ, EntityX(n\Collider), EntityZ(n\Collider))<1.1 Then ;player is visible
@@ -4479,8 +4457,8 @@ Function UpdateNPCs()
 								EndIf
 								
 								If (prevFrame < 604 And n\Frame=>604) Or (prevFrame < 627 And n\Frame=>627) Then
-                                    PlaySound2(StepSFX(4,0,Rand(0,3)),Camera, n\Collider, 7.0, Rnd(0.5,0.7))
-                                EndIf
+									PlayFootstep(n, SCPSteps, 7.0, Rnd(0.5,0.7))
+								EndIf
 								
 								RotateEntity n\Collider, 0, CurveAngle(n\Angle,EntityYaw(n\Collider),10.0),0
 								
@@ -5124,7 +5102,7 @@ Function UpdateNPCs()
 							
 							If n\CurrSpeed > 0.005 Then
 								If (prevFrame < 80 And n\Frame=>80) Or (prevFrame > 92 And n\Frame<65)
-									PlaySound2(StepSFX(0,0,Rand(0,7)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
+									PlayFootstep(n, DefaultSteps, 8.0, Rnd(0.3,0.5))
 								EndIf
 							EndIf
 							
@@ -7167,10 +7145,8 @@ Function UpdateMTFUnit(n.NPCs)
 		End Select
 		
 		If n\CurrSpeed > 0.01 Then
-			If prevFrame > 500 And n\Frame<495
-				PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))
-			ElseIf prevFrame < 505 And n\Frame=>505
-				PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))
+			If (prevFrame > 500 And n\Frame<495) Lor (prevFrame < 505 And n\Frame=>505) Then
+				PlayFootstep(n, MTFSteps, 8.0, Rnd(0.5,0.7))
 			EndIf
 		EndIf
 		
@@ -8010,12 +7986,16 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 			If n\TextureID = 1 Then
 				n\obj = LoadAnimMesh_Strict("GFX\npcs\Halloween\pumpkinmonster.b3d")
 				temp# = (GetModdedINIFloat("DATA\NPCs.ini", "forestmonster", "scale") / 20.0)
-				n\NVName = I_Loc\NPC_Unidentified
 			Else
 				n\obj = LoadAnimMesh_Strict("GFX\NPCs\scp-939.b3d")
 				temp# = GetModdedINIFloat("DATA\NPCs.ini", "SCP-939", "scale")/2.5
 			EndIf
 			ScaleEntity n\obj, temp, temp, temp
+		EndIf
+		If n\TextureID = 1 Then
+			n\NVName = I_Loc\NPC_Unidentified
+		Else
+			n\NVName = Format(I_Loc\NPC_939, Rand(10, 99))
 		EndIf
 	ElseIf n\NPCtype = NPCtype173 Then
 		oldObj = 0 ; We don't change the obj
@@ -8063,26 +8043,26 @@ Function CopyExistingNPCTextureIDObj%(n.NPCs)
 	Return False
 End Function
 
-Function UpgradeNPC914(n.NPCs, setting$, x#, y#, z#)
+Function UpgradeNPC914(n.NPCs, setting%, x#, y#, z#)
 	Select n\NPCtype
 		Case NPCtype066
 			Select setting
-				Case "rough"
+				Case SCP914_ROUGH
 					; yeah, he bleeds blood, what about it?
 					Local de.Decals = CreateDecal(2, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					de\Size = 0.4 : ScaleSprite(de\obj, de\Size, de\Size)
 					RemoveNPC(n) : n = Null
-				Case "coarse"
+				Case SCP914_COARSE
 					n\Speed = n\Speed * 0.5
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					ChangeNPCTextureID(n, Not n\TextureID)
 					If n\TextureID = 1 Then
 						n\State = 66
 						SetNPCFrame(n, 710)
 					EndIf
-				Case "fine"
+				Case SCP914_FINE
 					n\Speed = n\Speed * 2
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					n\Speed = n\Speed * 5
 			End Select
 			If n <> Null Then
@@ -8090,6 +8070,17 @@ Function UpgradeNPC914(n.NPCs, setting$, x#, y#, z#)
 				ResetEntity(n\Collider)
 			EndIf
 	End Select
+End Function
+
+Function PlayRunFootstep(n.NPCs, f.Footsteps, range# = 10, volume# = 1)
+	If f = Null Then f = DefaultSteps
+	If f\RunCount = 0 Then PlayFootstep(n, f, range, volume) : Return
+	PlaySound2(f\Run[Rand(0, f\RunCount - 1)], Camera, n\Collider, range, volume)
+End Function
+
+Function PlayFootstep(n.NPCs, f.Footsteps, range# = 10, volume# = 1)
+	If f = Null Then f = DefaultSteps
+	PlaySound2(f\Walk[Rand(0, f\WalkCount - 1)], Camera, n\Collider, range, volume)
 End Function
 
 
