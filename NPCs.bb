@@ -3650,10 +3650,6 @@ Function UpdateNPCs()
 							ShowEntity n\Collider
 
 							If NoTarget Then
-						        If (n\Frame >= 199) Then
-						            n\Frame = 2
-						        EndIf
-
 						        AnimateNPC(n, 2, 199, 0.5)
 						    Else
                                 prevFrame = n\Frame
