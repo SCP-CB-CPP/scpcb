@@ -13,69 +13,67 @@ Function InitMaterials()
 	For m.ActiveMods = Each ActiveMods
 		Local modMatPath$ = m\Path + MATERIALS_DATA_PATH
 		If FileType(modMatPath) = 1 Then
-			LoadMaterials(modMatPath)
+			InitMaterialsFromFile(modMatPath)
 			If FileType(modMatPath + ".OVERRIDE") = 1 Then
 				hasOverride = True
 				Exit
 			EndIf
 		EndIf
 	Next
-	If Not hasOverride Then LoadMaterials(MATERIALS_DATA_PATH)
+	If Not hasOverride Then InitMaterialsFromFile(MATERIALS_DATA_PATH)
 End Function
 
-Function LoadMaterials(file$)
-	CatchErrors("Uncaught (LoadMaterials)")
-	;If Not BumpEnabled Then Return
-	
-	Local TemporaryString$
+Function InitMaterialsFromFile(file$)
+	CatchErrors("Uncaught (InitMaterialsFromFile: "+file+")")
+
 	Local mat.Materials = Null
-	Local StrTemp$ = ""
 	
-	Local f = OpenFile(file)
-	
-	While Not Eof(f)
-		TemporaryString = Trim(ReadLine(f))
-		If Left(TemporaryString,1) = "[" Then
-			TemporaryString = Mid(TemporaryString, 2, Len(TemporaryString) - 2)
-			
-			mat.Materials = New Materials
-			
-			mat\name = Lower(TemporaryString)
-			
-			If BumpEnabled Then
-				StrTemp = GetINIString(file, TemporaryString, "bump")
-				If StrTemp <> "" Then 
-					mat\Bump =  LoadTexture_Strict(StrTemp)
-					
-					TextureBlend mat\Bump, 6
-					TextureBumpEnvMat mat\Bump,0,0,-0.012
-					TextureBumpEnvMat mat\Bump,0,1,-0.012
-					TextureBumpEnvMat mat\Bump,1,0,0.012
-					TextureBumpEnvMat mat\Bump,1,1,0.012
-					TextureBumpEnvOffset mat\Bump,0.5
-					TextureBumpEnvScale mat\Bump,1.0				
+	Local parse.ParsingStates = ParseIniBegin(file, False)
+	While ParseIniMove(parse)
+		Select parse\State
+			Case PARSE_SECTION
+				parse\Section = Lower(parse\Section)
+				mat = Null
+				If GetCache(parse\Section) = Null Then
+					mat = New Materials
+					mat\name = parse\Section
 				EndIf
-			EndIf
 			
-			Local stepSound$ = GetINIString(file, TemporaryString, "stepsound")
-			; Legacy ini files
-			Select stepSound
-				Case "1" stepSound = "metal"
-				Case "2" stepSound = "mtf"
-				Case "3" stepSound = "scp049"
-				Case "4" stepSound = "scp"
-				Case "5" stepSound = "wood"
-			End Select
-			If stepSound <> "" And stepSound <> "0" Then
-				mat\StepSound = FindFootsteps(stepSound)
-				If mat\StepSound = Null Then RuntimeErrorExt("Unknown footsteps "+Chr(34)+stepSound+Chr(34)+" in material "+Chr(34)+TemporaryString+Chr(34)+".")
-			EndIf
-		EndIf
+			Case PARSE_KEY_VALUE
+				If mat = Null Then Continue
+				Select Lower(parse\Key)
+					Case "bump"
+						If BumpEnabled Then
+							mat\Bump = LoadTexture_Strict(parse\Value)
+							TextureBlend mat\Bump, 6
+							TextureBumpEnvMat mat\Bump,0,0,-0.012
+							TextureBumpEnvMat mat\Bump,0,1,-0.012
+							TextureBumpEnvMat mat\Bump,1,0,0.012
+							TextureBumpEnvMat mat\Bump,1,1,0.012
+							TextureBumpEnvOffset mat\Bump,0.5
+							TextureBumpEnvScale mat\Bump,1.0
+						EndIf
+
+					Case "stepsound"
+						Local stepSound$ = parse\Value
+						; Legacy ini files
+						Select stepSound
+							Case "1" stepSound = "metal"
+							Case "2" stepSound = "mtf"
+							Case "3" stepSound = "scp049"
+							Case "4" stepSound = "scp"
+							Case "5" stepSound = "wood"
+						End Select
+						If stepSound <> "" And stepSound <> "0" Then
+							mat\StepSound = FindFootsteps(stepSound)
+							If mat\StepSound = Null Then RuntimeErrorExt("Unknown footsteps "+Chr(34)+stepSound+Chr(34)+" in material "+Chr(34)+mat\name+Chr(34)+".")
+						EndIf
+				End Select
+		End Select
 	Wend
+	ParseIniEnd(parse)
 	
-	CloseFile f
-	
-	CatchErrors("LoadMaterials")
+	CatchErrors("InitMaterialsFromFile")
 End Function
 
 ;RMESH STUFF;;;;

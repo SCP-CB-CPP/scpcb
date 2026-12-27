@@ -32,26 +32,32 @@ Function ParseIniMove%(state.ParsingStates)
         End If
         Return False
     End If
+    
     Local l$ = Trim(ReadLine(state\File))
     Local ch% = Asc(l)
-    If l = "" Lor ch = ASCII_POUND Lor ch = ASCII_SEMICOLON Then state\State = PARSE_COMMENT : Return True
-    Local splitterPos% = Instr(l, "=")
-    If splitterPos = 0 Then
-        If ch = ASCII_OPEN_BRACKET Then
-            state\Section = Trim(Mid(l, 2, Len(l) - 2))
-            If state\Section = "" Then RuntimeErrorExt("Empty section name.")
-            state\State = PARSE_SECTION
-            Return True
-        Else
-            state\State = PARSE_COMMENT
-            Return True
-        End If
+    
+    If l = "" Lor ch = ASCII_POUND Lor ch = ASCII_SEMICOLON Then
+        state\State = PARSE_COMMENT
+        Return True
+    End If
+    
+    If ch = ASCII_OPEN_BRACKET Then
+        state\Section = Trim(Mid(l, 2, Len(l) - 2))
+        If state\Section = "" Then RuntimeErrorExt("Empty section name.")
+        state\State = PARSE_SECTION
+        Return True
     End If
 
-    state\Key = Trim(Left(l, splitterPos - 1))
-    state\Value = Trim(Right(l, Len(l) - splitterPos))
-    state\State = PARSE_KEY_VALUE
-    Return True
+    Local splitterPos% = Instr(l, "=")
+    If splitterPos = 0 Then
+        state\State = PARSE_COMMENT
+        Return True
+    Else
+        state\Key = Trim(Left(l, splitterPos - 1))
+        state\Value = Trim(Right(l, Len(l) - splitterPos))
+        state\State = PARSE_KEY_VALUE
+        Return True
+    End If
 End Function
 
 Function ParseIniEnd(state.ParsingStates)
