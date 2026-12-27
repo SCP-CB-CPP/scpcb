@@ -6425,7 +6425,7 @@ Function UpdateEvents()
 						Else
 							x = 2.0
 						EndIf
-
+						
 						If (Not DebugHUD)
 							CameraClsColor Camera,98*x,133*x,162*x
 							CameraRange Camera,RoomScale,8.5
