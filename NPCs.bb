@@ -8055,26 +8055,26 @@ Function CopyExistingNPCTextureIDObj%(n.NPCs)
 	Return False
 End Function
 
-Function UpgradeNPC914(n.NPCs, setting$, x#, y#, z#)
+Function UpgradeNPC914(n.NPCs, setting%, x#, y#, z#)
 	Select n\NPCtype
 		Case NPCtype066
 			Select setting
-				Case "rough"
+				Case SCP914_ROUGH
 					; yeah, he bleeds blood, what about it?
 					Local de.Decals = CreateDecal(2, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					de\Size = 0.4 : ScaleSprite(de\obj, de\Size, de\Size)
 					RemoveNPC(n) : n = Null
-				Case "coarse"
+				Case SCP914_COARSE
 					n\Speed = n\Speed * 0.5
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					ChangeNPCTextureID(n, Not n\TextureID)
 					If n\TextureID = 1 Then
 						n\State = 66
 						SetNPCFrame(n, 710)
 					EndIf
-				Case "fine"
+				Case SCP914_FINE
 					n\Speed = n\Speed * 2
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					n\Speed = n\Speed * 5
 			End Select
 			If n <> Null Then

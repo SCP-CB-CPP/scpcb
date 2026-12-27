@@ -4712,29 +4712,28 @@ Function DrawGUI()
 										InvOpen = False
 										DoubleClick = False
 									Else
-										Local refinement$
+										Local refinement% = -1
 										Select Inventory(n)\state
 											Case 1
-												refinement = "rough"
+												refinement = SCP914_ROUGH
 											Case 2
-												refinement = "coarse"
+												refinement = SCP914_COARSE
 											Case 3
-												refinement = "1:1"
+												refinement = SCP914_ONE_TO_ONE
 											Case 4
-												refinement = "fine"
+												refinement = SCP914_FINE
 											Case 5
-												refinement = "very fine"
+												refinement = SCP914_VERY_FINE
 										End Select
 										Local newItem.Items = DetermineGiftItem()
 										RemoveItem(Inventory(n))
-										If refinement <> "" Then
+										If refinement <> -1 Then
 											Local cx# = EntityX(Collider), cy# = EntityY(Collider), cz# = EntityZ(Collider)
 											Use914(newItem, refinement, cx, cy, cz)
 											newItem = Null
 											For it.Items = Each Items
 												If cx = EntityX(it\collider) And cy = EntityY(it\collider) And cz = EntityZ(it\collider) Then
 													newItem = it
-													DebugLog(newItem\itemtemplate\name)
 													Exit
 												EndIf
 											Next
@@ -9687,8 +9686,13 @@ Function Animate2#(entity%, curr#, start%, quit%, speed#, loop=True)
 	
 End Function 
 
+Const SCP914_ROUGH% = 0
+Const SCP914_COARSE% = 1
+Const SCP914_ONE_TO_ONE% = 2
+Const SCP914_FINE% = 3
+Const SCP914_VERY_FINE% = 4
 
-Function Use914(item.Items, setting$, x#, y#, z#)
+Function Use914(item.Items, setting%, x#, y#, z#)
 	
 	RefinedItems = RefinedItems+1
 	
@@ -9696,30 +9700,30 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 	Select item\itemtemplate\name
 		Case "gasmask", "supergasmask", "gasmask3"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					Local d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.12 : ScaleSprite(d\obj, d\Size, d\Size)
 					RemoveItem(item)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
-				Case "fine", "very fine"
+				Case SCP914_FINE, SCP914_VERY_FINE
 					it2 = CreateItem("supergasmask", x, y, z)
 					RemoveItem(item)
 			End Select
 		Case "scp1499", "super1499"
 				Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.12 : ScaleSprite(d\obj, d\Size, d\Size)
 					RemoveItem(item)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("gasmask", x, y, z)
 					RemoveItem(item)
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("super1499", x, y, z)
 					RemoveItem(item)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					Local n.NPCs = CreateNPC(NPCtype1499,x,y,z)
 					n\State = 1
 					n\Sound = LoadSound_Strict("SFX\SCP\1499\Triggered.ogg")
@@ -9729,23 +9733,23 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 			End Select
 		Case "vest", "finevest", "veryfinevest"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.12 : ScaleSprite(d\obj, d\Size, d\Size)
 					RemoveItem(item)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("finevest", x, y, z)
 					RemoveItem(item)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateItem("veryfinevest", x, y, z)
 					RemoveItem(item)
 			End Select
 		Case "clipboard"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(7, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.12 : ScaleSprite(d\obj, d\Size, d\Size)
 					For i% = 0 To 19
@@ -9753,41 +9757,41 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 						item\Inventory\Items[i]=Null
 					Next
 					RemoveItem(item)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
-				Case "fine"
+				Case SCP914_FINE
 					item\Inventory\Size = Max(item\Inventory\Size,15)
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					item\Inventory\Size = Max(item\Inventory\Size,20)
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
 			End Select
 		Case "nvgoggles", "supernv", "finenvgoggles"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.12 : ScaleSprite(d\obj, d\Size, d\Size)
 					RemoveItem(item)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("finenvgoggles", x, y, z)
 					RemoveItem(item)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateItem("supernv", x, y, z)
 					it2\state = 1000
 					RemoveItem(item)
 			End Select
 		Case "scp148", "scp148ingot"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					it2 = CreateItem("scp148ingot", x, y, z)
 					RemoveItem(item)
-				Case "1:1", "fine", "very fine"
+				Case SCP914_ONE_TO_ONE, SCP914_FINE, SCP914_VERY_FINE
 					it2 = Null
 					For it.Items = Each Items
 						If it<>item And it\collider <> 0 And it\Picked = False Then
@@ -9829,10 +9833,10 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 			End Select
 		Case "hand", "hand2"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(3, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.12 : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1", "fine", "very fine"
+				Case SCP914_ONE_TO_ONE, SCP914_FINE, SCP914_VERY_FINE
 					If (item\itemtemplate\name = "hand")
 						it2 = CreateItem("hand2", x, y, z)
 					Else
@@ -9842,29 +9846,29 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 			RemoveItem(item)
 		Case "firstaid", "firstaid2", "finefirstaid", "veryfinefirstaid"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.12 : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 				If Rand(2)=1 Then
 					it2 = CreateItem("firstaid2", x, y, z)
 				Else
 				    it2 = CreateItem("firstaid", x, y, z)
 				EndIf
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("finefirstaid", x, y, z)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateItem("veryfinefirstaid", x, y, z)
 			End Select
 			RemoveItem(item)
 		Case "key1", "key2", "key3", "key4", "key5"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.07 : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("playingcard", x, y, z)
-				Case "fine"
+				Case SCP914_FINE
 					Select item\itemtemplate\name
 						Case "key1"
 							Select SelectedDifficulty\otherFactors
@@ -9967,7 +9971,7 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 									EndIf
 							End Select		
 					End Select
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					CurrAchvAmount%=0
 					For a.Achievements = Each Achievements
 						CurrAchvAmount=CurrAchvAmount+a\Unlocked
@@ -10000,87 +10004,87 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 			RemoveItem(item)
 		Case "key6"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.07 : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					If Rand(2)=1 Then
 						it2 = CreateItem("mastercard", x, y, z)
 					Else
 						it2 = CreateItem("playingcard", x, y, z)			
 					EndIf	
-				Case "fine", "very fine"
+				Case SCP914_FINE, SCP914_VERY_FINE
 					it2 = CreateItem("key6", x, y, z)
 			End Select			
 			
 			RemoveItem(item)
 		Case "playingcard", "coin", "25ct"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.07 : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("key1", x, y, z)	
-			    Case "fine", "very fine"
+			    Case SCP914_FINE, SCP914_VERY_FINE
 					it2 = CreateItem("key2", x, y, z)
 			End Select
 			RemoveItem(item)
 		Case "mastercard"
 			Select setting
-				Case "rough"
+				Case SCP914_ROUGH
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.07 : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "coarse"
+				Case SCP914_COARSE
 					it2 = CreateItem("25ct", x, y, z)
 					Local it3.Items,it4.Items,it5.Items
 					it3 = CreateItem("25ct", x, y, z)
 					it4 = CreateItem("25ct", x, y, z)
 					it5 = CreateItem("25ct", x, y, z)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("key1", x, y, z)	
-			    Case "fine", "very fine"
+			    Case SCP914_FINE, SCP914_VERY_FINE
 					it2 = CreateItem("key2", x, y, z)
 			End Select
 			RemoveItem(item)
 		Case "snav300", "snav310", "snav", "snavulti"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					it2 = CreateItem("electronics", x, y, z)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("snav", x, y, z)
 					it2\state = 100
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("snav310", x, y, z)
 					it2\state = 100
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateItem("snavulti", x, y, z)
 			End Select
 			
 			RemoveItem(item)
 		Case "radio", "fineradio", "veryfineradio", "18vradio"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					it2 = CreateItem("electronics", x, y, z)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("18vradio", x, y, z)
 					it2\state = 100
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("fineradio", x, y, z)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateItem("veryfineradio", x, y, z)
 			End Select
 			
 			RemoveItem(item)
 		Case "scp513"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					PlaySound_Strict LoadTempSound("SFX\SCP\513\914Refine.ogg")
 					For n.npcs = Each NPCs
 						If n\npctype = NPCtype5131 Then RemoveNPC(n)
 					Next
 					d.Decals = CreateDecal(0, x, 8*RoomScale+0.010, z, 90, Rand(360), 0)
 					d\Size = 0.2 : EntityAlpha(d\obj, 0.8) : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1", "fine", "very fine"
+				Case SCP914_ONE_TO_ONE, SCP914_FINE, SCP914_VERY_FINE
 					it2 = CreateItem("scp513", x, y, z)
 					
 			End Select
@@ -10088,18 +10092,18 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 			RemoveItem(item)
 		Case "bdc"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(21, x, 8*RoomScale+0.010, z, 90, Rand(360), 0)
 					d\Size = 0.4 : ScaleSprite(d\obj, d\Size, d\Size)
 					d.Decals = CreateDecal(22, x, 8*RoomScale+0.011, z, 90, Rand(360), 0)
 					d\Size = 0.3 : ScaleSprite(d\obj, d\Size, d\Size)
 					PlaySound_Strict LoadTempSound("SFX\Room\BD\Sad.ogg")
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("bdc", x, y, z)
 					it2\State = 1 - item\State
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("origami", x, y, z)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					Local e.Events = FindEvent("914")
 					If e <> Null Then e\EventStr = "duck"
 			End Select
@@ -10107,56 +10111,56 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 			RemoveItem(item)
 		Case "scp420j", "cigarette"
 			Select setting
-				Case "rough", "coarse"			
+				Case SCP914_ROUGH, SCP914_COARSE			
 					d.Decals = CreateDecal(0, x, 8*RoomScale+0.010, z, 90, Rand(360), 0)
 					d\Size = 0.2 : EntityAlpha(d\obj, 0.8) : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("cigarette", x, y, z)
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("joint", x, y, z)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateItem("smellyjoint", x, y, z)
 			End Select
 			
 			RemoveItem(item)
 		Case "bat", "18vbat", "killbat"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.010, z, 90, Rand(360), 0)
 					d\Size = 0.2 : EntityAlpha(d\obj, 0.8) : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("18vbat", x, y, z)
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("killbat", x, y, z)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateItem("killbat", x, y, z)
 			End Select
 			
 			RemoveItem(item)
 		Case "eyedrops", "fineeyedrops", "supereyedrops", "redeyedrops"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.010, z, 90, Rand(360), 0)
 					d\Size = 0.2 : EntityAlpha(d\obj, 0.8) : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("redeyedrops", x,y,z)
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("fineeyedrops", x,y,z)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateItem("supereyedrops", x,y,z)
 			End Select
 			
 			RemoveItem(item)		
 		Case "hazmatsuit", "hazmatsuit2"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.010, z, 90, Rand(360), 0)
 					d\Size = 0.2 : EntityAlpha(d\obj, 0.8) : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("hazmatsuit", x,y,z)
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("hazmatsuit2", x,y,z)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateItem("hazmatsuit2", x,y,z)
 			End Select
 			
@@ -10164,37 +10168,37 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 			
 		Case "syringe"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.07 : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("finefirstaid", x, y, z)	
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateItem("finesyringe", x, y, z)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateItem("veryfinesyringe", x, y, z)
 			End Select
 
 			RemoveItem(item)
 		Case "finesyringe"
 			Select setting
-				Case "rough"
+				Case SCP914_ROUGH
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					d\Size = 0.07 : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "coarse"
+				Case SCP914_COARSE
 					it2 = CreateItem("firstaid", x, y, z)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("firstaid2", x, y, z)	
-				Case "fine", "very fine"
+				Case SCP914_FINE, SCP914_VERY_FINE
 					it2 = CreateItem("veryfinesyringe", x, y, z)
 			End Select
 
 			RemoveItem(item)
 		Case "veryfinesyringe"
 			Select setting
-				Case "rough", "coarse", "1:1", "fine"
+				Case SCP914_ROUGH, SCP914_COARSE, SCP914_ONE_TO_ONE, SCP914_FINE
 					it2 = CreateItem("electronics", x, y, z)	
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					n.NPCs = CreateNPC(NPCtype008,x,y,z)
 					n\State = 2
 			End Select
@@ -10202,13 +10206,13 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 			RemoveItem(item)
 		Case "scp500", "scp500death", "pill"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.010, z, 90, Rand(360), 0)
 					d\Size = 0.2 : EntityAlpha(d\obj, 0.8) : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("pill", x, y, z)
 					RemoveItem(item)
-				Case "fine"
+				Case SCP914_FINE
 					Local no427Spawn% = False
 					For it3.Items = Each Items
 						If it3\itemtemplate\name = "scp427" Then
@@ -10222,23 +10226,23 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 						it2 = CreateItem("scp500death", x, y, z)
 					EndIf
 					RemoveItem(item)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateItem("scp500death", x, y, z)
 					RemoveItem(item)
 			End Select
 			
 		Case "cup"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.010, z, 90, Rand(360), 0)
 					d\Size = 0.2 : EntityAlpha(d\obj, 0.8) : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateCup(item\drinkName, x,y,z, 255-item\r,255-item\g,255-item\b,item\a)
 					it2\state = item\state
-				Case "fine"
+				Case SCP914_FINE
 					it2 = CreateCup(item\drinkName, x,y,z, Min(item\r*Rnd(0.9,1.1),255),Min(item\g*Rnd(0.9,1.1),255),Min(item\b*Rnd(0.9,1.1),255),item\a)
 					it2\state = item\state+1.0
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					it2 = CreateCup(item\drinkName, x,y,z, Min(item\r*Rnd(0.5,1.5),255),Min(item\g*Rnd(0.5,1.5),255),Min(item\b*Rnd(0.5,1.5),255),item\a)
 					it2\state = item\state*2
 					If Rand(5)=1 Then
@@ -10250,13 +10254,13 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 
 		Case "scp330"
 			Select setting
-				Case "rough"
+				Case SCP914_ROUGH
 					d.Decals = CreateDecal(22, x, 8*RoomScale+0.010, z, 90, Rand(360), 0)
 					d\Size = 0.3 : ScaleSprite(d\obj, d\Size, d\Size)
 					d.Decals = CreateDecal(22, x, 8*RoomScale+0.011, z, 90, Rand(360), 0)
 					d\Size = 0.3 : ScaleSprite(d\obj, d\Size, d\Size)
 					RemoveItem(item) : item = Null
-				Case "coarse"
+				Case SCP914_COARSE
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
 					item\state = -1
@@ -10264,14 +10268,14 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 					SetAnimTime item\model, 9
 					d.Decals = CreateDecal(22, x, 8*RoomScale+0.010, z, 90, Rand(360), 0)
 					d\Size = 0.3 : ScaleSprite(d\obj, d\Size, d\Size)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					it2 = CreateItem("bdc", x, y, z)
 					RemoveItem(item) : item = Null
-				Case "fine"
+				Case SCP914_FINE
 					; Can take 3 candies from it
 					item\state = 0
 					SetAnimTime item\model, 1
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					Local flute.Items = Null, killbat.Items = Null, pumpkin.Items = Null
 					For it.Items = Each Items
 						If it<>item And it\collider <> 0 And it\Picked = False Then
@@ -10300,26 +10304,26 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 
 		Case "pumpkin"
 			Select setting
-				Case "rough"
+				Case SCP914_ROUGH
 					d.Decals = CreateDecal(4, x, 8 * RoomScale + 0.010, z, 90, Rand(360), 0)
 					d\Size = 0.3 : ScaleSprite(d\obj, d\Size, d\Size)
 					RemoveItem(item)
-				Case "coarse"
+				Case SCP914_COARSE
 					it2 = CreateItem("lollipop", x, y, z)
 					RemoveItem(item)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					e.Events = FindEvent("914")
 					If e <> Null Then
 						If e\room\Objects[5] <> 0 Then FreeEntity(e\room\Objects[5])
 						e\EventStr = "pumpkin"
 					EndIf
 					RemoveItem(item)
-				Case "fine"
+				Case SCP914_FINE
 					SetAnimTime item\model, 2
 					item\invimg = item\itemtemplate\invimg2
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					n.NPCs = CreateNPC(NPCtype173,x,y,z)
 					ChangeNPCTextureID(n, 1)
 					PlaySound2(LoadTempSound("SFX\ambient\general\ambient3.ogg"), Camera, n\Collider)
@@ -10328,64 +10332,64 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 
 		Case "bone"
 			Select setting
-				Case "rough", "coarse"
+				Case SCP914_ROUGH, SCP914_COARSE
 					d.Decals = CreateDecal(21, x, 8 * RoomScale + 0.010, z, 90, Rand(360), 0)
 					d\Size = 0.1 : ScaleSprite(d\obj, d\Size, d\Size)
 					RemoveItem(item)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
-				Case "fine", "very fine"
+				Case SCP914_FINE, SCP914_VERY_FINE
 					it2 = CreateItem("boneflute", x, y, z)
 					RemoveItem(item)
 			End Select
 
 		Case "boneflute"
 			Select setting
-				Case "rough"
+				Case SCP914_ROUGH
 					d.Decals = CreateDecal(21, x, 8 * RoomScale + 0.010, z, 90, Rand(360), 0)
 					d\Size = 0.3 : ScaleSprite(d\obj, d\Size, d\Size)
 					RemoveItem(item)
-				Case "coarse"
+				Case SCP914_COARSE
 					it2 = CreateItem("bone", x, y, z)
 					it2 = CreateItem("bone", x, y, z)
 					RemoveItem(item)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
-				Case "fine", "very fine"
+				Case SCP914_FINE, SCP914_VERY_FINE
 					n.NPCs = CreateNPC(NPCTypeOldMan,x,8 * RoomScale,z)
 					ChangeNPCTextureID(n, 1)
 					n\State = -1
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.010, z, 90, Rand(360), 0)
 					d\Size = 0.05 : d\SizeChange = 0.001 : EntityAlpha(d\obj, 0.8) : UpdateDecals
 					RemoveItem(item)
-					If setting = "very fine" Then n\Speed = n\Speed * 5 : n\State = -10
+					If setting = SCP914_VERY_FINE Then n\Speed = n\Speed * 5 : n\State = -10
 			End Select
 
 		Case "scp2536-1"
 			PositionEntity(item\collider, x, y, z)
 			ResetEntity(item\collider)
 			Select setting
-				Case "rough"
+				Case SCP914_ROUGH
 					item\state = 1
-				Case "coarse"
+				Case SCP914_COARSE
 					item\state = 2
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					item\State = 3
-				Case "fine"
+				Case SCP914_FINE
 					item\State = 4
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					item\State = 5
 			End Select
 
 		Case "musicbox"
 			Select setting
-				Case "rough"
+				Case SCP914_ROUGH
 					d.Decals = CreateDecal(0, x, 8 * RoomScale + 0.010, z, 90, Rand(360), 0)
 					d\Size = 0.3 : ScaleSprite(d\obj, d\Size, d\Size)
 					RemoveItem(item)
-				Case "coarse"
+				Case SCP914_COARSE
 					If item\state And 8 Then
 						item\state = item\state Xor 8
 					Else If item\state And 4 Then
@@ -10397,16 +10401,16 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 					EndIf
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					item\state = item\state Xor 2
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
-				Case "fine"
+				Case SCP914_FINE
 					item\state = item\state Or 4
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
 					item\invimg = item\itemtemplate\invimg2
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					item\state = item\state Or 4 Or 8
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
@@ -10416,10 +10420,10 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 		Default
 			If item\itemtemplate\group = "paper" Then
 				Select setting
-					Case "rough", "coarse"
+					Case SCP914_ROUGH, SCP914_COARSE
 						d.Decals = CreateDecal(7, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 						d\Size = 0.12 : ScaleSprite(d\obj, d\Size, d\Size)
-					Case "1:1"
+					Case SCP914_ONE_TO_ONE
 						Select Rand(6)
 							Case 1
 								it2 = CreateItem("doc106", x, y, z)
@@ -10434,17 +10438,17 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 							Case 6
 								it2 = CreateItem("doc860", x, y, z)
 						End Select
-					Case "fine", "very fine"
+					Case SCP914_FINE, SCP914_VERY_FINE
 						it2 = CreateItem("origami", x, y, z)
 				End Select
 				
 				RemoveItem(item)
 			ElseIf item\itemtemplate\group = "candy" Then
 				Select setting
-					Case "rough", "coarse"
+					Case SCP914_ROUGH, SCP914_COARSE
 						d.Decals = CreateDecal(22, x, 8*RoomScale+0.011, z, 90, Rand(360), 0)
 						d\Size = 0.2 : ScaleSprite(d\obj, d\Size, d\Size)
-					Case "1:1"
+					Case SCP914_ONE_TO_ONE
 						Local newCandy$
 						Repeat
 							Select Rand(3)
@@ -10457,9 +10461,9 @@ Function Use914(item.Items, setting$, x#, y#, z#)
 							End Select
 						Until newCandy <> item\itemtemplate\Name
 						CreateItem(newCandy, x, y, z)
-					Case "fine"
+					Case SCP914_FINE
 						it2 = CreateItem("joint", x, y, z)
-					Case "very fine"
+					Case SCP914_VERY_FINE
 						If Rand(3) = 1 Then
 							it2 = CreateItem("scp500", x, y, z)
 						Else
