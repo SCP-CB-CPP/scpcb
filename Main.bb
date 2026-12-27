@@ -1792,7 +1792,7 @@ Type Events
 	Field EventName$
 	Field room.Rooms
 	
-	Field EventState#, EventState2#, EventState3#, EventState4#
+	Field EventState#, EventState2#, EventState3#
 	Field SoundCHN%, SoundCHN2%
 	Field Sound, Sound2
 	Field SoundCHN_isStream%, SoundCHN2_isStream%
