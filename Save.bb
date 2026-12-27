@@ -704,9 +704,9 @@ Function LoadGame(file$)
 			ScaleEntity n\obj,n\ModelScaleX,n\ModelScaleY,n\ModelScaleZ
 			SetAnimTime n\obj,frame
 		EndIf
-		n\TextureID = ReadInt(f)
-		If n\TextureID > 0
-			ChangeNPCTextureID(n.NPCs,n\TextureID)
+		Local texID% = ReadInt(f)
+		If texID > 0
+			ChangeNPCTextureID(n.NPCs,texID)
 		EndIf
 	Next
 	
@@ -1535,9 +1535,9 @@ Function LoadGameQuick(file$)
 			ScaleEntity n\obj,n\ModelScaleX,n\ModelScaleY,n\ModelScaleZ
 			SetAnimTime n\obj,frame
 		EndIf
-		n\TextureID = ReadInt(f)
-		If n\TextureID > 0
-			ChangeNPCTextureID(n.NPCs,n\TextureID)
+		Local texId% = ReadInt(f)
+		If texId > 0
+			ChangeNPCTextureID(n.NPCs, texId)
 		EndIf
 	Next
 	

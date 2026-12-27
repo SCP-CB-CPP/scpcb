@@ -65,7 +65,7 @@ Type NPCs
 	Field Model$
 	Field ModelScaleX#,ModelScaleY#,ModelScaleZ#
 	Field HideFromNVG
-	Field TextureID%=-1
+	Field TextureID%
 	Field CollRadius#
 	Field IdleTimer#
 	Field SoundChn_IsStream%,SoundChn2_IsStream%
@@ -7970,6 +7970,8 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 		Return
 	EndIf
 	
+	If n\TextureID = textureid Then Return
+
 	n\TextureID = textureid
 
 	Local oldObj = n\obj
@@ -7995,13 +7997,18 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 			Next
 			n\ManipulationType = 0
 		EndIf
-	ElseIf n\NPCtype = NPCtype939 And n\TextureID = 1 Then
+	ElseIf n\NPCtype = NPCtype939 Then
 		If Not CopyExistingNPCTextureIDObj(n) Then
-			n\obj = LoadAnimMesh_Strict("GFX\npcs\Halloween\pumpkinmonster.b3d")
-			temp# = (GetModdedINIFloat("DATA\NPCs.ini", "forestmonster", "scale") / 20.0)
+			If n\TextureID = 1 Then
+				n\obj = LoadAnimMesh_Strict("GFX\npcs\Halloween\pumpkinmonster.b3d")
+				temp# = (GetModdedINIFloat("DATA\NPCs.ini", "forestmonster", "scale") / 20.0)
+				n\NVName = I_Loc\NPC_Unidentified
+			Else
+				n\obj = LoadAnimMesh_Strict("GFX\NPCs\scp-939.b3d")
+				temp# = GetModdedINIFloat("DATA\NPCs.ini", "SCP-939", "scale")/2.5
+			EndIf
 			ScaleEntity n\obj, temp, temp, temp
 		EndIf
-		n\NVName = I_Loc\NPC_Unidentified
 	ElseIf n\NPCtype = NPCtype173 Then
 		oldObj = 0 ; We don't change the obj
 		Local tex% = 0
@@ -8015,12 +8022,15 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 			FreeTexture tex
 		EndIf
 	ElseIf n\NPCtype = NPCtypeOldMan Then
-		If n\TextureID = 1 Then
-			If Not CopyExistingNPCTextureIDObj(n) Then
+		If Not CopyExistingNPCTextureIDObj(n) Then
+			If n\TextureID = 1 Then
 				n\obj = LoadAnimMesh_Strict("GFX\npcs\Halloween\skinned106.b3d")
 				temp# = GetModdedINIFloat("DATA\NPCs.ini", "SCP-106", "scale")/2.5
-				ScaleEntity n\obj, temp, temp, temp
+			Else
+				n\obj = LoadAnimMesh_Strict("GFX\npcs\106_2.b3d")
+				temp# = GetModdedINIFloat("DATA\NPCs.ini", "SCP-106", "scale")/2.2
 			EndIf
+			ScaleEntity n\obj, temp, temp, temp
 		EndIf
 	Else
 		n\obj = CopyEntity(DTextures[textureid])
