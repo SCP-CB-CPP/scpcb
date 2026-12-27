@@ -65,7 +65,7 @@ Type NPCs
 	Field Model$
 	Field ModelScaleX#,ModelScaleY#,ModelScaleZ#
 	Field HideFromNVG
-	Field TextureID%=-1
+	Field TextureID%
 	Field CollRadius#
 	Field IdleTimer#
 	Field SoundChn_IsStream%,SoundChn2_IsStream%
@@ -8048,6 +8048,7 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 		Return
 	EndIf
 
+	If n\TextureID = textureid Then Return
 	Local prevID = n\TextureID
 	n\TextureID = textureid
 
@@ -8085,13 +8086,18 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 			Next
 			n\ManipulationType = 0
 		EndIf
-	ElseIf n\NPCtype = NPCtype939 And n\TextureID = 1 Then
+	ElseIf n\NPCtype = NPCtype939 Then
 		If Not CopyExistingNPCObj(n) Then
-			n\obj = LoadAnimMesh_Strict("GFX\npcs\Halloween\pumpkinmonster.b3d")
-			temp# = (GetModdedINIFloat("DATA\NPCs.ini", "forestmonster", "scale") / 20.0)
+			If n\TextureID = 1 Then
+				n\obj = LoadAnimMesh_Strict("GFX\npcs\Halloween\pumpkinmonster.b3d")
+				temp# = (GetModdedINIFloat("DATA\NPCs.ini", "forestmonster", "scale") / 20.0)
+				n\NVName = I_Loc\NPC_Unidentified
+			Else
+				n\obj = LoadAnimMesh_Strict("GFX\NPCs\scp-939.b3d")
+				temp# = GetModdedINIFloat("DATA\NPCs.ini", "SCP-939", "scale")/2.5
+			EndIf
 			ScaleEntity n\obj, temp, temp, temp
 		EndIf
-		n\NVName = I_Loc\NPC_Unidentified
 	ElseIf n\NPCtype = NPCtype173 Then
 		oldObj = 0 ; We don't change the obj
 		Local tex% = 0
@@ -8105,12 +8111,15 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 			FreeTexture tex
 		EndIf
 	ElseIf n\NPCtype = NPCtypeOldMan Then
-		If n\TextureID = 1 Then
-			If Not CopyExistingNPCObj(n) Then
+		If Not CopyExistingNPCObj(n) Then
+			If n\TextureID = 1 Then
 				n\obj = LoadAnimMesh_Strict("GFX\npcs\Halloween\skinned106.b3d")
 				temp# = GetModdedINIFloat("DATA\NPCs.ini", "SCP-106", "scale")/2.5
-				ScaleEntity n\obj, temp, temp, temp
+			Else
+				n\obj = LoadAnimMesh_Strict("GFX\npcs\106_2.b3d")
+				temp# = GetModdedINIFloat("DATA\NPCs.ini", "SCP-106", "scale")/2.2
 			EndIf
+			ScaleEntity n\obj, temp, temp, temp
 		EndIf
 	Else
 		n\obj = CopyEntity(DTextures[textureid])
@@ -8136,19 +8145,11 @@ Function CopyExistingNPCObj%(n.NPCs)
 End Function
 
 ; TODO: Expose function
-Function UpgradeNPC914(n.NPCs, setting$, x#, y#, z#)
+Function UpgradeNPC914(n.NPCs, setting%, x#, y#, z#)
 	If UpgradeNPC914\Subscribers > 0 Then
-		Local settingEnum%
-		Select setting
-			Case "rough" settingEnum = SCP914_ROUGH
-			Case "coarse" settingEnum = SCP914_COARSE
-			Case "1:1" settingEnum = SCP914_ONE_TO_ONE
-			Case "fine" settingEnum = SCP914_FINE
-			Case "very fine" settingEnum = SCP914_VERY_FINE
-		End Select
 		PrepareFunction(5)
 		SetArgObj(0, &n)
-		SetArgInt(1, settingEnum)
+		SetArgInt(1, setting)
 		SetArgFloat(2, x)
 		SetArgFloat(3, y)
 		SetArgFloat(4, z)
@@ -8158,22 +8159,22 @@ Function UpgradeNPC914(n.NPCs, setting$, x#, y#, z#)
 	Select n\NPCtype
 		Case NPCtype066
 			Select setting
-				Case "rough"
+				Case SCP914_ROUGH
 					; yeah, he bleeds blood, what about it?
 					Local de.Decals = CreateDecal(2, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					de\Size = 0.4 : ScaleSprite(de\obj, de\Size, de\Size)
 					RemoveNPC(n) : n = Null
-				Case "coarse"
+				Case SCP914_COARSE
 					n\Speed = n\Speed * 0.5
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					ChangeNPCTextureID(n, Not n\TextureID)
 					If n\TextureID = 1 Then
 						n\State = 66
 						SetNPCFrame(n, 710)
 					EndIf
-				Case "fine"
+				Case SCP914_FINE
 					n\Speed = n\Speed * 2
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					n\Speed = n\Speed * 5
 			End Select
 			If n <> Null Then

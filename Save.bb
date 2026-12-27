@@ -704,9 +704,9 @@ Function LoadGame(file$)
 			ScaleEntity n\obj,n\ModelScaleX,n\ModelScaleY,n\ModelScaleZ
 			SetAnimTime n\obj,frame
 		EndIf
-		n\TextureID = ReadInt(f)
-		If n\TextureID > 0
-			ChangeNPCTextureID(n.NPCs,n\TextureID)
+		Local texID% = ReadInt(f)
+		If texID > 0
+			ChangeNPCTextureID(n.NPCs,texID)
 		EndIf
 	Next
 	
@@ -868,7 +868,6 @@ Function LoadGame(file$)
 	
 	If ReadInt(f) <> 954 Then RuntimeErrorExt("Couldn't load the game, save file may be corrupted (error 2)")
 	
-	Local zone%
 	CreateDoors()
 	
 	temp = ReadInt (f)
@@ -1450,9 +1449,9 @@ Function LoadGameQuick(file$)
 			ScaleEntity n\obj,n\ModelScaleX,n\ModelScaleY,n\ModelScaleZ
 			SetAnimTime n\obj,frame
 		EndIf
-		n\TextureID = ReadInt(f)
-		If n\TextureID > 0
-			ChangeNPCTextureID(n.NPCs,n\TextureID)
+		Local texId% = ReadInt(f)
+		If texId > 0
+			ChangeNPCTextureID(n.NPCs, texId)
 		EndIf
 	Next
 	
@@ -2150,8 +2149,8 @@ Function LoadMap(file$, loadingstart, loadingcount#)
 	If Right(file,6)="cbmap2" Then
 		ReadLine(f)
 		ReadLine(f)
-		I_Zone\Transition[0] = ReadByte(f)
-		I_Zone\Transition[1] = ReadByte(f)
+		I_Zone\Transition[0] = ReadByte(f)+1
+		I_Zone\Transition[1] = ReadByte(f)+1
 		roomamount = ReadInt(f)
 		forestpieceamount = ReadInt(f)
 		mtpieceamount = ReadInt(f)
@@ -2336,8 +2335,8 @@ Function LoadMap(file$, loadingstart, loadingcount#)
 		;	PlaceGrid_MapCreator(MTRoom)
 		;EndIf
 	Else
-		I_Zone\Transition[0] = 13
-		I_Zone\Transition[1] = 7
+		I_Zone\Transition[0] = 14
+		I_Zone\Transition[1] = 8
 		I_Zone\HasCustomForest = False
 		I_Zone\HasCustomMT = False
 		While Not Eof(f)

@@ -7326,24 +7326,24 @@ Function UpdateEvents()
 						GrabbedEntity = 0
 					End If
 					
-					Local setting$ = ""
+					Local setting% = -1
 					
 					If GrabbedEntity <> e\room\Objects[1] Then
 						If e\EventState3 < -67.5 Then
 							angle = -90
-							setting = "very fine"
+							setting = SCP914_VERY_FINE
 						ElseIf e\EventState3 < -22.5
 							angle = -40
-							setting = "fine"
+							setting = SCP914_FINE
 						ElseIf e\EventState3 < 22.5
 							angle = 0
-							setting = "1:1"
+							setting = SCP914_ONE_TO_ONE
 						ElseIf e\EventState3 < 67.5
 							angle = 40
-							setting = "coarse"
+							setting = SCP914_COARSE
 						Else
 							angle = 90
-							setting = "rough"
+							setting = SCP914_ROUGH
 						End If
 						e\EventState3 = CurveValue(angle, e\EventState3, 20)
 						RotateEntity(e\room\Objects[1], 0, 0, e\EventState3)
@@ -7375,24 +7375,24 @@ Function UpdateEvents()
 						
 						If IsIn914Input(PlayerRoom, EntityX(Collider), EntityY(Collider), EntityZ(Collider)) Then
 							
-							If setting = "rough" Or setting = "coarse" Then
+							If setting = SCP914_ROUGH Or setting = SCP914_COARSE Then
 								If e\EventState > 70 * 2.6 And e\EventState - FPSfactor2 < 70 * 2.6 Then PlaySound_Strict Death914SFX
 							EndIf
 							
 							If e\EventState > 70 * 3 Then
 								Select setting
-									Case "rough"
+									Case SCP914_ROUGH
 										KillTimer = Min(-1, KillTimer)
 										BlinkTimer = -10
 										If e\SoundCHN <> 0 Then StopChannel e\SoundCHN
 										DeathMSG = I_Loc\DeathMessage_914Rough
-									Case "coarse"
+									Case SCP914_COARSE
 										BlinkTimer = -10
 										If e\EventState - FPSfactor2 < 70 * 3 Then PlaySound_Strict Use914SFX
-									Case "1:1"
+									Case SCP914_ONE_TO_ONE
 										BlinkTimer = -10
 										If e\EventState - FPSfactor2 < 70 * 3 Then PlaySound_Strict Use914SFX
-									Case "fine", "very fine"
+									Case SCP914_FINE, SCP914_VERY_FINE
 										BlinkTimer = -10
 										If e\EventState - FPSfactor2 < 70 * 3 Then PlaySound_Strict Use914SFX	
 								End Select
@@ -7420,13 +7420,13 @@ Function UpdateEvents()
 							
 							If IsIn914Input(PlayerRoom, EntityX(Collider), EntityY(Collider), EntityZ(Collider)) Then
 								Select setting
-									Case "coarse"
+									Case SCP914_COARSE
 										Injuries = 4.0
 										Msg = I_Loc\Message_914PlayerCoarse
 										MsgTimer = 70*8
-									Case "1:1"
+									Case SCP914_ONE_TO_ONE
 										InvertMouse = (Not InvertMouse)
-									Case "fine", "very fine"
+									Case SCP914_FINE, SCP914_VERY_FINE
 										SuperMan = True
 								End Select
 								BlurTimer = 1000
