@@ -339,6 +339,7 @@ void DrawBar(B3D::Image@ img, int x, int y, int width, float filled, bool center
 void RowText(string text, int x, int y, int width, int height, int align = 0, float leading = 1);
 void DrawFramedRowText(string text, int x, int y, int width);
 bool IsAnyOpen();
+bool InPause(int x, int y);
 void StartNewGame();
 }
 
@@ -368,7 +369,9 @@ string SplitAfterChar(string path, string char);
 
 namespace CB {
 B3D::Image@ LoadImage(string file, float scale = 0, int flags = 0);
+B3D::Image@ LoadAnimImage(string file, int columns, int rows, int start, int count, float scale = 0);
 B3D::Image@ LoadImageHUDScaled(string file, int fixedSizeX = 0, int fixedSizeY = 0);
+B3D::Image@ LoadAnimImageHUDScaled(string file, int columns, int rows, int start, int count);
 B3D::Mesh@ LoadMesh(string file, B3D::Entity@ parent);
 B3D::Mesh@ LoadAnimMesh(string file, B3D::Entity@ parent);
 B3D::Texture@ LoadTexture(string file, int flags = 1);
@@ -456,9 +459,9 @@ CB::Door@ get_Last() property;
 CB::Door@ Create(int lvl, float x, float y, float z, float yawAngle, CB::Room@ room, bool startOpen = false, int big = 0, int keycard = 0, string code = "", bool useCollisionMesh = false);
 void UpdateAll();
 void ActivateKeyCardMessageCooldown();
-void HasKeyCardMessage();
+bool HasKeyCardMessage();
 void ActivateScannerMessageCooldown();
-void HasScannerMessage();
+bool HasScannerMessage();
 }
 
 namespace CB::TempTriggerbox {
@@ -486,10 +489,6 @@ CB::TempWaypoint@ get_First() property;
 CB::TempWaypoint@ get_Last() property;
 }
 
-namespace CB::Waypoint {
-CB::Waypoint@ f(float x, float y, float z, CB::Door@ door, CB::Room@ room);
-}
-
 namespace CB::Triggerbox {
 CB::Triggerbox@ get_First() property;
 CB::Triggerbox@ get_Last() property;
@@ -514,11 +513,12 @@ void CreateRooms(int loadingStart, float loadingCount);
 void PreventRoomOverlaps();
 void DrawDebug();
 void CreateDoors();
-void ConnectAdjacentRooms();
+void ConnectAdjacentRooms(CB::Room@ room);
 }
 
 namespace CB::Room {
 CB::Room@ Create(int zone, int shape, float x, float y, float z, int angle, string name);
+CB::Room@ Find(string name);
 }
 
 namespace CB::Map {
@@ -537,6 +537,14 @@ CB::Decal@ Create(int id, float x, float y, float z, float pitch, float yaw, flo
 
 namespace CB::Skybox {
 CB::Skybox@ Create(string filename, B3D::Entity@ parent = null);
+}
+
+namespace CB::BodyRegion {
+CB::BodyRegion@ get_First() property;
+CB::BodyRegion@ get_Last() property;
+void InitializeFromFile(string file);
+void Initialize();
+CB::BodyRegion@ Find(string name);
 }
 
 namespace CB::ItemTemplate {
@@ -562,10 +570,13 @@ namespace CB::Item {
 CB::Item@ Create(string name, float x, float y, float z);
 CB::Item@ CreateCup(string drinkName, float x, float y, float z, int r, int g, int b, float a = 1);
 void UpdateAll();
+CB::Item@ Find(string name);
+CB::Item@ FindByGroup(string group);
 }
 
 namespace CB::Player {
-void SliceOffHands();
+bool HasItem(string name);
+bool HasItemFromGroup(string group);
 void MoveToPocketDimension();
 bool IsInReachableRoom(bool is049ChamberReachable = false);
 }
@@ -609,7 +620,7 @@ float UpdateElevator(float state, CB::Door@ door1, CB::Door@ door2, B3D::Entity@
 void UpdateAll();
 void UpdateDimension1499();
 void UpdateEndings();
-void IsIn914Input(CB::Room@ room, float x, float y, float z);
+bool IsIn914Input(CB::Room@ room, float x, float y, float z);
 }
 
 namespace CB::SubtitleBox {
@@ -668,7 +679,7 @@ void LoadTokens(string path, int tokenType);
 CB::SubtitleEntry@ CreateEntry(string key, string value, CB::SubtitleColor@ color, int tokenType, bool isCaptionDefault);
 void CreateToken(CB::SubtitleEntry@ entry, string soundPathGroup, int tokenType);
 CB::SubtitleToken@ GetToken(string soundPath);
-string ParseSettings(CB::SubtitleEntry@ entry, string txt, bool isCaption = false);
+string ParseSettings(CB::SubtitleEntry@ entry, string txt);
 bool ApplyDataSetting(string key, string value, CB::SubtitleEntry@ entry);
 bool ApplyColorSetting(string key, string value, CB::SubtitleColor@ color);
 CB::SubtitleColor@ FindOrAddVoice(string voice);
@@ -928,10 +939,10 @@ class Buffer {
     int get_Depth() const property;
     int Lock();
     void Unlock();
-    int ReadPixel(int y, int buffer);
-    void WritePixel(int y, int argb, int buffer);
-    int ReadPixelFast(int y, int buffer);
-    void WritePixelFast(int y, int argb, int buffer);
+    int ReadPixel(int x, int y);
+    void WritePixel(int x, int y, int argb);
+    int ReadPixelFast(int x, int y);
+    void WritePixelFast(int x, int y, int argb);
 }
 
 class Font {
@@ -1057,7 +1068,7 @@ class Surface {
 }
 
 class Entity {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     B3D::Entity@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -1072,12 +1083,12 @@ class Entity {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -1157,7 +1168,7 @@ class Entity {
 }
 
 class Model {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     B3D::Model@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -1172,12 +1183,12 @@ class Model {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -1236,7 +1247,7 @@ class Model {
     const B3D::Entity@ opImplCast() const;
     float get_Alpha() const property;
     void set_Alpha(float alpha) property;
-    int get_GetColorR() const property;
+    int get_ColorR() const property;
     int get_ColorG() const property;
     int get_ColorB() const property;
     void SetColor(float red, float green, float blue);
@@ -1266,7 +1277,7 @@ class Model {
 }
 
 class Mesh {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     B3D::Mesh@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -1281,12 +1292,12 @@ class Mesh {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -1345,7 +1356,7 @@ class Mesh {
     const B3D::Entity@ opImplCast() const;
     float get_Alpha() const property;
     void set_Alpha(float alpha) property;
-    int get_GetColorR() const property;
+    int get_ColorR() const property;
     int get_ColorG() const property;
     int get_ColorB() const property;
     void SetColor(float red, float green, float blue);
@@ -1386,13 +1397,13 @@ class Mesh {
     int get_SurfaceCount() const property;
     B3D::Surface@ GetSurface(int surfaceIndex);
     void SetCullBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(float&out, float&out, float&out, float&out, float&out, float&out);
+    void GetMeshBox(float&out, float&out, float&out, float&out, float&out, float&out);
     CB::Skybox@ opCast();
     const CB::Skybox@ opCast() const;
 }
 
 class Camera {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     B3D::Camera@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -1407,12 +1418,12 @@ class Camera {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -1496,7 +1507,7 @@ class Camera {
 }
 
 class Light {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     B3D::Light@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -1511,12 +1522,12 @@ class Light {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -1580,7 +1591,7 @@ class Light {
 }
 
 class Pivot {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     B3D::Pivot@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -1595,12 +1606,12 @@ class Pivot {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -1660,7 +1671,7 @@ class Pivot {
 }
 
 class Sprite {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     B3D::Sprite@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -1675,12 +1686,12 @@ class Sprite {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -1739,7 +1750,7 @@ class Sprite {
     const B3D::Entity@ opImplCast() const;
     float get_Alpha() const property;
     void set_Alpha(float alpha) property;
-    int get_GetColorR() const property;
+    int get_ColorR() const property;
     int get_ColorG() const property;
     int get_ColorB() const property;
     void SetColor(float red, float green, float blue);
@@ -1765,7 +1776,7 @@ class Sprite {
 }
 
 class Plane {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     B3D::Plane@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -1780,12 +1791,12 @@ class Plane {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -1844,7 +1855,7 @@ class Plane {
     const B3D::Entity@ opImplCast() const;
     float get_Alpha() const property;
     void set_Alpha(float alpha) property;
-    int get_GetColorR() const property;
+    int get_ColorR() const property;
     int get_ColorG() const property;
     int get_ColorB() const property;
     void SetColor(float red, float green, float blue);
@@ -1866,7 +1877,7 @@ class Plane {
 }
 
 class Terrain {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     B3D::Terrain@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -1881,12 +1892,12 @@ class Terrain {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -1945,7 +1956,7 @@ class Terrain {
     const B3D::Entity@ opImplCast() const;
     float get_Alpha() const property;
     void set_Alpha(float alpha) property;
-    int get_GetColorR() const property;
+    int get_ColorR() const property;
     int get_ColorG() const property;
     int get_ColorB() const property;
     void SetColor(float red, float green, float blue);
@@ -1975,7 +1986,7 @@ class Terrain {
 }
 
 class Listener {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     B3D::Listener@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -1990,12 +2001,12 @@ class Listener {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -2066,7 +2077,7 @@ class LoadingScreen {
     string ImagePath;
     B3D::Image@ Image;
     int ID;
-    int Title;
+    string Title;
     int AlignX;
     int AlignY;
     bool DisableBackground;
@@ -2096,7 +2107,7 @@ class Stream {
 }
 
 class ParticleEmitter {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     CB::ParticleEmitter@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -2111,12 +2122,12 @@ class ParticleEmitter {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -2362,7 +2373,6 @@ class NPC {
     float Angle;
     CB::Sound@ Sound;
     B3D::Channel@ Channel;
-    float SoundTimer;
     CB::Sound@ Sound2;
     B3D::Channel@ Channel2;
     float Speed;
@@ -2390,7 +2400,6 @@ class NPC {
     string NVName;
     float GravityMultiplier;
     float MaxGravity;
-    int MTFVariant;
     CB::NPC@ MTFLeader;
     int IsDead;
     float BlinkTimer;
@@ -2424,7 +2433,7 @@ class NPC {
     void InsertAfter(CB::NPC@);
     void InsertBefore(CB::NPC@);
     void Remove();
-    void TeleportCloser();
+    void TeleportCloser(int minDist = 16);
     void TeleportMTFGroup();
     int FindPath(float x, float y, float z);
     int IsInFacility();
@@ -2524,7 +2533,7 @@ class Door {
     int Level;
     bool AutoClose;
     CB::Door@ LinkedDoor;
-    bool IsElevatorDoor;
+    int IsElevatorDoor;
     bool MTFClose;
     bool NPCCalledElevator;
     B3D::Mesh@ HitObject;
@@ -2708,7 +2717,7 @@ class Decal {
 }
 
 class Skybox {
-    B3D::Channel@ EmitSound(B3D::Sound@ entity);
+    B3D::Channel@ EmitSound(B3D::Sound@ sound);
     CB::Skybox@ Copy(B3D::Entity@ = null);
     float GetX(bool global = false, float tween = 1);
     float GetY(bool global = false, float tween = 1);
@@ -2723,12 +2732,12 @@ class Skybox {
     void Reset();
     void SetType(int collisionType, int recursive = 0);
     void SetPickMode(int pickGeometry, int obscurer = 1);
-    void GetPickMode(int pickGeometry, int obscurer);
+    void GetPickMode(int&out pickGeometry, int&out obscurer);
     B3D::Entity@ GetParent();
     int GetEntityType();
     void SetRadius(float xRadius, float yRadius = 0);
     void SetBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(int x, int y, int z, int width, int height, int depth);
+    void GetBox(float&out x, float&out y, float&out z, float&out width, float&out height, float&out depth);
     float Distance(B3D::Entity@ destinationEntity);
     float DistanceSquared(B3D::Entity@ destinationEntity);
     B3D::Entity@ Pick(float range);
@@ -2785,7 +2794,7 @@ class Skybox {
     int get_Mask() const property;
     float get_Alpha() const property;
     void set_Alpha(float alpha) property;
-    int get_GetColorR() const property;
+    int get_ColorR() const property;
     int get_ColorG() const property;
     int get_ColorB() const property;
     void SetColor(float red, float green, float blue);
@@ -2824,7 +2833,7 @@ class Skybox {
     int get_SurfaceCount() const property;
     B3D::Surface@ GetSurface(int surfaceIndex);
     void SetCullBox(float x, float y, float z, float width, float height, float depth);
-    void GetBox(float&out, float&out, float&out, float&out, float&out, float&out);
+    void GetMeshBox(float&out, float&out, float&out, float&out, float&out, float&out);
     B3D::Mesh@ opImplCast();
     const B3D::Mesh@ opImplCast() const;
     B3D::Model@ opImplCast();
@@ -2834,11 +2843,23 @@ class Skybox {
     void Update();
 }
 
+class BodyRegion {
+    string Name;
+    int Slots;
+    bool AllowMultiple;
+    void Delete();
+    CB::BodyRegion@ get_Next() const property;
+    CB::BodyRegion@ get_Previous() const property;
+    void InsertAfter(CB::BodyRegion@);
+    void InsertBefore(CB::BodyRegion@);
+}
+
 class ItemTemplate {
     string DisplayName;
     string Name;
     string Group;
     int Sound;
+    string CustomSoundPath;
     bool Found;
     B3D::Mesh@ Object;
     string ObjectPath;
@@ -2851,6 +2872,7 @@ class ItemTemplate {
     float Scale;
     B3D::Texture@ Texture;
     string TexturePath;
+    CB::BodyRegion@ BodyRegion;
     void Delete();
     CB::ItemTemplate@ get_Next() const property;
     CB::ItemTemplate@ get_Previous() const property;
@@ -2873,7 +2895,7 @@ class Item {
     float DistanceTimer;
     float State;
     float State2;
-    bool Picked;
+    int Picked;
     int Dropped;
     B3D::Image@ InventoryImage;
     float XSpeed;
@@ -2886,11 +2908,17 @@ class Item {
     CB::Item@ get_Previous() const property;
     void InsertAfter(CB::Item@);
     void InsertBefore(CB::Item@);
-    void Remove(bool inGame = true);
+    void Remove(bool inGame = true, bool recurseInventory = true);
     void Pick();
     void Drop(bool playDropSound = true);
+    bool CanUse();
+    bool TryEquip();
+    void Equip();
+    void Unequip();
+    string GetConflictString(string suffix);
     void DrawHeldHUD();
     void DrawUseProgressHUD();
+    void PlayPickSound();
 }
 
 class Inventory {
@@ -3079,6 +3107,7 @@ class Achievement {
 class AchievementMessage {
     CB::Achievement@ Achievement;
     float X;
+    float Y;
     float Time;
     int ID;
     void Delete();
@@ -3125,6 +3154,7 @@ bool SteamEnabled;
 bool SteamRichPresenceEnabled;
 bool DiscordRichPresenceEnabled;
 bool ModsEnabled;
+bool EventsEnabled;
 bool IntroEnabled;
 int LoadingScreenTimePerCharacter;
 bool AchievementPopupEnabled;
@@ -3159,6 +3189,7 @@ int KeyInventory;
 int KeyCrouch;
 int KeySave;
 int KeyConsole;
+int KeyShowMouse;
 bool MoveInputCancelling;
 float MusicVolume;
 float SoundVolume;
@@ -3172,7 +3203,7 @@ bool ConsoleEnabled;
 bool ConsoleAutoOpen;
 bool SpeedRunMode;
 bool NumericSeeds;
-bool KeepDuplicateSaveCount;
+int KeepDuplicateSaveCount;
 bool HideIncompatibleSaves;
 bool DebugMapGen;
 bool DebugForestGen;
@@ -3208,11 +3239,11 @@ B3D::Camera@ Camera;
 B3D::Sprite@ Quad;
 B3D::Effect@ Active;
 B3D::Texture@ ScreenTexture;
-int PixelWidth;
-int PixelHeight;
+float PixelWidth;
+float PixelHeight;
 }
 
-namespace CB {
+namespace CB::Particles {
 carray<CB::ParticleTemplate@> Templates;
 CB::ParticleTemplate@ Spark;
 CB::ParticleTemplate@ VentSmoke;
@@ -3259,6 +3290,10 @@ CB::Skybox@ Sky;
 CB::Skybox@ Sky1499;
 }
 
+namespace CB::BodyRegion {
+int LastSlot;
+}
+
 namespace CB::Item {
 int LastItemID;
 }
@@ -3268,6 +3303,7 @@ B3D::Pivot@ Collider;
 B3D::Camera@ Camera;
 B3D::Pivot@ Head;
 float KillTimer;
+float PrevKillTimer;
 int KillAnimation;
 float FallTimer;
 float DeathTimer;
@@ -3297,12 +3333,10 @@ int WearingGasMask;
 int WearingHazmat;
 int WearingVest;
 int Wearing714;
-int WearingPumpkin;
 int WearingNightVision;
 float NVTimer;
 bool SuperMan;
 float SuperManTimer;
-bool LostHands;
 float Injuries;
 float Bloodloss;
 float Infect;
@@ -3325,11 +3359,13 @@ bool NoClip;
 float NoClipSpeed;
 float CoffinDistance;
 float PlayerSoundVolume;
+CB::Inventory@ Inventory;
 int ItemAmount;
 CB::Item@ SelectedItem;
 CB::Item@ ClosestItem;
 bool InventoryOpen;
 CB::Item@ OpenInventoryItem;
+int OccupiedBodySlots;
 float MessageTimer;
 string Message;
 string DeathMessage;
@@ -3378,6 +3414,9 @@ CB::SubtitleBox@ Box;
 }
 
 namespace CB::Achievement {
+float Scale;
+int Width;
+int Height;
 int TotalCount;
 CB::Achievement@ Achv008;
 CB::Achievement@ Achv012;
@@ -3459,7 +3498,6 @@ enum Music {
     Ending,
     Credits,
     AfterCredits,
-    HalloweenFields,
     Invalid
 }
 }
