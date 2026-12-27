@@ -3646,16 +3646,16 @@ Function UpdateNPCs()
 							EndIf
 							
 						Case 3 ;runs towards the player and attacks
-						    If NoTarget Then
+							ShowEntity n\obj
+							ShowEntity n\Collider
+
+							If NoTarget Then
 						        If (n\Frame >= 199) Then
 						            n\Frame = 2
 						        EndIf
 
 						        AnimateNPC(n, 2, 199, 0.5)
 						    Else
-                                ShowEntity n\obj
-                                ShowEntity n\Collider
-
                                 prevFrame = n\Frame
 
                                 angle = CurveAngle(Find860Angle(n, fr),EntityYaw(n\Collider)+90,40.0)
@@ -3687,7 +3687,7 @@ Function UpdateNPCs()
                                     ;Animate2(n\obj, AnimTime(n\obj), 298, 316, n\CurrSpeed*10)
 
                                     If (prevFrame < 307 And n\Frame=>307) Then
-                                        PlaySound2(Step2SFX(Rand(3,5)), Camera, n\Collider, 10.0)
+                                        PlayFootstep(n, ForestSteps, 10.0)
                                     EndIf
                                 EndIf
 
