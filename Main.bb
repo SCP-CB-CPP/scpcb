@@ -6829,7 +6829,7 @@ Function DetermineGiftItem.Items()
 			it = CreateItem("supernv", x, y, z) : it\state = 1000
 			Return it
 		EndIf
-		If (Not hasChargedNvg) Then
+		If (Not hasChargedNvg) And (Not PlayerHasItemFromGroup("battery")) Then
 			Return CreateItem("killbat", x, y, z)
 		EndIf
 	EndIf
@@ -6896,7 +6896,7 @@ Function DetermineGiftItem.Items()
 	For i% = 0 To PlayerInventory\Size - 1
 		If Inventory(i) = Null Then Continue
 		Local g$ = Inventory(i)\itemtemplate\group
-		If (g = "nvg" Lor g = "radio" Lor g = "nav") And Inventory(i)\state = 0 Then
+		If (g = "nvg" Lor g = "radio" Lor g = "nav") And Inventory(i)\state = 0 And (Not PlayerHasItemFromGroup("battery")) Then
 			Return CreateItem("killbat", x, y, z)
 		EndIf
 	Next
