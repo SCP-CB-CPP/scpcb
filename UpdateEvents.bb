@@ -8,9 +8,7 @@ Function UpdateEvents()
 	Local x#, y#, z#
 	
 	Local angle#
-	
-	CurrStepSFX = 0
-	
+		
 	UpdateRooms()
 	
 	For e.Events = Each Events
@@ -398,7 +396,7 @@ Function UpdateEvents()
 									mouse_x_speed_1#=0
 									mouse_y_speed_1#=0
 									
-									If e\EventState3-FPSfactor/30.0 < 12 And e\EventState3 > 12 Then PlaySound2(StepSFX(0,0,0), Camera, Collider, 8, 0.3)
+									If e\EventState3-FPSfactor/30.0 < 12 And e\EventState3 > 12 Then PlaySound2(DefaultSteps\Walk[0], Camera, Collider, 8, 0.3)
 									
 									ShowEntity Light
 									EntityAlpha(Light, 0.9-(e\EventState3/2.0))
@@ -1968,7 +1966,7 @@ Function UpdateEvents()
 					Injuries = Injuries+FPSfactor*0.00005
 					PrevSecondaryLightOn = SecondaryLightOn : SecondaryLightOn = True
 					
-					If (EntityY(Collider)<2000*RoomScale Or EntityY(Collider)>2608*RoomScale) Then CurrStepSFX = 1
+					If (EntityY(Collider)<2000*RoomScale Or EntityY(Collider)>2608*RoomScale) Then CurrStepSFX = PDSteps
 					
 					If e\Sound = 0 Then LoadEventSound(e,"SFX\Room\PocketDimension\Rumble.ogg")
 					If e\Sound2 = 0 Then e\Sound2 = LoadEventSound(e,"SFX\Room\PocketDimension\PrisonVoices.ogg",1)
@@ -6322,7 +6320,7 @@ Function UpdateEvents()
 					;Local dp.DrawPortal
 					
 					If e\EventState=1.0 Then ;the player is in the forest
-						CurrStepSFX = 2
+						CurrStepSFX = ForestSteps
 						
 						Curr106\Idle = True
 						
@@ -7203,7 +7201,7 @@ Function UpdateEvents()
 					EndIf
 					dist = Distance(EntityX(Collider),EntityZ(Collider),EntityX(e\room\obj),EntityZ(e\room\obj))
 					If dist < 2.0 Then
-						CurrStepSFX=1
+						CurrStepSFX=PDSteps
 						CurrSpeed = CurveValue(0.0, CurrSpeed, Max(dist*50,1.0))	
 						CrouchState = (2.0-dist)/2.0
 						
@@ -7327,24 +7325,24 @@ Function UpdateEvents()
 						GrabbedEntity = 0
 					End If
 					
-					Local setting$ = ""
+					Local setting% = -1
 					
 					If GrabbedEntity <> e\room\Objects[1] Then
 						If e\EventState3 < -67.5 Then
 							angle = -90
-							setting = "very fine"
+							setting = SCP914_VERY_FINE
 						ElseIf e\EventState3 < -22.5
 							angle = -40
-							setting = "fine"
+							setting = SCP914_FINE
 						ElseIf e\EventState3 < 22.5
 							angle = 0
-							setting = "1:1"
+							setting = SCP914_ONE_TO_ONE
 						ElseIf e\EventState3 < 67.5
 							angle = 40
-							setting = "coarse"
+							setting = SCP914_COARSE
 						Else
 							angle = 90
-							setting = "rough"
+							setting = SCP914_ROUGH
 						End If
 						e\EventState3 = CurveValue(angle, e\EventState3, 20)
 						RotateEntity(e\room\Objects[1], 0, 0, e\EventState3)
@@ -7376,24 +7374,24 @@ Function UpdateEvents()
 						
 						If IsIn914Input(PlayerRoom, EntityX(Collider), EntityY(Collider), EntityZ(Collider)) Then
 							
-							If setting = "rough" Or setting = "coarse" Then
+							If setting = SCP914_ROUGH Or setting = SCP914_COARSE Then
 								If e\EventState > 70 * 2.6 And e\EventState - FPSfactor2 < 70 * 2.6 Then PlaySound_Strict Death914SFX
 							EndIf
 							
 							If e\EventState > 70 * 3 Then
 								Select setting
-									Case "rough"
+									Case SCP914_ROUGH
 										KillTimer = Min(-1, KillTimer)
 										BlinkTimer = -10
 										If e\SoundCHN <> 0 Then StopChannel e\SoundCHN
 										DeathMSG = I_Loc\DeathMessage_914Rough
-									Case "coarse"
+									Case SCP914_COARSE
 										BlinkTimer = -10
 										If e\EventState - FPSfactor2 < 70 * 3 Then PlaySound_Strict Use914SFX
-									Case "1:1"
+									Case SCP914_ONE_TO_ONE
 										BlinkTimer = -10
 										If e\EventState - FPSfactor2 < 70 * 3 Then PlaySound_Strict Use914SFX
-									Case "fine", "very fine"
+									Case SCP914_FINE, SCP914_VERY_FINE
 										BlinkTimer = -10
 										If e\EventState - FPSfactor2 < 70 * 3 Then PlaySound_Strict Use914SFX	
 								End Select
@@ -7421,13 +7419,13 @@ Function UpdateEvents()
 							
 							If IsIn914Input(PlayerRoom, EntityX(Collider), EntityY(Collider), EntityZ(Collider)) Then
 								Select setting
-									Case "coarse"
+									Case SCP914_COARSE
 										Injuries = 4.0
 										Msg = I_Loc\Message_914PlayerCoarse
 										MsgTimer = 70*8
-									Case "1:1"
+									Case SCP914_ONE_TO_ONE
 										InvertMouse = (Not InvertMouse)
-									Case "fine", "very fine"
+									Case SCP914_FINE, SCP914_VERY_FINE
 										SuperMan = True
 								End Select
 								BlurTimer = 1000
@@ -8580,7 +8578,7 @@ Function UpdateEvents()
 
 						e\EventState = CurveValue(1, e\EventState, 10)
 					Else
-						CurrStepSFX = 2
+						CurrStepSFX = ForestSteps
 
 						e\EventState = CurveValue(0, e\EventState, 10)
 					EndIf
@@ -8610,7 +8608,7 @@ Function UpdateEvents()
 					EndIf
 
 					If KillTimer >= 0 Then PlayerFallingPickDistance = 0
-					CurrStepSFX = 1
+					CurrStepSFX = PDSteps
 					ShouldPlay = 3
 					BlurTimer = 900
 
@@ -9059,7 +9057,7 @@ Function UpdateDimension1499()
 				Else
 					DropSpeed = 0
 				EndIf
-				CurrStepSFX=3
+				CurrStepSFX=DefaultSteps
 				PlayerFallingPickDistance = 0.0
 			Else
 				If e\EventState = 2.0

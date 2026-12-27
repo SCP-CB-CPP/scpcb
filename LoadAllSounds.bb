@@ -183,30 +183,6 @@ Next
  MachineSFX% = LoadSound_Strict("SFX\SCP\914\Refining.ogg")
 
  ApacheSFX = LoadSound_Strict("SFX\Character\Apache\Propeller.ogg")
-
- ;CurrStepSFX
-;Dim StepSFX%(4, 2, 8) ;(normal/metal, walk/run, id)
-For i = 0 To 7
-	StepSFX(0, 0, i) = LoadSound_Strict("SFX\Step\Step" + (i + 1) + ".ogg")
-	StepSFX(1, 0, i) = LoadSound_Strict("SFX\Step\StepMetal" + (i + 1) + ".ogg")
-	StepSFX(0, 1, i)= LoadSound_Strict("SFX\Step\Run" + (i + 1) + ".ogg")
-	StepSFX(1, 1, i) = LoadSound_Strict("SFX\Step\RunMetal" + (i + 1) + ".ogg")
-	If i < 3
-		StepSFX(2, 0, i) = LoadSound_Strict("SFX\Character\MTF\Step" + (i + 1) + ".ogg")
-		StepSFX(3, 0, i) = LoadSound_Strict("SFX\SCP\049\Step"+ (i + 1) + ".ogg")
-	EndIf
-	If i < 4
-        StepSFX(4, 0, i) = LoadSound_Strict("SFX\Step\SCP\StepSCP" + (i + 1) + ".ogg");new one 1.3.9
-    EndIf
-	StepSFX(5, 0, i) = LoadSound_Strict("SFX\Step\StepWood" + (i + 1) + ".ogg")
-	StepSFX(5, 1, i) = StepSFX(5, 0, i)
-Next
-
-;Dim Step2SFX(6)
-For i = 0 To 2
-	Step2SFX(i) = LoadSound_Strict("SFX\Step\StepPD" + (i + 1) + ".ogg")
-	Step2SFX(i+3) = LoadSound_Strict("SFX\Step\StepForest" + (i + 1) + ".ogg")
-Next 
 End Function
 
 
