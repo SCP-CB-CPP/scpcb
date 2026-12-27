@@ -9017,6 +9017,8 @@ Function NullGame(playbuttonsfx%=True)
 	Delete Each WayPoints
 	Delete Each Rooms	
 	Delete Each Inventories
+	PlayerInventory = New Inventories
+	PlayerInventory\size = 10
 	Delete Each Items
 
 	For itt.ItemTemplates = Each ItemTemplates

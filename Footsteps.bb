@@ -133,7 +133,7 @@ Function GetStepSound.Footsteps(entity%)
     
     picker = LinePick(EntityX(entity),EntityY(entity),EntityZ(entity),0,-1,0)
     If picker <> 0 Then
-        If GetEntityType(picker) <> HIT_MAP Then Return Null
+        If GetEntityType(picker) <> HIT_MAP Then Return DefaultSteps
         brush = GetSurfaceBrush(GetSurface(picker,CountSurfaces(picker)))
         If brush <> 0 Then
             texture = GetBrushTexture(brush,3)
