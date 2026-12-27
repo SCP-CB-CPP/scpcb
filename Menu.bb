@@ -246,7 +246,7 @@ Function UpdateMainMenu()
 
 		If DrawButton(x, y, width, height, I_Loc\Menu_QuitUpper) Then
 			StopChannel(CurrMusicStream)
-			End
+			IsRunning = False
 		EndIf
 		
 	Else
