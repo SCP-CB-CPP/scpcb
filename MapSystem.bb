@@ -1596,54 +1596,50 @@ End Function
 
 Function LoadRoomTemplates(file$)
 	CatchErrors("Uncaught (LoadRoomTemplates)")
-	Local TemporaryString$, i%
 	Local rt.RoomTemplates = Null
-	Local StrTemp$ = ""
 	
-	Local f = OpenFile(file)
-	
-	While Not Eof(f)
-		Local l$ = Trim(ReadLine(f))
-		If Left(l,1) = "[" Then
-			l = Lower(Mid(l, 2, Len(l) - 2))
+	Local parse.ParsingStates = ParseIniBegin(file, False)
+	While ParseIniMove(parse)
+		Select parse\State
+			Case PARSE_SECTION
+				parse\Section = Lower(parse\Section)
+				rt = Null
+				For rtt.RoomTemplates = Each RoomTemplates
+					If rtt\Name = parse\Section Then rt = rtt : Exit
+				Next
 
-			rt = Null
-			For rtt.RoomTemplates = Each RoomTemplates
-				If rtt\Name = l Then rt = rtt : Exit
-			Next
+			If rt = Null Then rt = CreateRoomTemplate(parse\Section)
 
-			If rt = Null Then rt = CreateRoomTemplate(l)
-		Else If l <> "" And Instr(l, "#") <> 1 And Instr(l, ";") <> 1 Then
-			Local splitterPos% = Instr(l, "=")
-			If splitterPos = 0 Then Continue
-			Local key$ = Lower(Trim(Left(l, splitterPos - 1)))
-			Local value$ = Trim(Right(l, Len(l) - splitterPos))
-			Select key
-				Case "mesh path", "meshpath" rt\objPath = value
-				Case "shape"
-					Select Lower(value)
-						Case "room1", "1" rt\Shape = ROOM1
-						Case "room2", "2" rt\Shape = ROOM2
-						Case "room2c", "2c" rt\Shape = ROOM2C
-						Case "room3", "3" rt\Shape = ROOM3
-						Case "room4", "4" rt\Shape = ROOM4
-					End Select
-				Case "zone1", "zone2", "zone3" rt\zone[Int(Right(key, 1))-1] = Int(value)
-				Case "commonness" rt\Commonness = Max(Min(Int(value), 100), 0)
-				Case "large" rt\Large = ParseINIInt(value)
-				Case "set room", "setroom" rt\SetRoom = Float(value)
-				Case "set room priority", "setroompriority" rt\SetRoomPriority = Int(value)
-				Case "disable decals", "disabledecals" rt\DisableDecals = ParseINIInt(value)
-				Case "use volume lighting", "usevolumelighting" rt\UseLightCones = ParseINIInt(value)
-				Case "disable overlap check", "disableoverlapcheck" rt\DisableOverlapCheck = ParseINIInt(value)
-				Case "r" rt\R = Int(value)
-				Case "g" rt\G = Int(value)
-				Case "b" rt\B = Int(value)
-			End Select
-		EndIf
+			Case PARSE_KEY_VALUE
+				parse\Key = Lower(parse\Key)
+				Select parse\Key
+					Case "mesh path", "meshpath" rt\objPath = parse\Value
+					Case "shape"
+						Select Lower(parse\Value)
+							Case "room1", "1" rt\Shape = ROOM1
+							Case "room2", "2" rt\Shape = ROOM2
+							Case "room2c", "2c" rt\Shape = ROOM2C
+							Case "room3", "3" rt\Shape = ROOM3
+							Case "room4", "4" rt\Shape = ROOM4
+						End Select
+					Case "zone1", "zone2", "zone3" rt\zone[Int(Right(parse\Key, 1))-1] = Int(parse\Value)
+					Case "commonness" rt\Commonness = Max(Min(Int(parse\Value), 100), 0)
+					Case "large" rt\Large = ParseINIInt(parse\Value)
+					Case "set room", "setroom" rt\SetRoom = Float(parse\Value)
+					Case "set room priority", "setroompriority" rt\SetRoomPriority = Int(parse\Value)
+					Case "disable decals", "disabledecals" rt\DisableDecals = ParseINIInt(parse\Value)
+					Case "use volume lighting", "usevolumelighting" rt\UseLightCones = ParseINIInt(parse\Value)
+					Case "disable overlap check", "disableoverlapcheck" rt\DisableOverlapCheck = ParseINIInt(parse\Value)
+					Case "r" rt\R = Int(parse\Value)
+					Case "g" rt\G = Int(parse\Value)
+					Case "b" rt\B = Int(parse\Value)
+				End Select
+		End Select
 	Wend
-	
-	i = 1
+	ParseIniEnd(parse)
+
+	Local StrTemp$ = ""
+	Local i = 1
 	Repeat
 		StrTemp = GetINIString(file, "room ambience", "ambience"+i)
 		If StrTemp = "" Then Exit
@@ -1651,8 +1647,6 @@ Function LoadRoomTemplates(file$)
 		RoomAmbience[i]=LoadSound_Strict(StrTemp)
 		i=i+1
 	Forever
-	
-	CloseFile f
 	
 	CatchErrors("LoadRoomTemplates")
 End Function

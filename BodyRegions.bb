@@ -16,60 +16,42 @@ Function InitBodyRegionsFromFile(file$)
 	If FileType(file) <> 1 Then Return
 
 	Local name$, slots%, allowMultiple%
-	Local f% = OpenFile(file)
-	While Not Eof(f)
-		Local l$ = Trim(ReadLine(f))
-		If l <> "" And Instr(l, "#") <> 1 And Instr(l, ";") <> 1 Then
-			Local splitterPos = Instr(l, "=")
-			If splitterPos = 0 And Instr(l, "[") = 1 Then
+
+	Local parse.ParsingStates = ParseIniBegin(file)
+	While ParseIniMove(parse)
+		Select parse\State
+			Case PARSE_SECTION
 				If name <> "" Then
 					Local eqr.BodyRegions = FindBodyRegion(name)
-                    If eqr = Null Then eqr = New BodyRegions
+					If eqr = Null Then eqr = New BodyRegions
 					eqr\Name = name
-                    If slots = 0 Then
-                        slots = 1 Shl LastBodyRegionSlot
-                        LastBodyRegionSlot = LastBodyRegionSlot + 1
-                    EndIf
+					If slots = 0 Then
+						slots = 1 Shl LastBodyRegionSlot
+						LastBodyRegionSlot = LastBodyRegionSlot + 1
+					EndIf
 					eqr\Slots = slots
 					eqr\AllowMultiple = allowMultiple
 				EndIf
 
-				name = Trim(Mid(l, 2, Len(l) - 2))
-				If name = "" then
-					RuntimeErrorExt("Empty body region name.")
-				EndIf
+				name = parse\Section
 				slots = 0
 				allowMultiple = False
-			Else
-				If splitterPos = 0 Then Continue
-				Local key$ = Trim(Left(l, splitterPos - 1))
-				Local value$ = Trim(Right(l, Len(l) - splitterPos))
-				Select key
+
+			Case PARSE_KEY_VALUE
+				Select parse\Key
 					Case "includes"
-                        Local eqr2.BodyRegions = FindBodyRegion(value)
-                        If eqr2 = Null Then RuntimeErrorExt("Body region "+Chr(34)+name+Chr(34)+" includes unknown body region "+Chr(34)+value+Chr(34)+".")
-                        slots = slots Or eqr2\Slots
+						Local eqr2.BodyRegions = FindBodyRegion(parse\Value)
+						If eqr2 = Null Then RuntimeErrorExt("Body region "+Chr(34)+name+Chr(34)+" includes unknown body region "+Chr(34)+parse\Value+Chr(34)+".")
+						slots = slots Or eqr2\Slots
 					Case "allow multiple"
-						allowMultiple = ParseINIInt(value)
+						allowMultiple = ParseINIInt(parse\Value)
 					Default
-						RuntimeErrorExt("Unknown key "+Chr(34)+key+Chr(34)+" in body region "+Chr(34)+name+Chr(34)+".")
+						RuntimeErrorExt("Unknown key "+Chr(34)+parse\Key+Chr(34)+" in body region "+Chr(34)+name+Chr(34)+".")
 				End Select
-			EndIf
-		EndIf
+		End Select
 	Wend
 
-    If name <> "" Then
-		eqr.BodyRegions = FindBodyRegion(name)
-		If eqr = Null Then eqr = New BodyRegions
-        eqr\Name = name
-        If slots = 0 Then
-            slots = 1 Shl LastBodyRegionSlot
-            LastBodyRegionSlot = LastBodyRegionSlot + 1
-        EndIf
-        eqr\Slots = slots
-        eqr\AllowMultiple = allowMultiple
-    EndIf
-	CloseFile(f)
+	ParseIniEnd(parse)
 End Function
 
 Function InitBodyRegions()

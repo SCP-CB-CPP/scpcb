@@ -93,6 +93,7 @@ Function GetCLIString$(name$, def$="")
 End Function
 
 Include "Blitz_File_FileName.bb"
+Include "IniParser.bb"
 
 Include "DevilParticleSystem.bb"
 
@@ -10486,24 +10487,21 @@ Dim Keyboard294$(0,0,0)
 
 Function Load294()
 	Dim Keyboard294(0, 0, 0)
-	Local f% = ReadFile(DetermineModdedPath("Data\SCP-294Keyboard.ini"))
 	Local row% = -1
 	Local layer% = -1
 	Keyboard294ResetLayerOnInput = False
-	While Not Eof(f)
-		Local l$ = Trim(ReadLine(f))
-		If l <> "" And Instr(l, "#") <> 1 And Instr(l, ";") <> 1 Then
-			Local splitterPos = Instr(l, "=")
-			If splitterPos = 0 And Instr(l, "[") = 1 Then
+	Local parse.ParsingStates = ParseIniBegin(DetermineModdedPath("Data\SCP-294Keyboard.ini"), False)
+	While ParseIniMove(parse)
+		Select parse\State
+			Case PARSE_SECTION
 				If row = -1 Then Dim Keyboard294(Keyboard294Layers, Keyboard294Width, Keyboard294Height)
-				Local section$ = Trim(Mid(l, 2, Len(l) - 2))
-				Local layerSplitterPos% = Instr(section, "_")
+				Local layerSplitterPos% = Instr(parse\Section, "_")
 				If layerSplitterPos = 0 Then
-					row = Int(section)
+					row = Int(parse\Section)
 					layer = -1
 				Else
-					row = Int(Trim(Left(section, layerSplitterPos - 1)))
-					layer = Int(Trim(Right(section, Len(section) - layerSplitterPos)))
+					row = Int(Trim(Left(parse\Section, layerSplitterPos - 1)))
+					layer = Int(Trim(Right(parse\Section, Len(parse\Section) - layerSplitterPos)))
 				EndIf
 				If row >= Keyboard294Height then
 					RuntimeErrorExt("Row " + Str(row) + " out of range.")
@@ -10511,48 +10509,45 @@ Function Load294()
 				If layer >= Keyboard294Layers then
 					RuntimeErrorExt("Layer " + Str(layer) + " out of range.")
 				EndIf
-			Else
-				If splitterPos = 0 Then Continue
-				Local key$ = Trim(Left(l, splitterPos - 1))
-				Local value$ = Trim(Right(l, Len(l) - splitterPos))
+
+			Case PARSE_KEY_VALUE
 				If row = -1 Then
-					Select key
+					Select parse\Key
 						Case "layers"
-							Keyboard294Layers = Int(value)
+							Keyboard294Layers = Int(parse\Value)
 						Case "x"
-							Keyboard294X = Int(value)
+							Keyboard294X = Int(parse\Value)
 						Case "y"
-							Keyboard294Y = Int(value)
+							Keyboard294Y = Int(parse\Value)
 						Case "width"
-							Keyboard294Width = Int(value)
+							Keyboard294Width = Int(parse\Value)
 						Case "height"
-							Keyboard294Height = Int(value)
+							Keyboard294Height = Int(parse\Value)
 						Case "tile.width"
-							Keyboard294TileWidth = Float(value)
+							Keyboard294TileWidth = Float(parse\Value)
 						Case "tile.height"
-							Keyboard294TileHeight = Float(value)
+							Keyboard294TileHeight = Float(parse\Value)
 						Case "reset layer on input"
-							Keyboard294ResetLayerOnInput = ParseINIInt(value)
+							Keyboard294ResetLayerOnInput = ParseINIInt(parse\Value)
 						Default
-							RuntimeErrorExt("Unknown key "+Chr(34)+key+Chr(34)+" in SCP-294 keyboard.")
+							RuntimeErrorExt("Unknown key "+Chr(34)+parse\Key+Chr(34)+" in SCP-294 keyboard.")
 					End Select
 				Else
-					Local column = Int(key)
+					Local column = Int(parse\Key)
 					If column >= Keyboard294Width then
 						RuntimeErrorExt("Column " + Str(column) + " out of range.")
 					EndIf
 					If layer = -1 Then
 						For i = 0 To Keyboard294Layers-1
-							Keyboard294(i, column, row) = value
+							Keyboard294(i, column, row) = parse\Value
 						Next
 					Else
-						Keyboard294(layer, column, row) = value
+						Keyboard294(layer, column, row) = parse\Value
 					EndIf
 				EndIf
-			EndIf
-		EndIf
+		End Select
 	Wend
-	CloseFile(f)
+	ParseIniEnd(parse)
 	Keyboard294ActiveLayer = 0
 End Function
 
