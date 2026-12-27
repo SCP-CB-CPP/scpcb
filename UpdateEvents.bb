@@ -6469,6 +6469,7 @@ Function UpdateEvents()
 										If e\room\NPC[0]<>Null Then
 											;reset monster to the (hidden) idle state
 											e\room\NPC[0]\State = 0
+											e\room\NPC[0]\State3 = 0.0
 										EndIf
 										
 										PrevSecondaryLightOn = SecondaryLightOn
