@@ -5185,7 +5185,7 @@ Function UpdateNPCs()
 						If n\State3 = 0 And Playable And InFacility<>0 And BlinkTimer <= -5 And (Not NoTarget) Then
 							n\State3 = 1
 							; Reaches max chance in 15 minutes
-							If Rand(Max(50, 500 - n\State2)) = 1 And PlayerRoom\RoomTemplate\Name <> "room2storage" Then
+							If Rand(Max(50, 500 - n\State2)) = 1 And PlayerRoom\RoomTemplate\Name <> "room2storage" And PlayerRoom\RoomTemplate\Name <> "173" Then
 								closestDist# = INFINITY
 								Local closest.WayPoints = Null
 								For w.WayPoints = Each WayPoints
