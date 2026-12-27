@@ -1810,38 +1810,52 @@ Function UpdateNPCs()
 									If dist < 0.5 Then
 										If WearingHazmat>0 Then
 											n\LastDist = n\LastDist+FPSfactor*2.5
-											If n\LastDist>250 And n\LastDist-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
-												If n\SoundChn2 <> 0 Then StopChannel(n\SoundChn2)
-												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\TakeOffHazmat.ogg"),Camera,n\obj)
-												n\PrevState=3
-											ElseIf n\LastDist => 500
-												For i = 0 To PlayerInventory\Size-1
-													If Inventory(i)<>Null Then
-														If Inventory(i)\itemtemplate\group = "hazmat" And WearingHazmat<3 Then
-															If Inventory(i)\state2 < 3 Then
-																Inventory(i)\state2 = Inventory(i)\state2 + 1
-																n\LastDist = 260.0
-																CameraShake = 2.0
-															Else
-																RemoveItem(Inventory(i))
+											If n\LastDist => 500
+												For j = 0 To 3
+													If n\LastDist > 500 + j*240 And n\LastDist - FPSfactor*2.5 <= 500 + j*240 Then
+														CameraShake = 2.0
+														; Reset blur to beginning of cycle if we assume to control it
+														If BlurTimer <= 500 Then BlurTimer = 260
+														If j = 3 Then
+															; Just keep repeating cycles with heavy hazmat
+															If WearingHazmat=>3 Then
+																n\LastDist = 500
+																Exit
 															EndIf
-															Exit
+															For i = 0 To PlayerInventory\Size-1
+																If Inventory(i)<>Null And Inventory(i)\itemtemplate\group = "hazmat" Then
+																	RemoveItem(Inventory(i))
+																	n\LastDist = 0
+																	If n\PrevState=3 Then n\PrevState = 2
+																	Exit
+																EndIf
+															Next
 														EndIf
 													EndIf
 												Next
+											ElseIf n\LastDist>100 And n\PrevState <> 3 And (Not ChannelPlaying(n\SoundChn2)) Then
+												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\TakeOffHazmat.ogg"),Camera,n\obj)
+												n\PrevState=3
 											EndIf
 										ElseIf Wearing714 Then
+											; Leftover from hazmat buildup (was manually taken off)
+											If n\LastDist >= 500 Then
+												n\LastDist = 0
+												If n\PrevState=3 Then n\PrevState = 2
+											EndIf
 											n\LastDist = n\LastDist+FPSfactor*2.5
-											If n\LastDist>250 And n\LastDist-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
-												If n\SoundChn2 <> 0 Then StopChannel(n\SoundChn2)
-												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\714Equipped.ogg"),Camera,n\obj)
-												n\PrevState=3
-											ElseIf n\LastDist => 500
+											If n\LastDist => 500
 												For i = 0 To PlayerInventory\Size-1
 													If Inventory(i)<>Null And Inventory(i)\Picked = 2 And Inventory(i)\itemtemplate\name = "scp714" Then
 														RemoveItem(Inventory(i))
+														If n\PrevState=3 Then n\PrevState = 2
+														Exit
 													EndIf
 												Next
+												n\LastDist = 0
+											ElseIf n\LastDist>100 And n\PrevState <> 3 And (Not ChannelPlaying(n\SoundChn2)) Then
+												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\714Equipped.ogg"),Camera,n\obj)
+												n\PrevState=3
 											EndIf
 										Else
 											CurrCameraZoom = 20.0
@@ -1858,18 +1872,23 @@ Function UpdateNPCs()
 													Kill() : KillAnim = 0
 												EndIf
 												PlaySound_Strict HorrorSFX(13)
+												If n\SoundChn2 <> 0 Then StopChannel(n\SoundChn2)
 												If n\Sound2 <> 0 Then FreeSound_Strict(n\Sound2)
 												n\Sound2 = LoadSound_Strict("SFX\SCP\049\Kidnap"+Rand(1,2)+".ogg")
 												n\SoundChn2 = PlaySound2(n\Sound2,Camera,n\obj)
 												n\State = 3
 											EndIf										
 										EndIf
-										BlurTimer = Max(BlurTimer, n\LastDist)
+										If n\LastDist >= 500 Then
+											BlurTimer = Max(BlurTimer, 260 + (n\LastDist - 500) Mod 240)
+										Else
+											BlurTimer = Max(BlurTimer, n\LastDist)
+										EndIf
 									Else
 										n\CurrSpeed = CurveValue(n\Speed, n\CurrSpeed, 20.0)
 										MoveEntity n\Collider, 0, 0, n\CurrSpeed * FPSfactor	
 										
-										If n\PrevState = 3 Then n\PrevState = 2
+										If n\PrevState = 3 And n\LastDist = 0 Then n\PrevState = 2
 										
 										If dist < 3.0 Then
 											AnimateNPC(n, Max(Min(AnimTime(n\obj),428.0),387), 463.0, n\CurrSpeed*38)
