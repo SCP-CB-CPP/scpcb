@@ -6421,11 +6421,11 @@ Function UpdateEvents()
 								EndIf
 							EndIf
 						Next
-						
-						If e\room\NPC[0] <> Null Then
-						    x = Max(1.0-(e\room\NPC[0]\State3/300.0),0.1)
+
+                        If e\room\NPC[0]<>Null
+							x = Max(1.0-(e\room\NPC[0]\State3/300.0),0.1)
 						Else
-                        	x = 2.0
+							x = 2.0
 						EndIf
 
 						If (Not DebugHUD)
