@@ -93,6 +93,7 @@ Function GetCLIString$(name$, def$="")
 End Function
 
 Include "Blitz_File_FileName.bb"
+Include "IniParser.bb"
 
 Include "DevilParticleSystem.bb"
 
@@ -1014,10 +1015,6 @@ Global CoughCHN%, VomitCHN%
 
 Global MachineSFX% 
 Global ApacheSFX
-Global CurrStepSFX
-Dim StepSFX%(5, 2, 8) ;(normal/metal, walk/run, id)
-
-Dim Step2SFX(6)
 
 Global MusicBoxSFX%
 
@@ -1777,6 +1774,8 @@ Function RemoveDoor(d.Doors)
 End Function
 
 DrawLoading(40,True)
+
+Include "Footsteps.bb"
 
 Global DebugMapGen% = GetOptionInt("debug", "show map gen")
 Global DebugForestGen% = GetOptionInt("debug", "show forest gen")
@@ -3601,39 +3600,10 @@ Function MovePlayer()
 			EndIf
 			
 			temp# = (Shake Mod 360)
-			Local tempchn%
 			If (Not UnableToMove%) Then Shake# = (Shake + FPSfactor * Min(Sprint, 1.5) * 7) Mod 720
 			If temp < 180 And (Shake Mod 360) >= 180 And KillTimer>=0 And FallTimer >= 0 Then
-				PlayerStepped = True
-				If CurrStepSFX=0 Then
-					temp = GetStepSound(Collider)
-					
-					If Sprint = 1.0 Then
-						PlayerSoundVolume = Max(2.5-(Crouch*0.6),PlayerSoundVolume)
-						tempchn% = PlaySound_Strict(StepSFX(temp, 0, Rand(0, 7)))
-					Else
-						PlayerSoundVolume = Max(4.0,PlayerSoundVolume)
-						tempchn% = PlaySound_Strict(StepSFX(temp, 1, Rand(0, 7)))
-					End If
-				ElseIf CurrStepSFX=1
-					tempchn% = PlaySound_Strict(Step2SFX(Rand(0, 2)))
-				ElseIf CurrStepSFX=2
-					tempchn% = PlaySound_Strict(Step2SFX(Rand(3,5)))
-					If Sprint = 1.0 Then
-						PlayerSoundVolume = Max(2.5-(Crouch*0.6),PlayerSoundVolume)
-					Else
-						PlayerSoundVolume = Max(4.0,PlayerSoundVolume)
-					End If
-				ElseIf CurrStepSFX=3
-					If Sprint = 1.0 Then
-						PlayerSoundVolume = Max(2.5-(Crouch*0.6),PlayerSoundVolume)
-						tempchn% = PlaySound_Strict(StepSFX(0, 0, Rand(0, 7)))
-					Else
-						PlayerSoundVolume = Max(4.0,PlayerSoundVolume)
-						tempchn% = PlaySound_Strict(StepSFX(0, 1, Rand(0, 7)))
-					End If
-				EndIf
-				If tempchn <> 0 Then ChannelVolume tempchn, (1.0-(Crouch*0.6))*SFXVolume#
+    			PlayerStepped = True
+				PlayFootstep(Sprint, Crouch)
 			EndIf	
 		EndIf
 	Else ;noclip on
@@ -3737,15 +3707,7 @@ Function MovePlayer()
 		
 		If CollidedFloor = True Then
 			If DropSpeed# < - 0.07 Then 
-				If CurrStepSFX=0 Then
-					PlaySound_Strict(StepSFX(GetStepSound(Collider), 0, Rand(0, 7)))
-				ElseIf CurrStepSFX=1
-					PlaySound_Strict(Step2SFX(Rand(0, 2)))
-				ElseIf CurrStepSFX=2
-					PlaySound_Strict(Step2SFX(Rand(3, 5)))
-				ElseIf CurrStepSFX=3
-					PlaySound_Strict(StepSFX(0, 0, Rand(0, 7)))
-				EndIf
+				PlayFootstep(1.0, 0.0)
 				PlayerSoundVolume = Max(3.0,PlayerSoundVolume)
 			EndIf
 			DropSpeed# = 0
@@ -3792,7 +3754,7 @@ Function MovePlayer()
 			EntityPick(pvt,0.3)
 			Local de.decals = CreateDecal(Rand(15,16), PickedX(), PickedY()+0.005, PickedZ(), 90, Rand(360), 0)
 			de\size = Rnd(0.03,0.08)*Min(Injuries,3.0) : EntityAlpha(de\obj, 1.0) : ScaleSprite de\obj, de\size, de\size
-			tempchn% = PlaySound_Strict (DripSFX(Rand(0,2)))
+			Local tempchn% = PlaySound_Strict (DripSFX(Rand(0,2)))
 			ChannelVolume tempchn, Rnd(0.0,0.8)*SFXVolume
 			ChannelPitch tempchn, Rand(20000,30000)
 			
@@ -3839,6 +3801,8 @@ Function MovePlayer()
 		
 		HeartBeatVolume = Max(HeartBeatVolume - FPSfactor*0.05, 0)
 	EndIf
+
+	CurrStepSFX = Null
 	
 	CatchErrors("MovePlayer")
 End Function
@@ -6865,7 +6829,7 @@ Function DetermineGiftItem.Items()
 			it = CreateItem("supernv", x, y, z) : it\state = 1000
 			Return it
 		EndIf
-		If (Not hasChargedNvg) Then
+		If (Not hasChargedNvg) And (Not PlayerHasItemFromGroup("battery")) Then
 			Return CreateItem("killbat", x, y, z)
 		EndIf
 	EndIf
@@ -6932,7 +6896,7 @@ Function DetermineGiftItem.Items()
 	For i% = 0 To PlayerInventory\Size - 1
 		If Inventory(i) = Null Then Continue
 		Local g$ = Inventory(i)\itemtemplate\group
-		If (g = "nvg" Lor g = "radio" Lor g = "nav") And Inventory(i)\state = 0 Then
+		If (g = "nvg" Lor g = "radio" Lor g = "nav") And Inventory(i)\state = 0 And (Not PlayerHasItemFromGroup("battery")) Then
 			Return CreateItem("killbat", x, y, z)
 		EndIf
 	Next
@@ -8483,6 +8447,8 @@ Function LoadEntities()
 	
 	;[End Block]
 
+	InitFootsteps()
+
 	InitMaterials()
 
 	tex = 0
@@ -9051,6 +9017,8 @@ Function NullGame(playbuttonsfx%=True)
 	Delete Each WayPoints
 	Delete Each Rooms	
 	Delete Each Inventories
+	PlayerInventory = New Inventories
+	PlayerInventory\size = 10
 	Delete Each Items
 
 	For itt.ItemTemplates = Each ItemTemplates
@@ -9533,63 +9501,6 @@ Function KillSounds()
 	
 	DebugLog "Terminated all sounds"
 	
-End Function
-
-Function GetStepSound(entity%)
-    Local picker%,brush%,texture%,name$
-    Local mat.Materials
-    
-    picker = LinePick(EntityX(entity),EntityY(entity),EntityZ(entity),0,-1,0)
-    If picker <> 0 Then
-        If GetEntityType(picker) <> HIT_MAP Then Return 0
-        brush = GetSurfaceBrush(GetSurface(picker,CountSurfaces(picker)))
-        If brush <> 0 Then
-            texture = GetBrushTexture(brush,3)
-            If texture <> 0 Then
-                name = StripPath(TextureName(texture))
-                If (name <> "") Then FreeTexture(texture)
-				For mat.Materials = Each Materials
-					If mat\name = name Then
-						If mat\StepSound > 0 Then
-							FreeBrush(brush)
-							Return mat\StepSound-1
-						EndIf
-						Exit
-					EndIf
-				Next                
-			EndIf
-			texture = GetBrushTexture(brush,2)
-			If texture <> 0 Then
-				name = StripPath(TextureName(texture))
-				If (name <> "") Then FreeTexture(texture)
-				For mat.Materials = Each Materials
-					If mat\name = name Then
-						If mat\StepSound > 0 Then
-							FreeBrush(brush)
-							Return mat\StepSound-1
-						EndIf
-						Exit
-					EndIf
-				Next                
-			EndIf
-			texture = GetBrushTexture(brush,1)
-			If texture <> 0 Then
-				name = StripPath(TextureName(texture))
-				If (name <> "") Then FreeTexture(texture)
-				FreeBrush(brush)
-				For mat.Materials = Each Materials
-					If mat\name = name Then
-						If mat\StepSound > 0 Then
-							Return mat\StepSound-1
-						EndIf
-						Exit
-					EndIf
-				Next                
-			EndIf
-		EndIf
-	EndIf
-    
-    Return 0
 End Function
 
 ;--------------------------------------- random -------------------------------------------------------
@@ -10486,24 +10397,21 @@ Dim Keyboard294$(0,0,0)
 
 Function Load294()
 	Dim Keyboard294(0, 0, 0)
-	Local f% = ReadFile(DetermineModdedPath("Data\SCP-294Keyboard.ini"))
 	Local row% = -1
 	Local layer% = -1
 	Keyboard294ResetLayerOnInput = False
-	While Not Eof(f)
-		Local l$ = Trim(ReadLine(f))
-		If l <> "" And Instr(l, "#") <> 1 And Instr(l, ";") <> 1 Then
-			Local splitterPos = Instr(l, "=")
-			If splitterPos = 0 And Instr(l, "[") = 1 Then
+	Local parse.ParsingStates = ParseIniBegin(DetermineModdedPath("Data\SCP-294Keyboard.ini"), False)
+	While ParseIniMove(parse)
+		Select parse\State
+			Case PARSE_SECTION
 				If row = -1 Then Dim Keyboard294(Keyboard294Layers, Keyboard294Width, Keyboard294Height)
-				Local section$ = Trim(Mid(l, 2, Len(l) - 2))
-				Local layerSplitterPos% = Instr(section, "_")
+				Local layerSplitterPos% = Instr(parse\Section, "_")
 				If layerSplitterPos = 0 Then
-					row = Int(section)
+					row = Int(parse\Section)
 					layer = -1
 				Else
-					row = Int(Trim(Left(section, layerSplitterPos - 1)))
-					layer = Int(Trim(Right(section, Len(section) - layerSplitterPos)))
+					row = Int(Trim(Left(parse\Section, layerSplitterPos - 1)))
+					layer = Int(Trim(Right(parse\Section, Len(parse\Section) - layerSplitterPos)))
 				EndIf
 				If row >= Keyboard294Height then
 					RuntimeErrorExt("Row " + Str(row) + " out of range.")
@@ -10511,48 +10419,45 @@ Function Load294()
 				If layer >= Keyboard294Layers then
 					RuntimeErrorExt("Layer " + Str(layer) + " out of range.")
 				EndIf
-			Else
-				If splitterPos = 0 Then Continue
-				Local key$ = Trim(Left(l, splitterPos - 1))
-				Local value$ = Trim(Right(l, Len(l) - splitterPos))
+
+			Case PARSE_KEY_VALUE
 				If row = -1 Then
-					Select key
+					Select parse\Key
 						Case "layers"
-							Keyboard294Layers = Int(value)
+							Keyboard294Layers = Int(parse\Value)
 						Case "x"
-							Keyboard294X = Int(value)
+							Keyboard294X = Int(parse\Value)
 						Case "y"
-							Keyboard294Y = Int(value)
+							Keyboard294Y = Int(parse\Value)
 						Case "width"
-							Keyboard294Width = Int(value)
+							Keyboard294Width = Int(parse\Value)
 						Case "height"
-							Keyboard294Height = Int(value)
+							Keyboard294Height = Int(parse\Value)
 						Case "tile.width"
-							Keyboard294TileWidth = Float(value)
+							Keyboard294TileWidth = Float(parse\Value)
 						Case "tile.height"
-							Keyboard294TileHeight = Float(value)
+							Keyboard294TileHeight = Float(parse\Value)
 						Case "reset layer on input"
-							Keyboard294ResetLayerOnInput = ParseINIInt(value)
+							Keyboard294ResetLayerOnInput = ParseINIInt(parse\Value)
 						Default
-							RuntimeErrorExt("Unknown key "+Chr(34)+key+Chr(34)+" in SCP-294 keyboard.")
+							RuntimeErrorExt("Unknown key "+Chr(34)+parse\Key+Chr(34)+" in SCP-294 keyboard.")
 					End Select
 				Else
-					Local column = Int(key)
+					Local column = Int(parse\Key)
 					If column >= Keyboard294Width then
 						RuntimeErrorExt("Column " + Str(column) + " out of range.")
 					EndIf
 					If layer = -1 Then
 						For i = 0 To Keyboard294Layers-1
-							Keyboard294(i, column, row) = value
+							Keyboard294(i, column, row) = parse\Value
 						Next
 					Else
-						Keyboard294(layer, column, row) = value
+						Keyboard294(layer, column, row) = parse\Value
 					EndIf
 				EndIf
-			EndIf
-		EndIf
+		End Select
 	Wend
-	CloseFile(f)
+	ParseIniEnd(parse)
 	Keyboard294ActiveLayer = 0
 End Function
 
