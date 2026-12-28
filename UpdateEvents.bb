@@ -8,9 +8,7 @@ Function UpdateEvents()
 	Local x#, y#, z#
 	
 	Local angle#
-	
-	CurrStepSFX = 0
-	
+		
 	UpdateRooms()
 	
 	For e.Events = Each Events
@@ -38,7 +36,7 @@ Function UpdateEvents()
 					e\room\RoomDoors[4]\locked=False
 					
 					If Curr096 <> Null Then
-						If Curr096\State = 0 Or Curr096\State = 5 Then
+						If Curr096\State = 0 Lor Curr096\State = 5 Lor Curr096\State = 7 Then
 							e\EventState2 = UpdateElevators(e\EventState2, e\room\RoomDoors[0], e\room\RoomDoors[1], e\room\Objects[8], e\room\Objects[9], e)
 						Else
 							e\EventState2 = Update096ElevatorEvent(e,e\EventState2,e\room\RoomDoors[0],e\room\Objects[8])
@@ -398,7 +396,7 @@ Function UpdateEvents()
 									mouse_x_speed_1#=0
 									mouse_y_speed_1#=0
 									
-									If e\EventState3-FPSfactor/30.0 < 12 And e\EventState3 > 12 Then PlaySound2(StepSFX(0,0,0), Camera, Collider, 8, 0.3)
+									If e\EventState3-FPSfactor/30.0 < 12 And e\EventState3 > 12 Then PlaySound2(DefaultSteps\Walk[0], Camera, Collider, 8, 0.3)
 									
 									ShowEntity Light
 									EntityAlpha(Light, 0.9-(e\EventState3/2.0))
@@ -1657,7 +1655,7 @@ Function UpdateEvents()
 					
 					If WearingNightVision > 0 Then
 						Local hasBatteryFor895% = 0
-						For i% = 0 To MaxItemAmount - 1
+						For i% = 0 To PlayerInventory\Size - 1
 							If (Inventory(i) <> Null) Then
 								If (WearingNightVision = 1 And Inventory(i)\itemtemplate\name = "nvgoggles") Or (WearingNightVision = 2 And Inventory(i)\itemtemplate\name = "supernv") Or (WearingNightVision = 3 And Inventory(i)\itemtemplate\name = "finenvgoggles") Then
 									If Inventory(i)\state > 0.0 Or WearingNightVision=3 Then
@@ -1699,7 +1697,7 @@ Function UpdateEvents()
 								If Rand(3) = 1 Then EntityTexture(NVOverlay, NVTexture)
 								If Rand(6) < 5 Then
 									EntityTexture(NVOverlay, GorePics(Rand(0, 5)))
-									For i% = 0 To MaxItemAmount - 1
+									For i% = 0 To PlayerInventory\Size - 1
 										If (Inventory(i) <> Null) Then
 											If (WearingNightVision = 1 And Inventory(i)\itemtemplate\name = "nvgoggles") Or (WearingNightVision = 2 And Inventory(i)\itemtemplate\name = "supernv") Or (WearingNightVision = 3 And Inventory(i)\itemtemplate\name = "finenvgoggles") Then
 												If Inventory(i)\state2 = 1 Then PlaySound_Strict(HorrorSFX(1))
@@ -1717,7 +1715,7 @@ Function UpdateEvents()
 								If Rand(7/FPSfactor) = 1 Then EntityTexture(NVOverlay, NVTexture)
 								If Rand(50/FPSfactor) = 1 Then
 									EntityTexture(NVOverlay, GorePics(Rand(0, 5)))
-									For i% = 0 To MaxItemAmount - 1
+									For i% = 0 To PlayerInventory\Size - 1
 										If (Inventory(i) <> Null) Then
 											If (WearingNightVision = 1 And Inventory(i)\itemtemplate\name = "nvgoggles") Or (WearingNightVision = 2 And Inventory(i)\itemtemplate\name = "supernv") Or (WearingNightVision = 3 And Inventory(i)\itemtemplate\name = "finenvgoggles") Then
 												If Inventory(i)\state2 = 0 Then PlaySound_Strict(HorrorSFX(0))
@@ -1729,7 +1727,7 @@ Function UpdateEvents()
 								EndIf
 							Else
 								EntityTexture(NVOverlay, NVTexture)
-								For i% = 0 To MaxItemAmount - 1
+								For i% = 0 To PlayerInventory\Size - 1
 									If (Inventory(i) <> Null) Then
 										If (WearingNightVision = 1 And Inventory(i)\itemtemplate\name = "nvgoggles") Or (WearingNightVision = 2 And Inventory(i)\itemtemplate\name = "supernv") Or (WearingNightVision = 3 And Inventory(i)\itemtemplate\name = "finenvgoggles") Then
 											Inventory(i)\state2 = 0
@@ -1887,7 +1885,7 @@ Function UpdateEvents()
 						Next
 						
 						If Curr096 <> Null Then
-							If Curr096\State = 0 Or Curr096\State = 5 Then
+							If Curr096\State = 0 Lor Curr096\State = 5 Lor Curr096\State = 7 Then
 								e\EventState = UpdateElevators(e\EventState, e\room\RoomDoors[0], gatea\RoomDoors[1], e\room\Objects[0], e\room\Objects[1], e)
 							Else
 								e\EventState = Update096ElevatorEvent(e,e\EventState,e\room\RoomDoors[0],e\room\Objects[0])
@@ -1968,7 +1966,7 @@ Function UpdateEvents()
 					Injuries = Injuries+FPSfactor*0.00005
 					PrevSecondaryLightOn = SecondaryLightOn : SecondaryLightOn = True
 					
-					If (EntityY(Collider)<2000*RoomScale Or EntityY(Collider)>2608*RoomScale) Then CurrStepSFX = 1
+					If (EntityY(Collider)<2000*RoomScale Or EntityY(Collider)>2608*RoomScale) Then CurrStepSFX = PDSteps
 					
 					If e\Sound = 0 Then LoadEventSound(e,"SFX\Room\PocketDimension\Rumble.ogg")
 					If e\Sound2 = 0 Then e\Sound2 = LoadEventSound(e,"SFX\Room\PocketDimension\PrisonVoices.ogg",1)
@@ -4107,7 +4105,7 @@ Function UpdateEvents()
 								DrawHandIcon = True
 								
 								If MouseHit1 Then
-									If ItemAmount >= MaxItemAmount Then
+									If ItemAmount >= PlayerInventory\Size Then
 										Msg = I_Loc\MessageItem_Full
 										MsgTimer = 70 * 5
 									Else
@@ -4427,6 +4425,8 @@ Function UpdateEvents()
 					EndIf
 					
 				ElseIf PlayerRoom = e\room
+					ShowEntity(e\room\Objects[10])
+
 					temp = UpdateLever(e\room\Objects[1]) ;power switch
 					x = UpdateLever(e\room\Objects[3]) ;fuel pump
 					z = UpdateLever(e\room\Objects[5]) ;generator
@@ -4584,20 +4584,20 @@ Function UpdateEvents()
 						
 						Select e\EventState 
 							Case 2
-								i = Rand(0,MaxItemAmount-1)
+								i = Rand(0,PlayerInventory\Size-1)
 								If Inventory(i)<>Null Then RemoveItem(Inventory(i))								
 							Case 5
 								Injuries = Injuries + 0.3
 							Case 10
 								de.Decals = CreateDecal(3, EntityX(e\room\obj)+Cos(e\room\angle-90)*760*RoomScale, 0.0005, EntityZ(e\room\obj)+Sin(e\room\angle-90)*760*RoomScale,90,Rnd(360),0)
 							Case 14
-								For i = 0 To MaxItemAmount-1
+								For i = 0 To PlayerInventory\Size-1
 									If Inventory(i)<> Null Then
 										If Inventory(i)\itemtemplate\group = "paper" Then
 											RemoveItem(Inventory(i))
 											For itt.ItemTemplates = Each ItemTemplates
 												If itt\group = "paper" And Rand(6)=1 Then
-													Inventory(i) = CreateItem(itt\name, 1,1,1)
+													SetInventory(i, CreateItem(itt\name, 1,1,1))
 													HideEntity Inventory(i)\collider
 													Inventory(i)\Picked = True
 													Exit
@@ -4620,9 +4620,9 @@ Function UpdateEvents()
 								SetAnimTime(e\room\NPC[0]\obj,80)
 								e\room\NPC[0]\State=10
 							Case 30
-								i = Rand(0,MaxItemAmount-1)
+								i = Rand(0,PlayerInventory\Size-1)
 								If Inventory(i)<>Null Then RemoveItem(Inventory(i))
-								Inventory(i) = CreateItem("docStrange", 1,1,1)
+								SetInventory(i, CreateItem("docStrange", 1,1,1))
 								HideEntity Inventory(i)\collider
 								Inventory(i)\Picked = True
 							Case 35
@@ -4702,7 +4702,7 @@ Function UpdateEvents()
 											TFormPoint EntityX(it2\collider),EntityY(it2\collider),EntityZ(it2\collider),0,e\room\obj
 											DebugLog TFormedZ()+" - "+z
 											
-											If TFormedZ()=z Then RemoveItem(it2) : DebugLog "item removed"									
+											If TFormedZ()=z Then RemoveItem(it2, True, False) : DebugLog "item removed"									
 										EndIf
 									Next
 								EndIf
@@ -5627,7 +5627,7 @@ Function UpdateEvents()
 									ElseIf EntityDistance(Collider,e\room\RoomDoors[3]\frameobj)<3.0
 										i = 3
 									EndIf
-									If i > 0
+									If i > 0 And (Not IsInElevator(Collider, e\room\Objects[i]))
 										PositionEntity e\room\NPC[0]\Collider,EntityX(e\room\Objects[i],True),EntityY(e\room\Objects[i],True),EntityZ(e\room\Objects[i],True)
 										ResetEntity e\room\NPC[0]\Collider
 										PlaySound2(ElevatorBeepSFX, Camera, e\room\Objects[i], 4.0)
@@ -6320,7 +6320,7 @@ Function UpdateEvents()
 					;Local dp.DrawPortal
 					
 					If e\EventState=1.0 Then ;the player is in the forest
-						CurrStepSFX = 2
+						CurrStepSFX = ForestSteps
 						
 						Curr106\Idle = True
 						
@@ -6469,6 +6469,7 @@ Function UpdateEvents()
 										If e\room\NPC[0]<>Null Then
 											;reset monster to the (hidden) idle state
 											e\room\NPC[0]\State = 0
+											e\room\NPC[0]\State3 = 0.0
 										EndIf
 										
 										PrevSecondaryLightOn = SecondaryLightOn
@@ -6721,7 +6722,7 @@ Function UpdateEvents()
 						PrevSecondaryLightOn = 0.0
 						Crouch = False
 						CanSave = True
-						For i = 0 To MaxItemAmount-1
+						For i = 0 To PlayerInventory\Size-1
 							If Inventory(i) <> Null Then
 								If Inventory(i)\itemtemplate\name = "leaflet"
 									RemoveItem(Inventory(i))
@@ -7194,7 +7195,7 @@ Function UpdateEvents()
 					EndIf
 					dist = Distance(EntityX(Collider),EntityZ(Collider),EntityX(e\room\obj),EntityZ(e\room\obj))
 					If dist < 2.0 Then
-						CurrStepSFX=1
+						CurrStepSFX=PDSteps
 						CurrSpeed = CurveValue(0.0, CurrSpeed, Max(dist*50,1.0))	
 						CrouchState = (2.0-dist)/2.0
 						
@@ -7305,20 +7306,12 @@ Function UpdateEvents()
 							ElseIf GrabbedEntity = e\room\Objects[1]
 								If e\EventState = 0 Then
 									DrawHandIcon = True
-									TurnEntity(GrabbedEntity, 0, 0, -mouse_x_speed_1 * 2.5)
+									e\EventState3 = Max(-90, Min(90, e\EventState3 - mouse_x_speed_1 * 2.5))
 									
-									angle# = WrapAngle(EntityRoll(e\room\Objects[1]))
 									DrawArrowIcon(3) = True
 									DrawArrowIcon(1) = True
-									
-									If angle > 90 Then
-										If angle < 180 Then
-											RotateEntity(GrabbedEntity, 0, 0, 90.0)
-										ElseIf angle < 270
-											RotateEntity(GrabbedEntity, 0, 0, 270)
-										EndIf
-									EndIf
-									
+
+									RotateEntity(GrabbedEntity, 0, 0, e\EventState3)
 								End If
 							End If
 						End If
@@ -7326,30 +7319,27 @@ Function UpdateEvents()
 						GrabbedEntity = 0
 					End If
 					
-					Local setting$ = ""
+					Local setting% = -1
 					
 					If GrabbedEntity <> e\room\Objects[1] Then
-						angle# = WrapAngle(EntityRoll(e\room\Objects[1]))
-						If angle < 22.5 Then
+						If e\EventState3 < -67.5 Then
+							angle = -90
+							setting = SCP914_VERY_FINE
+						ElseIf e\EventState3 < -22.5
+							angle = -40
+							setting = SCP914_FINE
+						ElseIf e\EventState3 < 22.5
 							angle = 0
-							setting = "1:1"
-						ElseIf angle < 67.5
+							setting = SCP914_ONE_TO_ONE
+						ElseIf e\EventState3 < 67.5
 							angle = 40
-							setting = "coarse"
-						ElseIf angle < 180
-							angle = 90
-							setting = "rough"
-						ElseIf angle > 337.5
-							angle = 359 - 360
-							setting = "1:1"
-						ElseIf angle > 292.5
-							angle = 320 - 360
-							setting = "fine"
+							setting = SCP914_COARSE
 						Else
-							angle = 270 - 360
-							setting = "very fine"
+							angle = 90
+							setting = SCP914_ROUGH
 						End If
-						RotateEntity(e\room\Objects[1], 0, 0, CurveValue(angle, EntityRoll(e\room\Objects[1]), 20))
+						e\EventState3 = CurveValue(angle, e\EventState3, 20)
+						RotateEntity(e\room\Objects[1], 0, 0, e\EventState3)
 					EndIf
 					
 					For i% = 0 To 1
@@ -7378,24 +7368,24 @@ Function UpdateEvents()
 						
 						If IsIn914Input(PlayerRoom, EntityX(Collider), EntityY(Collider), EntityZ(Collider)) Then
 							
-							If setting = "rough" Or setting = "coarse" Then
+							If setting = SCP914_ROUGH Or setting = SCP914_COARSE Then
 								If e\EventState > 70 * 2.6 And e\EventState - FPSfactor2 < 70 * 2.6 Then PlaySound_Strict Death914SFX
 							EndIf
 							
 							If e\EventState > 70 * 3 Then
 								Select setting
-									Case "rough"
+									Case SCP914_ROUGH
 										KillTimer = Min(-1, KillTimer)
 										BlinkTimer = -10
 										If e\SoundCHN <> 0 Then StopChannel e\SoundCHN
 										DeathMSG = I_Loc\DeathMessage_914Rough
-									Case "coarse"
+									Case SCP914_COARSE
 										BlinkTimer = -10
 										If e\EventState - FPSfactor2 < 70 * 3 Then PlaySound_Strict Use914SFX
-									Case "1:1"
+									Case SCP914_ONE_TO_ONE
 										BlinkTimer = -10
 										If e\EventState - FPSfactor2 < 70 * 3 Then PlaySound_Strict Use914SFX
-									Case "fine", "very fine"
+									Case SCP914_FINE, SCP914_VERY_FINE
 										BlinkTimer = -10
 										If e\EventState - FPSfactor2 < 70 * 3 Then PlaySound_Strict Use914SFX	
 								End Select
@@ -7423,13 +7413,13 @@ Function UpdateEvents()
 							
 							If IsIn914Input(PlayerRoom, EntityX(Collider), EntityY(Collider), EntityZ(Collider)) Then
 								Select setting
-									Case "coarse"
+									Case SCP914_COARSE
 										Injuries = 4.0
 										Msg = I_Loc\Message_914PlayerCoarse
 										MsgTimer = 70*8
-									Case "1:1"
+									Case SCP914_ONE_TO_ONE
 										InvertMouse = (Not InvertMouse)
-									Case "fine", "very fine"
+									Case SCP914_FINE, SCP914_VERY_FINE
 										SuperMan = True
 								End Select
 								BlurTimer = 1000
@@ -7456,20 +7446,20 @@ Function UpdateEvents()
 					End If
 
 					If e\room\Objects[4] <> 0 Then
-						Select e\EventState3
-							Case 0
+						Select e\EventStr
+							Case ""
 								FreeEntity(e\room\Objects[4]) : e\room\Objects[4] = 0
-							Case 1
+							Case "duck"
 								If EntityDistance(Collider, e\room\Objects[4]) < 1.0 Then
 									If IsBirthday Then PlaySound2(LoadTempSound("SFX\Room\BD\Horn.ogg"), Camera, e\room\Objects[4])
-									e\EventState3 = 2
+									e\EventStr = "duck_played"
 								EndIf
-							Case 2
+							Case "duck_played"
 								If EntityDistance(Collider, e\room\Objects[4]) > 5 Then
-									e\EventState3 = 1
+									e\EventStr = "duck"
 								EndIf
 						End Select
-					Else If e\EventState3 > 0 Then
+					Else If e\EventStr = "duck_played" Then
 						e\Room\Objects[4] = LoadMesh_Strict("GFX\npcs\duck_low_res.b3d")
 						ScaleEntity(e\Room\Objects[4], 0.07, 0.07, 0.07)
 						If IsBirthday Then
@@ -7482,8 +7472,8 @@ Function UpdateEvents()
 					EndIf
 
 					If e\room\Objects[5] <> 0 Then
-						If e\EventState3 = 0 Then FreeEntity(e\room\Objects[5]) : e\room\Objects[5] = 0
-					Else If e\EventState3 < 0 Then
+						If e\EventStr = "" Then FreeEntity(e\room\Objects[5]) : e\room\Objects[5] = 0
+					Else If e\EventStr = "pumpkin" Then
 						e\Room\Objects[5] = CreatePropObj("pumpkin.b3d")
 						PositionEntity(e\Room\Objects[5], EntityX(e\room\Objects[3], True), 8 * RoomScale, EntityZ(e\room\Objects[3], True))
 						RotateEntity(e\Room\Objects[5], 0, Rnd(360), 0)
@@ -7619,19 +7609,19 @@ Function UpdateEvents()
 					EndIf
 					
 					If GrabbedEntity <> 0
-						e\EventState2 = Rand(0,MaxItemAmount-1)
+						e\EventState2 = Rand(0,PlayerInventory\Size-1)
 						If Inventory(e\EventState2)<>Null
 							;randomly picked item slot has an item in it, using this slot
 							e\EventState3 = 1.0
 							DebugLog "pick1"
 						Else
 							;randomly picked item slot is empty, getting the first available slot
-							For i = 0 To MaxItemAmount-1
-								Local isSlotEmpty% = (Inventory((i+e\EventState2) Mod MaxItemAmount) = Null)
+							For i = 0 To PlayerInventory\Size-1
+								Local isSlotEmpty% = (Inventory((i+e\EventState2) Mod PlayerInventory\Size) = Null)
 								
 								If (Not isSlotEmpty) Then
 									;successful
-									e\EventState2 = (i+e\EventState2) Mod MaxItemAmount
+									e\EventState2 = (i+e\EventState2) Mod PlayerInventory\Size
 								EndIf
 								
 								If Rand(8)=1 Then
@@ -8582,7 +8572,7 @@ Function UpdateEvents()
 
 						e\EventState = CurveValue(1, e\EventState, 10)
 					Else
-						CurrStepSFX = 2
+						CurrStepSFX = ForestSteps
 
 						e\EventState = CurveValue(0, e\EventState, 10)
 					EndIf
@@ -8612,7 +8602,7 @@ Function UpdateEvents()
 					EndIf
 
 					If KillTimer >= 0 Then PlayerFallingPickDistance = 0
-					CurrStepSFX = 1
+					CurrStepSFX = PDSteps
 					ShouldPlay = 3
 					BlurTimer = 900
 
@@ -8630,8 +8620,8 @@ Function UpdateEvents()
 
 						x# = EntityX(Curr106\obj, True)
 						z# = EntityZ(Curr106\obj, True)
-						px# = EntityX(Collider, True)
-						pz# = EntityZ(Collider, True)
+						Local px# = EntityX(Collider, True)
+						Local pz# = EntityZ(Collider, True)
 						count% = 0
 						For w.WayPoints = Each WayPoints
 							Local wx# = EntityX(w\obj, True), wz# = EntityZ(w\obj, True)
@@ -9061,7 +9051,7 @@ Function UpdateDimension1499()
 				Else
 					DropSpeed = 0
 				EndIf
-				CurrStepSFX=3
+				CurrStepSFX=DefaultSteps
 				PlayerFallingPickDistance = 0.0
 			Else
 				If e\EventState = 2.0
