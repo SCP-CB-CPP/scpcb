@@ -1203,7 +1203,7 @@ Function UpdateNPCs()
 											PlaySound_Strict(HorrorSFX(5))											
 											If isInPd Then
 												DeathMSG = I_Loc\DeathMessage_106Pd
-												Kill()
+												KillFallAwayFrom(n)
 											Else
 												PlaySound_Strict(OldManSFX(3))
 												FallTimer = Min(-1, FallTimer)
@@ -2104,8 +2104,8 @@ Function UpdateNPCs()
 							AnimateNPC(n, 537, 660, 0.7, False)
 							
 							;Animate2(n\obj, AnimTime(n\obj), 537, 660, 0.7, False)
-							PositionEntity n\Collider, CurveValue(EntityX(Collider),EntityX(n\Collider),20.0),EntityY(n\Collider),CurveValue(EntityZ(Collider),EntityZ(n\Collider),20.0)
-							RotateEntity n\Collider, 0, CurveAngle(EntityYaw(Collider)-180.0,EntityYaw(n\Collider),40), 0
+							PositionEntity n\Collider, CurveValue(EntityX(Head)-0.4*Sin(EntityYaw(Head)),EntityX(n\Collider),20.0),EntityY(n\Collider),CurveValue(EntityZ(Head)+0.4*Cos(EntityYaw(Head)),EntityZ(n\Collider),20.0)
+							RotateEntity n\Collider, 0, CurveAngle(EntityYaw(Head)-180.0,EntityYaw(n\Collider),40.0), 0
 
 							If KillTimer >= 0 Then n\State = 1
 							;[End Block]
@@ -3692,7 +3692,7 @@ Function UpdateNPCs()
 
                                     ;Animate2(n\obj, AnimTime(n\obj), 451,493, 0.5, False)
                                     If (prevFrame < 461 And n\Frame=>461) Then
-                                        If KillTimer => 0 Then Kill() : KillAnim = 0
+                                        If KillTimer => 0 Then KillFallAwayFrom(n)
                                         PlaySound_Strict(n\Sound)
                                     EndIf
                                     If (prevFrame < 476 And n\Frame=>476) Then PlaySound_Strict(n\Sound2)
@@ -3869,7 +3869,7 @@ Function UpdateNPCs()
 										Else
 											DeathMSG=I_Loc\DeathMessage_939
 										EndIf 
-										Kill()
+										KillFallAwayFrom(n)
 										If (Not GodMode) Then n\State = 5
 									EndIf								
 								Else
@@ -4943,7 +4943,7 @@ Function UpdateNPCs()
 										Injuries = Injuries + Rnd(0.75,1.5)
 										PlaySound2(LoadTempSound("SFX\General\Slash"+Rand(1,2)+".ogg"), Camera, n\Collider)
 										If Injuries > 10.0
-											Kill()
+											KillFallAwayFrom(n)
 											If PlayerRoom\RoomTemplate\Name$ = "dimension1499"
 												DeathMSG = I_Loc\DeathMessage_14991Dimension
 											Else
@@ -4964,7 +4964,7 @@ Function UpdateNPCs()
 										Injuries = Injuries + Rnd(0.75,1.5)
 										PlaySound2(LoadTempSound("SFX\General\Slash"+Rand(1,2)+".ogg"), Camera, n\Collider)
 										If Injuries > 10.0
-											Kill()
+											KillFallAwayFrom(n)
 											If PlayerRoom\RoomTemplate\Name$ = "dimension1499"
 												DeathMSG = I_Loc\DeathMessage_14991Dimension
 											Else
@@ -8087,6 +8087,11 @@ Function UpgradeNPC914(n.NPCs, setting%, x#, y#, z#)
 				ResetEntity(n\Collider)
 			EndIf
 	End Select
+End Function
+
+Function KillFallAwayFrom(n.NPCs)
+	Kill()
+	If Abs(DeltaYaw(Camera, n\Collider)) <= 90.0 Then KillAnim = 0 Else KillAnim = 1
 End Function
 
 Function PlayRunFootstep(n.NPCs, f.Footsteps, range# = 10, volume# = 1)
