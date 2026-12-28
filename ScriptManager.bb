@@ -1,3 +1,9 @@
+Function PushNamespace$(ns$)
+    Local prev$ = GetDefaultNamespace()
+    If prev = "" Then SetDefaultNamespace(ns) Else SetDefaultNamespace(prev + "::" + ns)
+    Return prev
+End Function
+
 Include "AngelBB.bb"
 Include "AngelCB.bb"
 Include "AngelSteam.bb"

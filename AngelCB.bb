@@ -1,9 +1,3 @@
-Function PushNamespace$(ns$)
-    Local prev$ = GetDefaultNamespace()
-    If prev = "" Then SetDefaultNamespace(ns) Else SetDefaultNamespace(prev + "::" + ns)
-    Return prev
-End Function
-
 Function RegisterCommon()
     RegisterGlobalProperty("float FPSFactor", &FPSFactor)
     RegisterGlobalProperty("float TimeScale", &TimeScale)

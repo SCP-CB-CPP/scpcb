@@ -3,8 +3,7 @@ Function RegisterSteamworks()
 	If HasRegisteredSteamworks Then Return
 	HasRegisteredSteamworks = True
 
-	Local ns$ = GetDefaultNamespace()
-	If ns <> "" Then SetDefaultNamespace(ns + "::Steam") Else SetDefaultNamespace("Steam")
+	Local ns$ = PushNamespace("Steam")
 
 	RegisterGlobalFunction("bool Init()", @Steam_Init)
 	RegisterGlobalFunction("bool RestartAppIfNecessary(int appID)", @Steam_RestartAppIfNecessary)
