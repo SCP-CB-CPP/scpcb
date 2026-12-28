@@ -8,9 +8,7 @@ Function UpdateEvents()
 	Local x#, y#, z#
 	
 	Local angle#
-	
-	CurrStepSFX = 0
-	
+		
 	UpdateRooms()
 	
 	For e.Events = Each Events
@@ -404,7 +402,7 @@ Function UpdateEvents()
 									mouse_x_speed_1#=0
 									mouse_y_speed_1#=0
 									
-									If e\EventState3-FPSfactor/30.0 < 12 And e\EventState3 > 12 Then PlaySound2(StepSFX(0,0,0), Camera, Collider, 8, 0.3)
+									If e\EventState3-FPSfactor/30.0 < 12 And e\EventState3 > 12 Then PlaySound2(DefaultSteps\Walk[0], Camera, Collider, 8, 0.3)
 									
 									ShowEntity Light
 									EntityAlpha(Light, 0.9-(e\EventState3/2.0))
@@ -1974,7 +1972,7 @@ Function UpdateEvents()
 					Injuries = Injuries+FPSfactor*0.00005
 					PrevSecondaryLightOn = SecondaryLightOn : SecondaryLightOn = True
 					
-					If (EntityY(Collider)<2000*RoomScale Or EntityY(Collider)>2608*RoomScale) Then CurrStepSFX = 1
+					If (EntityY(Collider)<2000*RoomScale Or EntityY(Collider)>2608*RoomScale) Then CurrStepSFX = PDSteps
 					
 					If e\Sound = 0 Then LoadEventSound(e,"SFX\Room\PocketDimension\Rumble.ogg")
 					If e\Sound2 = 0 Then e\Sound2 = LoadEventSound(e,"SFX\Room\PocketDimension\PrisonVoices.ogg",1)
@@ -6328,7 +6326,7 @@ Function UpdateEvents()
 					;Local dp.DrawPortal
 					
 					If e\EventState=1.0 Then ;the player is in the forest
-						CurrStepSFX = 2
+						CurrStepSFX = ForestSteps
 						
 						Curr106\Idle = True
 						
@@ -6477,6 +6475,7 @@ Function UpdateEvents()
 										If e\room\NPC[0]<>Null Then
 											;reset monster to the (hidden) idle state
 											e\room\NPC[0]\State = 0
+											e\room\NPC[0]\State3 = 0.0
 										EndIf
 										
 										PrevSecondaryLightOn = SecondaryLightOn
@@ -7202,7 +7201,7 @@ Function UpdateEvents()
 					EndIf
 					dist = Distance(EntityX(Collider),EntityZ(Collider),EntityX(e\room\obj),EntityZ(e\room\obj))
 					If dist < 2.0 Then
-						CurrStepSFX=1
+						CurrStepSFX=PDSteps
 						CurrSpeed = CurveValue(0.0, CurrSpeed, Max(dist*50,1.0))	
 						CrouchState = (2.0-dist)/2.0
 						
@@ -8579,7 +8578,7 @@ Function UpdateEvents()
 
 						e\EventState = CurveValue(1, e\EventState, 10)
 					Else
-						CurrStepSFX = 2
+						CurrStepSFX = ForestSteps
 
 						e\EventState = CurveValue(0, e\EventState, 10)
 					EndIf
@@ -8609,7 +8608,7 @@ Function UpdateEvents()
 					EndIf
 
 					If KillTimer >= 0 Then PlayerFallingPickDistance = 0
-					CurrStepSFX = 1
+					CurrStepSFX = PDSteps
 					ShouldPlay = 3
 					BlurTimer = 900
 
@@ -9058,7 +9057,7 @@ Function UpdateDimension1499()
 				Else
 					DropSpeed = 0
 				EndIf
-				CurrStepSFX=3
+				CurrStepSFX=DefaultSteps
 				PlayerFallingPickDistance = 0.0
 			Else
 				If e\EventState = 2.0

@@ -1874,7 +1874,7 @@ Type LoadingScreens
 	Field title$
 	Field alignx%, aligny%
 	Field disablebackground%
-	Field txt$[5], txtamount%
+	Field txt$[5]
 	; Inclusive prefix sum
 	Field txtDelay%[5], totalTxtDelay%
 End Type
@@ -1897,58 +1897,59 @@ Function InitLoadingScreens()
 		EndIf
 	Next
 	If Not hasOverride Then LoadLoadingScreens(LOADING_SCREENS_DATA_PATH)
+
+	For ls.LoadingScreens = Each LoadingScreens
+		ls\totalTxtDelay = 0
+		For i% = 0 To 4
+			ls\totalTxtDelay = ls\totalTxtDelay + Len(ls\txt[i]) * LoadingScreenTimePerCharacter
+			ls\txtDelay[i] = ls\totalTxtDelay
+		Next
+	Next
 End Function
 
 Function LoadLoadingScreens(file$)
-	Local TemporaryString$, i%
 	Local ls.LoadingScreens
 	
-	Local f = OpenFile(file)
-	
-	While Not Eof(f)
-		TemporaryString = Trim(ReadLine(f))
-		If Left(TemporaryString,1) = "[" Then
-			TemporaryString = Mid(TemporaryString, 2, Len(TemporaryString) - 2)
-			
-			ls.LoadingScreens = New LoadingScreens
-			LoadingScreenAmount=LoadingScreenAmount+1
-			ls\ID = LoadingScreenAmount
-			
-			ls\title = TemporaryString
-			ls\imgpath = GetINIString(file, TemporaryString, "image path")
-			
-			ls\totalTxtDelay = 0
-			For i = 0 To 4
-				ls\txt[i] = GetINIString(file, TemporaryString, "text"+(i+1))
-				ls\totalTxtDelay = ls\totalTxtDelay + Len(ls\txt[i]) * LoadingScreenTimePerCharacter
-				ls\txtDelay[i] = ls\totalTxtDelay
-				If ls\txt[i]<> "" Then ls\txtamount=ls\txtamount+1
-			Next
-			
-			ls\disablebackground = GetINIInt(file, TemporaryString, "disablebackground")
-			
-			Select Lower(GetINIString(file, TemporaryString, "align x"))
-				Case "left"
-					ls\alignx = -1
-				Case "middle", "center"
-					ls\alignx = 0
-				Case "right" 
-					ls\alignx = 1
-			End Select 
-			
-			Select Lower(GetINIString(file, TemporaryString, "align y"))
-				Case "top", "up"
-					ls\aligny = -1
-				Case "middle", "center"
-					ls\aligny = 0
-				Case "bottom", "down"
-					ls\aligny = 1
-			End Select 			
-			
-		EndIf
+	Local parse.ParsingStates = ParseIniBegin(file, False)
+	While ParseIniMove(parse)
+		Select parse\State
+			Case PARSE_SECTION
+				ls = New LoadingScreens
+				LoadingScreenAmount = LoadingScreenAmount + 1
+				ls\ID = LoadingScreenAmount
+				ls\title = parse\Section
+
+			Case PARSE_KEY_VALUE
+				Select Lower(parse\Key)
+					Case "image path"
+						ls\imgpath = parse\Value
+					Case "text1", "text2", "text3", "text4", "text5"
+						Local i% = Int(Right(parse\Key, 1)) - 1
+						ls\txt[i] = parse\Value
+					Case "disablebackground"
+						ls\disablebackground = ParseINIInt(parse\Value)
+					Case "align x"
+						Select Lower(parse\Value)
+							Case "left"
+								ls\alignx = -1
+							Case "middle", "center"
+								ls\alignx = 0
+							Case "right"
+								ls\alignx = 1
+						End Select
+					Case "align y"
+						Select Lower(parse\Value)
+							Case "top", "up"
+								ls\aligny = -1
+							Case "middle", "center"
+								ls\aligny = 0
+							Case "bottom", "down"
+								ls\aligny = 1
+						End Select
+				End Select
+		End Select
 	Wend
-	
-	CloseFile f
+	ParseIniEnd(parse)
 End Function
 
 Global LoadingScreenCHN% = 0
