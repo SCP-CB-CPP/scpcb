@@ -70,7 +70,6 @@ Function RegisterLoadingScreens()
     RegisterTypeField("LoadingScreen", "int AlignY", %LoadingScreens\aligny)
     RegisterTypeField("LoadingScreen", "bool DisableBackground", %LoadingScreens\DisableBackground)
     RegisterTypeField("LoadingScreen", "carray<string> Text", %LoadingScreens\txt)
-    RegisterTypeField("LoadingScreen", "int TextAmount", %LoadingScreens\txtamount)
     RegisterTypeField("LoadingScreen", "carray<int> TextDelay", %LoadingScreens\txtDelay)
     RegisterTypeField("LoadingScreen", "int TotalTextDelay", %LoadingScreens\totalTxtDelay)
 
@@ -735,6 +734,36 @@ Function RegisterMapGen()
     SetDefaultNamespace(ns)
 End Function
 
+Function RegisterFootsteps()
+    RegisterTypeFromPtr("Footsteps", %Footsteps)
+
+    RegisterTypeField("Footsteps", "string Name", %Footsteps\Name)
+    RegisterTypeField("Footsteps", "float VolumeFactor", %Footsteps\VolumeFactor)
+    RegisterTypeField("Footsteps", "carray<CB::Sound@> Walk", %Footsteps\Walk)
+    RegisterTypeField("Footsteps", "int WalkCount", %Footsteps\WalkCount)
+    RegisterTypeField("Footsteps", "carray<CB::Sound@> Run", %Footsteps\Run)
+    RegisterTypeField("Footsteps", "int RunCount", %Footsteps\RunCount)
+
+    Local ns$ = PushNamespace("Footsteps")
+    RegisterGlobalFunction("Footsteps@+ Find(string name)", @FindFootsteps)
+    RegisterGlobalFunction("Footsteps@+ GetFor(B3D::Entity@)", @GetStepSound)
+
+    RegisterGlobalFunction("void Initialize()", @InitFootsteps)
+    RegisterGlobalFunction("bool InitializeFromFile(string file)", @InitFootstepsFromFile)
+
+    RegisterGlobalFunction("void PlayForPlayer(float sprint, float crouch)", @PlayFootstep)
+
+    RegisterGlobalProperty("Footsteps@ Current", @CurrStepSFX)
+
+    RegisterGlobalProperty("Footsteps@ Default", @DefaultSteps)
+    RegisterGlobalProperty("Footsteps@ Forest", @ForestSteps)
+    RegisterGlobalProperty("Footsteps@ PocketDimension", @PDSteps)
+    RegisterGlobalProperty("Footsteps@ SCP049", @SCP049Steps)
+    RegisterGlobalProperty("Footsteps@ MTF", @MTFSteps)
+    RegisterGlobalProperty("Footsteps@ SCP", @SCPSteps)
+    SetDefaultNamespace(ns)
+End Function
+
 Function RegisterNPC()
     RegisterTypeFromPtr("NPC", %NPCs)
 
@@ -896,6 +925,11 @@ Function RegisterNPC()
     RegisterObjectMethod("NPC", "void FindNextElevator()", @FindNextElevator)
     RegisterObjectMethod("NPC", "void GoToElevator()", @GoToElevator)
     
+    RegisterObjectMethod("NPC", "void KillPlayerFallAway()", @KillFallAwayFrom)
+
+    RegisterObjectMethod("NPC", "void PlayStepSound()", @PlayFootstep)
+    RegisterObjectMethod("NPC", "void PlayRunStepSound()", @PlayRunFootstep)
+
     RegisterObjectMethod("NPC", "bool SeesNPC(NPC@ other)", @OtherNPCSeesMeNPC)
     RegisterObjectMethod("NPC", "bool SeesPlayer(bool disableSoundOnCrouch=false)", @MeNPCSeesPlayer)
     RegisterObjectMethod("NPC", "bool PlayerSees096Face(bool isSitting=false)", @Sees096Face)
@@ -916,6 +950,29 @@ Function RegisterNPC()
     RegisterObjectMethod("NPC", "void DisableNPC()", @DisableNPC)
 
     RegisterObjectMethod("NPC", "void ApplyDifficultySpeedScale()", @NPCSpeedChange)
+End Function
+
+Function RegisterMaterial()
+    RegisterTypeFromPtr("Material", %Materials)
+    
+    RegisterTypeField("Material", "string Name", %Materials\name)
+    RegisterTypeField("Material", "B3D::Texture@ Diffuse", %Materials\Diff)
+    RegisterTypeField("Material", "B3D::Texture@ Bump", %Materials\Bump)
+    RegisterTypeField("Material", "Footsteps@ StepSound", %Materials\StepSound)
+
+    Local ns$ = PushNamespace("Material")
+    RegisterGlobalFunction("void Initialize()", @InitMaterials)
+    RegisterGlobalFunction("void InitializeFromFile(string file)", @InitMaterialsFromFile)
+
+    PushNamespace("Cache")
+    RegisterGlobalFunction("Material@+ Find(string name)", @GetCache)
+    RegisterGlobalFunction("B3D::Texture@ FindTexture(string name)", @GetTextureFromCache)
+    RegisterGlobalFunction("B3D::Texture@ FindBump(string name)", @GetBumpFromCache)
+    RegisterGlobalFunction("void AddTexture(B3D::Texture@ texture, string nameOverride="+Chr(34)+Chr(34)+")")
+    RegisterGlobalFunction("void Clear()", @ClearTextureCache)
+    RegisterGlobalFunction("void Free()", @FreeTextureCache)
+
+    SetDefaultNamespace(ns)
 End Function
 
 Function RegisterMap()
@@ -1527,7 +1584,6 @@ Function RegisterSubtitles()
     RegisterGlobalFunction("void Draw()", @DrawSubtitles)
     RegisterGlobalFunction("void Render()", @RenderSubtitles)
 
-    RegisterGlobalFunction("string StripComments(string line)", @SubtitleStripComments)
     RegisterGlobalFunction("void LoadVoices(string path)", @LoadSubtitleVoices)
     RegisterGlobalFunction("void LoadTokens(string path, int tokenType)", @LoadSubtitleTokens)
     RegisterGlobalFunction("SubtitleEntry@+ CreateEntry(string key, string value, SubtitleColor@ color, int tokenType, bool isCaptionDefault)", @CreateSubtitleEntry)
@@ -1703,7 +1759,9 @@ Function RegisterCB()
     ; Fucking ugly but the dependencies have a ton of cycles.
     RegisterTypeFromPtr("Waypoint", %WayPoints)
     RegisterTypeFromPtr("Forest", %Forest)
+    RegisterFootsteps()
     RegisterNPC()
+    RegisterMaterial()
     RegisterMap()
     RegisterDecal()
     RegisterSkybox()
