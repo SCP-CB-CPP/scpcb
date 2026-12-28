@@ -1447,7 +1447,8 @@ Function UpdateNPCs()
 												CameraShake = 30
 												BlurTimer = 2000
 												DeathMSG = I_Loc\DeathMessage_096
-												Kill() : KillAnim = 0
+												Kill()
+												KillAnim = 1
 												For i = 0 To 6
 													PositionEntity pvt, EntityX(Collider)+Rnd(-0.1,0.1),EntityY(Collider)-0.05,EntityZ(Collider)+Rnd(-0.1,0.1)
 													TurnEntity pvt, 90, 0, 0
@@ -1551,8 +1552,6 @@ Function UpdateNPCs()
 							EndIf
 						Else ;play the eating animation if killtimer < 0 
 							AnimateNPC(n, Min(27,AnimTime(n\obj)), 193, 0.5)
-							PositionEntity n\Collider, CurveValue(EntityX(Head)-0.5*Sin(EntityYaw(Head)),EntityX(n\Collider),10.0),EntityY(n\Collider),CurveValue(EntityZ(Head)+0.5*Cos(EntityYaw(Head)),EntityZ(n\Collider),10.0)
-							RotateEntity n\Collider, 0, CurveAngle(EntityYaw(Head)-180.0,EntityYaw(n\Collider),20.0), 0
 							
 							;Animate2(n\obj, AnimTime(n\obj), Min(27,AnimTime(n\obj)), 193, 0.5)
 						EndIf
