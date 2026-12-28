@@ -753,14 +753,14 @@ Function RegisterFootsteps()
 
     RegisterGlobalFunction("void PlayForPlayer(float sprint, float crouch)", @PlayFootstep)
 
-    RegisterGlobalProperty("Footsteps@ Current", @CurrStepSFX)
+    RegisterGlobalProperty("Footsteps@ Current", &CurrStepSFX)
 
-    RegisterGlobalProperty("Footsteps@ Default", @DefaultSteps)
-    RegisterGlobalProperty("Footsteps@ Forest", @ForestSteps)
-    RegisterGlobalProperty("Footsteps@ PocketDimension", @PDSteps)
-    RegisterGlobalProperty("Footsteps@ SCP049", @SCP049Steps)
-    RegisterGlobalProperty("Footsteps@ MTF", @MTFSteps)
-    RegisterGlobalProperty("Footsteps@ SCP", @SCPSteps)
+    RegisterGlobalProperty("Footsteps@ Default", &DefaultSteps)
+    RegisterGlobalProperty("Footsteps@ Forest", &ForestSteps)
+    RegisterGlobalProperty("Footsteps@ PocketDimension", &PDSteps)
+    RegisterGlobalProperty("Footsteps@ SCP049", &SCP049Steps)
+    RegisterGlobalProperty("Footsteps@ MTF", &MTFSteps)
+    RegisterGlobalProperty("Footsteps@ SCP", &SCPSteps)
     SetDefaultNamespace(ns)
 End Function
 
@@ -968,7 +968,7 @@ Function RegisterMaterial()
     RegisterGlobalFunction("Material@+ Find(string name)", @GetCache)
     RegisterGlobalFunction("B3D::Texture@ FindTexture(string name)", @GetTextureFromCache)
     RegisterGlobalFunction("B3D::Texture@ FindBump(string name)", @GetBumpFromCache)
-    RegisterGlobalFunction("void AddTexture(B3D::Texture@ texture, string nameOverride="+Chr(34)+Chr(34)+")")
+    RegisterGlobalFunction("void AddTexture(B3D::Texture@ texture, string nameOverride="+Chr(34)+Chr(34)+")", @AddTextureToCache)
     RegisterGlobalFunction("void Clear()", @ClearTextureCache)
     RegisterGlobalFunction("void Free()", @FreeTextureCache)
 
@@ -1272,6 +1272,7 @@ Function RegisterPlayer()
     RegisterGlobalProperty("float Side", &side)
     RegisterGlobalProperty("bool Crouch", &Crouch)
     RegisterGlobalProperty("float CrouchState", &CrouchState)
+    RegisterGlobalProperty("bool HasStepped", &PlayerStepped)
 
     RegisterGlobalProperty("int CurrentZone", &PlayerZone)
     RegisterGlobalProperty("Room@ CurrentRoom", &PlayerRoom)
@@ -1725,6 +1726,7 @@ Function Register914()
     RegisterEnumValue("Setting", "VeryFine", 4)
 
     RegisterGlobalFunction("void Use(Item@ item, Setting setting, float x, float y, float z)", @Use914)
+    RegisterGlobalFunction("void Use(NPC@ npc, Setting setting, float x, float y, float z)", @UpgradeNPC914)
 
     RegisterGlobalProperty("int RefinedItems", &RefinedItems)
 

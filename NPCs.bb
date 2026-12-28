@@ -8149,7 +8149,6 @@ Function CopyExistingNPCObj%(n.NPCs)
 	Return False
 End Function
 
-; TODO: Expose function
 Function UpgradeNPC914(n.NPCs, setting%, x#, y#, z#)
 	If UpgradeNPC914\Subscribers > 0 Then
 		PrepareFunction(5)
