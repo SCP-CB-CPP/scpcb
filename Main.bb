@@ -4265,7 +4265,7 @@ Function DrawGUI()
 		EndIf
 	EndIf
 	
-	Local PrevInvOpen% = InvOpen, MouseSlot% = 66
+	Local PrevInvOpen% = InvOpen
 	
 	Local shouldDrawHUD%=True
 	If SelectedDoor <> Null Then
@@ -4407,621 +4407,11 @@ Function DrawGUI()
 		EndIf
 	EndIf
 	
-	Local spacing%
-	Local PrevOtherOpen.Items
-	
-	Local OtherSize%,OtherAmount%
-	
-	Local isEmpty%
-	
-	Local isMouseOn%
-	
-	Local closedInv%
-	
 	If OtherOpen<>Null Then
-		;[Block]
-		PrevOtherOpen = OtherOpen
-		OtherSize=OtherOpen\Inventory\Size;Int(OtherOpen\state2)
-		
-		For i%=0 To OtherSize-1
-			If OtherOpen\Inventory\Items[i] <> Null Then
-				OtherAmount = OtherAmount+1
-			EndIf
-		Next
-		
-		;If OtherAmount > 0 Then
-		;	OtherOpen\state = 1.0
-		;Else
-		;	OtherOpen\state = 0.0
-		;EndIf
 		InvOpen = False
-		SelectedDoor = Null
-		Local tempX% = 0
-		
-		Local width% = 70 * HUDScale
-		Local height% = 70 * HUDScale
-		spacing% = 35 * HUDScale
-		
-		x = GraphicWidth / 2 - (width * PlayerInventory\Size /2 + spacing * (PlayerInventory\Size / 2 - 1)) / 2
-		y = GraphicHeight / 2 - (height * OtherSize /5 + height * (OtherSize / 5 - 1)) / 2;height
-		
-		ItemAmount = 0
-		For  n% = 0 To OtherSize - 1
-			isMouseOn% = False
-			If ScaledMouseX() > x And ScaledMouseX() < x + width Then
-				If ScaledMouseY() > y And ScaledMouseY() < y + height Then
-					isMouseOn = True
-				EndIf
-			EndIf
-			
-			If isMouseOn Then
-				MouseSlot = n
-				Color 255, 0, 0
-				Rect(x - 1, y - 1, width + 2, height + 2)
-			EndIf
-			
-			DrawFrame(x, y, width, height, (x Mod 64 * HUDScale), (x Mod 64 * HUDScale))
-			
-			If OtherOpen = Null Then Exit
-			
-			If OtherOpen\Inventory\Items[n] <> Null Then
-				If (SelectedItem <> OtherOpen\Inventory\Items[n] Or isMouseOn) Then DrawImage(OtherOpen\Inventory\Items[n]\invimg, x + width / 2 - 32 * HUDScale, y + height / 2 - 32 * HUDScale)
-			EndIf
-			If OtherOpen\Inventory\Items[n] <> Null And SelectedItem <> OtherOpen\Inventory\Items[n] Then
-			;drawimage(OtherOpen\Inventory\Items[n].InvIMG, x + width / 2 - 32 * HUDScale, y + height / 2 - 32 * HUDScale)
-				If isMouseOn Then
-					SetFont Font1
-					Color 0,0,0
-					Text(x + width / 2 + 1, y + height + spacing - 15 + 1, OtherOpen\Inventory\Items[n]\itemtemplate\displayname, True)
-					Color 255, 255, 255	
-					Text(x + width / 2, y + height + spacing - 15, OtherOpen\Inventory\Items[n]\itemtemplate\displayname, True)
-					If SelectedItem = Null Then
-						If MouseHit1 Then
-							SelectedItem = OtherOpen\Inventory\Items[n]
-							MouseHit1 = False
-							
-							If DoubleClick Then
-								PlayPickSound(OtherOpen\Inventory\Items[n])
-								OtherOpen = Null
-								closedInv=True
-								InvOpen = False
-								DoubleClick = False
-							EndIf
-							
-						EndIf
-					Else
-						
-					EndIf
-				EndIf
-				
-				ItemAmount=ItemAmount+1
-			Else
-				If isMouseOn And MouseHit1 Then
-					For z% = 0 To OtherSize - 1
-						If OtherOpen\Inventory\Items[z] = SelectedItem Then
-							OtherOpen\Inventory\Items[z] = Null
-							Exit
-						EndIf
-					Next
-					OtherOpen\Inventory\Items[n] = SelectedItem
-				EndIf
-				
-			EndIf					
-			
-			x=x+width + spacing
-			tempX=tempX + 1
-			If tempX = 5 Then 
-				tempX=0
-				y = y + height*2 
-				x = GraphicWidth / 2 - (width * PlayerInventory\Size /2 + spacing * (PlayerInventory\Size / 2 - 1)) / 2
-			EndIf
-		Next
-		
-		If SelectedItem <> Null Then
-			If MouseDown1 Then
-				If MouseSlot = 66 Lor SelectedItem <> PrevOtherOpen\Inventory\Items[MouseSlot] Then
-					DrawImage(SelectedItem\invimg, ScaledMouseX() - ImageWidth(SelectedItem\itemtemplate\invimg) / 2, ScaledMouseY() - ImageHeight(SelectedItem\itemtemplate\invimg) / 2)
-				EndIf
-			Else
-				If MouseSlot = 66 Then
-					DropItem(SelectedItem)
-					
-					isEmpty=True
-					If OtherOpen\itemtemplate\name = "wallet" Then
-						For z% = 0 To OtherSize - 1
-							If OtherOpen\Inventory\Items[z]<>Null
-								Local name$=OtherOpen\Inventory\Items[z]\itemtemplate\name
-								If name$<>"25ct" And name$<>"coin" And name$<>"key" And name$<>"scp860" Then
-									isEmpty=False
-									Exit
-								EndIf
-							EndIf
-						Next
-					Else
-						For z% = 0 To OtherSize - 1
-							If OtherOpen\Inventory\Items[z]<>Null
-								isEmpty = False
-								Exit
-							EndIf
-						Next
-					EndIf
-					
-					If isEmpty Then
-						Select OtherOpen\itemtemplate\name
-							Case "clipboard"
-								OtherOpen\invimg = OtherOpen\itemtemplate\invimg2
-								SetAnimTime OtherOpen\model,17.0
-							Case "wallet"
-								SetAnimTime OtherOpen\model,0.0
-						End Select
-					EndIf
-					
-					SelectedItem = Null
-					OtherOpen = Null
-					closedInv=True
-					
-					MoveMouse viewport_center_x, viewport_center_y
-				Else
-					
-					If PrevOtherOpen\Inventory\Items[MouseSlot] = Null Then
-						For z% = 0 To OtherSize - 1
-							If PrevOtherOpen\Inventory\Items[z] = SelectedItem Then
-								PrevOtherOpen\Inventory\Items[z] = Null
-								Exit
-							EndIf
-						Next
-						PrevOtherOpen\Inventory\Items[MouseSlot] = SelectedItem
-						SelectedItem = Null
-					ElseIf PrevOtherOpen\Inventory\Items[MouseSlot] <> SelectedItem
-						Msg = I_Loc\MessageItem_Cantcombine
-						MsgTimer = 70 * 5
-					EndIf
-					
-				EndIf
-				SelectedItem = Null
-			EndIf
-		EndIf
-		
-		If Fullscreen Then DrawImage CursorIMG,ScaledMouseX(),ScaledMouseY()
-		If (closedInv) And (Not InvOpen) Then 
-			OtherOpen=Null
-			UpdateMenuState()
-		EndIf
-		;[End Block]
-		
+		DrawInventory(OtherOpen\Inventory)
 	Else If InvOpen Then
-		SelectedDoor = Null
-		
-		width% = 70 * HUDScale
-		height% = 70 * HUDScale
-		spacing% = 35 * HUDScale
-
-		Local rows% = 1
-		Local rowDiff# = INFINITY
-		For n% = 2 To PlayerInventory\Size / 4
-			If PlayerInventory\Size Mod n <> 0 Then Continue
-			Local diff# = Abs((n / (PlayerInventory\Size / Float(n))) - (2.0 / 5))
-			If diff < rowDiff Then
-				rowDiff = diff
-				rows = n
-			EndIf
-		Next
-		; Can't find non-jagged layout, find the most accurate jagged one.
-		If rowDiff = INFINITY
-			For n% = 1 To PlayerInventory\Size / 4
-				diff# = Abs((n / (PlayerInventory\Size / Float(n))) - (2.0 / 5))
-				If diff < rowDiff Then
-					rowDiff = diff
-					rows = n
-				EndIf
-			Next
-		EndIf
-		Local columns = (PlayerInventory\Size + rows - 1) / rows
-
-		x = GraphicWidth / 2 - (width * columns + spacing * (columns - 1)) / 2
-		y = GraphicHeight / 2 - (height * rows + height * (rows - 1)) / 2
-
-		ItemAmount = 0
-		For  n% = 0 To PlayerInventory\Size - 1
-			isMouseOn% = False
-			If ScaledMouseX() > x And ScaledMouseX() < x + width Then
-				If ScaledMouseY() > y And ScaledMouseY() < y + height Then
-					isMouseOn = True
-				End If
-			EndIf
-			
-			If Inventory(n) <> Null Then
-				Color 200, 200, 200
-				If Inventory(n)\Picked = 2 Then Rect(x - 3, y - 3, width + 6, height + 6)
-			EndIf
-			
-			If isMouseOn Then
-				MouseSlot = n
-				Color 255, 0, 0
-				Rect(x - 1, y - 1, width + 2, height + 2)
-			EndIf
-			
-			Color 255, 255, 255
-			DrawFrame(x, y, width, height, (x Mod 64 * HUDScale), (x Mod 64 * HUDScale))
-			
-			If Inventory(n) <> Null Then
-				If (SelectedItem <> Inventory(n) Or isMouseOn) Then 
-					DrawImage(Inventory(n)\invimg, x + width / 2 - 32 * HUDScale, y + height / 2 - 32 * HUDScale)
-				EndIf
-			EndIf
-			
-			If Inventory(n) <> Null And SelectedItem <> Inventory(n) Then
-				;drawimage(Inventory(n).InvIMG, x + width / 2 - 32 * HUDScale, y + height / 2 - 32 * HUDScale)
-				If isMouseOn Then
-					If SelectedItem = Null Then
-						If MouseHit1 Then
-							SelectedItem = Inventory(n)
-							MouseHit1 = False
-							
-							If DoubleClick Then
-								If WearingHazmat > 0 And SelectedItem\itemtemplate\group <> "hazmat" Then
-									Msg = I_Loc\MessageItem_HazmatNouseAny
-									MsgTimer = 70*5
-									SelectedItem = Null
-									Return
-								EndIf
-								If Inventory(n)\itemtemplate\name = "scp2536-1" Then
-									If SteamActive And (Not UsedConsole) And Inventory(n)\state <> 3 Then
-										Steam_Achieve("AchvXmasGift")
-										Steam_SetStatInt("presents_opened", Steam_GetStatInt("presents_opened") + 1)
-										Steam_SetStatInt("has_opened_present", 1)
-									EndIf
-									PlaySound_Strict(LoadTempSound("SFX\Christmas\tear2536-1.ogg"))
-									If Inventory(n)\State = 3 Then
-										ScaleEntity(Inventory(n)\model, EntityScaleX(Inventory(n)\model) * 0.8, EntityScaleY(Inventory(n)\model) * 0.8, EntityScaleZ(Inventory(n)\model) * 0.8)
-										DropItem(Inventory(n))
-										InvOpen = False
-										DoubleClick = False
-									Else
-										Local refinement% = -1
-										Select Inventory(n)\state
-											Case 1
-												refinement = SCP914_ROUGH
-											Case 2
-												refinement = SCP914_COARSE
-											Case 3
-												refinement = SCP914_ONE_TO_ONE
-											Case 4
-												refinement = SCP914_FINE
-											Case 5
-												refinement = SCP914_VERY_FINE
-										End Select
-										Local newItem.Items = DetermineGiftItem()
-										RemoveItem(Inventory(n))
-										If refinement <> -1 Then
-											Local cx# = EntityX(Collider), cy# = EntityY(Collider), cz# = EntityZ(Collider)
-											Use914(newItem, refinement, cx, cy, cz)
-											newItem = Null
-											For it.Items = Each Items
-												If cx = EntityX(it\collider) And cy = EntityY(it\collider) And cz = EntityZ(it\collider) Then
-													newItem = it
-													Exit
-												EndIf
-											Next
-										EndIf
-										If newItem = Null Then
-											InvOpen = False
-											DoubleClick = False
-										Else
-											SetInventory(n, newItem)
-											newItem\Picked = True
-											newItem\itemtemplate\found = True
-											HideEntity(newItem\collider)
-										EndIf
-									EndIf
-								Else
-									PlayPickSound(Inventory(n))
-									InvOpen = False
-									DoubleClick = False
-								EndIf
-							EndIf
-							
-						EndIf
-						
-						If Inventory(n) <> Null Then
-							SetFont Font1
-							Color 0,0,0
-							Text(x + width / 2 + 1, y + height + spacing - 15 + 1, Inventory(n)\displayname, True)							
-							Color 255, 255, 255	
-							Text(x + width / 2, y + height + spacing - 15, Inventory(n)\displayname, True)	
-						EndIf
-					EndIf
-				EndIf
-				
-				ItemAmount=ItemAmount+1
-			Else
-				If isMouseOn And MouseHit1 Then
-					For z% = 0 To PlayerInventory\Size - 1
-						If Inventory(z) = SelectedItem Then
-							SetInventory(z, Null)
-							Exit
-						EndIf
-					Next
-					SetInventory(n, SelectedItem)
-				End If
-				
-			EndIf					
-			
-			x=x+width + spacing
-			If (n+1) Mod columns = 0 Then 
-				y = y + height*2 
-				If rows * columns = PlayerInventory\Size Lor n + 2 <= columns * (rows - 1) Then
-					x = GraphicWidth / 2 - (width * columns + spacing * (columns - 1)) / 2
-				Else
-					Local lastColumns% = PlayerInventory\Size Mod columns
-					x = GraphicWidth / 2 - (width * lastColumns + spacing * (lastColumns - 1)) / 2
-				EndIf
-			EndIf
-		Next
-		
-		If SelectedItem <> Null Then
-			If MouseDown1 Then
-				If MouseSlot = 66 Lor SelectedItem <> Inventory(MouseSlot) Then
-					DrawImage(SelectedItem\invimg, ScaledMouseX() - ImageWidth(SelectedItem\itemtemplate\invimg) / 2, ScaledMouseY() - ImageHeight(SelectedItem\itemtemplate\invimg) / 2)
-				EndIf
-			Else
-				If MouseSlot = 66 Then
-					Select SelectedItem\itemtemplate\name
-						Case "vest","finevest","hazmatsuit","hazmatsuit2","hazmatsuit3"
-							Msg = I_Loc\MessageHelp_Remove
-							MsgTimer = 70*5
-						Case "scp1499","super1499"
-							If Wearing1499>0 Then
-								Msg = I_Loc\MessageHelp_Remove
-								MsgTimer = 70*5
-							Else
-								DropItem(SelectedItem)
-								SelectedItem = Null
-								InvOpen = False
-							EndIf
-						Default
-							DropItem(SelectedItem)
-							SelectedItem = Null
-							InvOpen = False
-					End Select
-					
-					MoveMouse viewport_center_x, viewport_center_y
-				Else
-					If Inventory(MouseSlot) = Null Then
-						For z% = 0 To PlayerInventory\Size - 1
-							If Inventory(z) = SelectedItem Then
-								SetInventory(z, Null)
-								Exit
-							EndIf
-						Next
-						SetInventory(MouseSlot, SelectedItem)
-						SelectedItem = Null
-					ElseIf Inventory(MouseSlot) <> SelectedItem
-						Local groupSelector$ = ""
-						If SelectedItem\itemtemplate\group = "paper" Lor SelectedItem\itemtemplate\group = "misc" Then groupSelector = SelectedItem\itemtemplate\name
-						Select SelectedItem\itemtemplate\name
-							Case groupSelector,"key1","key2","key3","key4","key5","key6","oldpaper","badge","oldbadge","ticket","25ct","coin","key","scp860"
-								;[Block]
-								If Inventory(MouseSlot)\itemtemplate\name = "clipboard" Then
-									;Add an item to clipboard
-									Local added.Items = Null
-									Local b$ = SelectedItem\itemtemplate\group
-									Local b2$ = SelectedItem\itemtemplate\name
-									If (b<>"misc" And b2<>"25ct" And b2<>"coin" And b2<>"key" And b2<>"scp860" And b2<>"scp714") Or (b2="playingcard" Or b2="mastercard") Then
-										For c% = 0 To Inventory(MouseSlot)\Inventory\Size-1
-											If (Inventory(MouseSlot)\Inventory\Items[c] = Null)
-												If SelectedItem <> Null Then
-													Inventory(MouseSlot)\Inventory\Items[c] = SelectedItem
-													Inventory(MouseSlot)\state = 1.0
-													SetAnimTime Inventory(MouseSlot)\model,0.0
-													Inventory(MouseSlot)\invimg = Inventory(MouseSlot)\itemtemplate\invimg
-													
-													For ri% = 0 To PlayerInventory\Size - 1
-														If Inventory(ri) = SelectedItem Then
-															SetInventory(ri, Null)
-															PlayPickSound(SelectedItem)
-															Exit
-														EndIf
-													Next
-													added = SelectedItem
-													SelectedItem = Null : Exit
-												EndIf
-											EndIf
-										Next
-										If SelectedItem <> Null Then
-											Msg = I_Loc\MessageItem_ClipboardFull
-										Else
-											If added\itemtemplate\group = "paper" Or added\itemtemplate\name = "oldpaper" Then
-												Msg = I_Loc\MessageItem_ClipboardAddPaper
-											ElseIf added\itemtemplate\name = "badge" Lor added\itemtemplate\name = "oldbadge"
-												Msg = Format(I_Loc\MessageItem_ClipboardAddBadge, added\itemtemplate\displayname)
-											Else
-												Msg = Format(I_Loc\MessageItem_ClipboardAdd, added\itemtemplate\displayname)
-											EndIf
-											
-										EndIf
-										MsgTimer = 70 * 5
-									Else
-										Msg = I_Loc\MessageItem_Cantcombine
-										MsgTimer = 70 * 5
-									EndIf
-								ElseIf Inventory(MouseSlot)\itemtemplate\name = "wallet" Then
-									;Add an item to wallet
-									added.Items = Null
-									b$ = SelectedItem\itemtemplate\group
-									b2$ = SelectedItem\itemtemplate\name
-									If (b<>"misc" And b<>"paper" And b2<>"oldpaper") Or (b2="playingcard" Or b2="mastercard") Then
-										For c% = 0 To Inventory(MouseSlot)\Inventory\Size-1
-											If (Inventory(MouseSlot)\Inventory\Items[c] = Null)
-												If SelectedItem <> Null Then
-													Inventory(MouseSlot)\Inventory\Items[c] = SelectedItem
-													Inventory(MouseSlot)\state = 1.0
-													If b2<>"25ct" And b2<>"coin" And b2<>"key" And b2<>"scp860"
-														SetAnimTime Inventory(MouseSlot)\model,3.0
-													EndIf
-													Inventory(MouseSlot)\invimg = Inventory(MouseSlot)\itemtemplate\invimg
-													
-													For ri% = 0 To PlayerInventory\Size - 1
-														If Inventory(ri) = SelectedItem Then
-															SetInventory(ri, Null)
-															PlayPickSound(SelectedItem)
-															Exit
-														EndIf
-													Next
-													added = SelectedItem
-													SelectedItem = Null : Exit
-												EndIf
-											EndIf
-										Next
-										If SelectedItem <> Null Then
-											Msg = I_Loc\MessageItem_WalletFull
-										Else
-											Msg = Format(I_Loc\MessageItem_WalletAdd, added\itemtemplate\displayname)
-										EndIf
-										
-										MsgTimer = 70 * 5
-									Else
-										Msg = I_Loc\MessageItem_Cantcombine
-										MsgTimer = 70 * 5
-									EndIf
-								Else
-									Msg = I_Loc\MessageItem_Cantcombine
-									MsgTimer = 70 * 5
-								EndIf
-								SelectedItem = Null
-								
-								;[End Block]
-							Case "bat"
-								;[Block]
-								Select Inventory(MouseSlot)\itemtemplate\name
-									Case "snav", "snav300", "snav310"
-										PlayPickSound(SelectedItem)
-										RemoveItem (SelectedItem)
-										SelectedItem = Null
-										Inventory(MouseSlot)\state = 100.0
-										Msg = I_Loc\MessageItem_NavBatReplace
-										MsgTimer = 70 * 5
-									Case "snavulti"
-										Msg = I_Loc\MessageItem_NavBatNoplace
-										MsgTimer = 70 * 5
-									Case "radio"
-										PlayPickSound(SelectedItem)
-										RemoveItem (SelectedItem)
-										SelectedItem = Null
-										Inventory(MouseSlot)\state = 100.0
-										Msg = I_Loc\MessageItem_RadioBatReplace
-										MsgTimer = 70 * 5
-									Case "fineradio", "veryfineradio"
-										Msg = I_Loc\MessageItem_RadioBatNoplace
-										MsgTimer = 70 * 5
-									Case "18vradio"
-										Msg = I_Loc\MessageItem_RadioBatNofit
-										MsgTimer = 70 * 5
-									Case "supernv", "nvgoggles"
-										PlayPickSound(SelectedItem)
-										RemoveItem (SelectedItem)
-										SelectedItem = Null
-										Inventory(MouseSlot)\state = 1000.0
-										Msg = I_Loc\MessageItem_NvgBatReplace
-										MsgTimer = 70 * 5
-									Case "finenvgoggles"
-										Msg = I_Loc\MessageItem_NvgBatNoplace
-										MsgTimer = 70 * 5
-									Default
-										Msg = I_Loc\MessageItem_Cantcombine
-										MsgTimer = 70 * 5	
-								End Select
-								;[End Block]
-							Case "18vbat"
-								;[Block]
-								Select Inventory(MouseSlot)\itemtemplate\name
-									Case "snav", "snav300", "snav310"
-										Msg = I_Loc\MessageItem_NavBatNofit
-										MsgTimer = 70 * 5
-									Case "snavulti"
-										Msg = I_Loc\MessageItem_NavBatNoplace
-										MsgTimer = 70 * 5
-									Case "radio"
-										Msg = I_Loc\MessageItem_RadioBatNofit
-										MsgTimer = 70 * 5
-									Case "fineradio", "veryfineradio"
-										Msg = I_Loc\MessageItem_RadioBatNoplace
-										MsgTimer = 70 * 5
-									Case "18vradio"
-										PlayPickSound(SelectedItem)
-										RemoveItem (SelectedItem)
-										SelectedItem = Null
-										Inventory(MouseSlot)\state = 100.0
-										Msg = I_Loc\MessageItem_RadioBatReplace
-										MsgTimer = 70 * 5
-									Default
-										Msg = I_Loc\MessageItem_Cantcombine
-										MsgTimer = 70 * 5
-								End Select
-								;[End Block]
-							Case "killbat"
-								;[Block]
-								Select Inventory(MouseSlot)\itemtemplate\name
-									Case "snav", "snav300", "snav310"
-										PlayPickSound(SelectedItem)
-										RemoveItem (SelectedItem)
-										SelectedItem = Null
-										Inventory(MouseSlot)\state = INFINITY
-										Msg = I_Loc\MessageItem_NavBatReplace
-										MsgTimer = 70 * 5
-									Case "snavulti"
-										Msg = I_Loc\MessageItem_NavBatNoplace
-										MsgTimer = 70 * 5
-									Case "radio"
-										PlayPickSound(SelectedItem)
-										RemoveItem (SelectedItem)
-										SelectedItem = Null
-										Inventory(MouseSlot)\state = INFINITY
-										Msg = I_Loc\MessageItem_RadioBatReplace
-										MsgTimer = 70 * 5
-									Case "fineradio", "veryfineradio"
-										Msg = I_Loc\MessageItem_RadioBatNoplace
-										MsgTimer = 70 * 5
-									Case "18vradio"
-										PlayPickSound(SelectedItem)
-										RemoveItem (SelectedItem)
-										SelectedItem = Null
-										Inventory(MouseSlot)\state = INFINITY
-										Msg = I_Loc\MessageItem_RadioBatReplace
-										MsgTimer = 70 * 5
-									Case "supernv", "nvgoggles"
-										PlayPickSound(SelectedItem)
-										RemoveItem (SelectedItem)
-										SelectedItem = Null
-										Inventory(MouseSlot)\state = INFINITY
-										Msg = I_Loc\MessageItem_NvgBatReplace
-										MsgTimer = 70 * 5
-									Case "finenvgoggles"
-										Msg = I_Loc\MessageItem_NvgBatNoplace
-										MsgTimer = 70 * 5
-									Default
-										Msg = I_Loc\MessageItem_Cantcombine
-										MsgTimer = 70 * 5	
-								End Select
-								;[End Block]
-							Default
-								;[Block]
-								Msg = I_Loc\MessageItem_Cantcombine
-								MsgTimer = 70 * 5
-								;[End Block]
-						End Select					
-					End If
-					
-				End If
-				SelectedItem = Null
-			End If
-		End If
-		
-		If Fullscreen Then DrawImage CursorIMG, ScaledMouseX(),ScaledMouseY()
-		
-		If InvOpen = False Then 
-			UpdateMenuState()
-		EndIf
+		DrawInventory(PlayerInventory)
 	Else ;invopen = False
 		
 		If SelectedItem <> Null Then
@@ -5972,8 +5362,8 @@ Function DrawGUI()
 					
 					x = HUDEndX - ImageWidth(SelectedItem\itemtemplate\img)*0.5+20*HUDScale
 					y = HUDEndY - ImageHeight(SelectedItem\itemtemplate\img)*0.4-85*HUDScale
-					width = 287*HUDScale
-					height = 256*HUDScale
+					Local width = 287*HUDScale
+					Local height = 256*HUDScale
 					
 					Local PlayerX,PlayerZ
 					
@@ -6722,6 +6112,458 @@ Function DrawGUI()
 	DrawHUD()
 	
 	CatchErrors("DrawGUI")
+End Function
+
+Function DrawInventory(inv.Inventories)
+	SelectedDoor = Null
+
+	Local width% = 70 * HUDScale
+	Local height% = 70 * HUDScale
+	Local spacing% = 35 * HUDScale
+
+	Local columns% = Max(1, Min(5, inv\Size))
+	Local rows% = (inv\Size + columns - 1) / columns
+
+	Local x% = GraphicWidth / 2 - (width * columns + spacing * (columns - 1)) / 2
+	Local y% = GraphicHeight / 2 - (height * rows + height * (rows - 1)) / 2
+
+	Local MouseSlot% = 66
+	Local closedInv% = False
+	ItemAmount = 0
+	For  n% = 0 To inv\Size - 1
+		Local isMouseOn% = False
+		If ScaledMouseX() > x And ScaledMouseX() < x + width Then
+			If ScaledMouseY() > y And ScaledMouseY() < y + height Then
+				isMouseOn = True
+			End If
+		EndIf
+		
+		If inv\Items[n] <> Null Then
+			Color 200, 200, 200
+			If inv\Items[n]\Picked = 2 Then Rect(x - 3, y - 3, width + 6, height + 6)
+		EndIf
+		
+		If isMouseOn Then
+			MouseSlot = n
+			Color 255, 0, 0
+			Rect(x - 1, y - 1, width + 2, height + 2)
+		EndIf
+		
+		Color 255, 255, 255
+		DrawFrame(x, y, width, height, (x Mod 64 * HUDScale), (x Mod 64 * HUDScale))
+		
+		If inv\Items[n] <> Null Then
+			If (SelectedItem <> inv\Items[n] Or isMouseOn) Then 
+				DrawImage(inv\Items[n]\invimg, x + width / 2 - 32 * HUDScale, y + height / 2 - 32 * HUDScale)
+			EndIf
+		EndIf
+
+		If inv\Items[n] <> Null And SelectedItem <> inv\Items[n] Then
+			;drawimage(inv\Items[n].InvIMG, x + width / 2 - 32 * HUDScale, y + height / 2 - 32 * HUDScale)
+			If isMouseOn Then
+				If SelectedItem = Null Then
+					If MouseHit1 Then
+						SelectedItem = inv\Items[n]
+						MouseHit1 = False
+						
+						If DoubleClick Then
+							If WearingHazmat > 0 And SelectedItem\itemtemplate\group <> "hazmat" Then
+								Msg = I_Loc\MessageItem_HazmatNouseAny
+								MsgTimer = 70*5
+								SelectedItem = Null
+								Return
+							EndIf
+							If inv\Items[n]\itemtemplate\name = "scp2536-1" Then
+								If SteamActive And (Not UsedConsole) And inv\Items[n]\state <> 3 Then
+									Steam_Achieve("AchvXmasGift")
+									Steam_SetStatInt("presents_opened", Steam_GetStatInt("presents_opened") + 1)
+									Steam_SetStatInt("has_opened_present", 1)
+								EndIf
+								PlaySound_Strict(LoadTempSound("SFX\Christmas\tear2536-1.ogg"))
+								If inv\Items[n]\State = 3 Then
+									ScaleEntity(inv\Items[n]\model, EntityScaleX(inv\Items[n]\model) * 0.8, EntityScaleY(inv\Items[n]\model) * 0.8, EntityScaleZ(inv\Items[n]\model) * 0.8)
+									DropItem(inv\Items[n])
+									closedInv = True
+									DoubleClick = False
+								Else
+									Local refinement% = -1
+									Select inv\Items[n]\state
+										Case 1
+											refinement = SCP914_ROUGH
+										Case 2
+											refinement = SCP914_COARSE
+										Case 3
+											refinement = SCP914_ONE_TO_ONE
+										Case 4
+											refinement = SCP914_FINE
+										Case 5
+											refinement = SCP914_VERY_FINE
+									End Select
+									Local newItem.Items = DetermineGiftItem()
+									RemoveItem(inv\Items[n])
+									If refinement <> -1 Then
+										Local cx# = EntityX(Collider), cy# = EntityY(Collider), cz# = EntityZ(Collider)
+										Use914(newItem, refinement, cx, cy, cz)
+										newItem = Null
+										For it.Items = Each Items
+											If cx = EntityX(it\collider) And cy = EntityY(it\collider) And cz = EntityZ(it\collider) Then
+												newItem = it
+												Exit
+											EndIf
+										Next
+									EndIf
+									If newItem = Null Then
+										closedInv = True
+										DoubleClick = False
+									Else
+										inv\Items[n] = newItem
+										newItem\Picked = True
+										newItem\itemtemplate\found = True
+										HideEntity(newItem\collider)
+									EndIf
+								EndIf
+							Else
+								PlayPickSound(inv\Items[n])
+								closedInv = True
+								DoubleClick = False
+							EndIf
+						EndIf
+						
+					EndIf
+					
+					If inv\Items[n] <> Null Then
+						SetFont Font1
+						Color 0,0,0
+						Text(x + width / 2 + 1, y + height + spacing - 15 + 1, inv\Items[n]\displayname, True)							
+						Color 255, 255, 255	
+						Text(x + width / 2, y + height + spacing - 15, inv\Items[n]\displayname, True)	
+					EndIf
+				EndIf
+			EndIf
+			
+			ItemAmount=ItemAmount+1
+		Else
+			If isMouseOn And MouseHit1 Then
+				For z% = 0 To inv\Size - 1
+					If inv\Items[z] = SelectedItem Then
+						inv\Items[z] = Null
+						Exit
+					EndIf
+				Next
+				inv\Items[n] = SelectedItem
+			End If
+			
+		EndIf					
+		
+		x=x+width + spacing
+		If (n+1) Mod columns = 0 Then 
+			y = y + height*2 
+			If rows * columns = inv\Size Lor n + 2 <= columns * (rows - 1) Then
+				x = GraphicWidth / 2 - (width * columns + spacing * (columns - 1)) / 2
+			Else
+				Local lastColumns% = inv\Size Mod columns
+				x = GraphicWidth / 2 - (width * lastColumns + spacing * (lastColumns - 1)) / 2
+			EndIf
+		EndIf
+	Next
+
+	If SelectedItem <> Null Then
+		If MouseDown1 Then
+			If MouseSlot = 66 Lor SelectedItem <> inv\Items[MouseSlot] Then
+				DrawImage(SelectedItem\invimg, ScaledMouseX() - ImageWidth(SelectedItem\itemtemplate\invimg) / 2, ScaledMouseY() - ImageHeight(SelectedItem\itemtemplate\invimg) / 2)
+			EndIf
+		Else
+			If MouseSlot = 66 Then
+				Select SelectedItem\itemtemplate\name
+					Case "vest","finevest","hazmatsuit","hazmatsuit2","hazmatsuit3"
+						Msg = I_Loc\MessageHelp_Remove
+						MsgTimer = 70*5
+					Case "scp1499","super1499"
+						If Wearing1499>0 Then
+							Msg = I_Loc\MessageHelp_Remove
+							MsgTimer = 70*5
+						Else
+							DropItem(SelectedItem)
+							SelectedItem = Null
+							closedInv = True
+						EndIf
+					Default
+						DropItem(SelectedItem)
+						SelectedItem = Null
+						closedInv = True
+				End Select
+
+				If OtherOpen <> Null Then
+					Local isEmpty=True
+					If OtherOpen\itemtemplate\name = "wallet" Then
+						For z% = 0 To inv\Size - 1
+							If inv\Items[z]<>Null
+								Local name$=inv\Items[z]\itemtemplate\name
+								If name$<>"25ct" And name$<>"coin" And name$<>"key" And name$<>"scp860" Then
+									isEmpty=False
+									Exit
+								EndIf
+							EndIf
+						Next
+					Else
+						For z% = 0 To inv\Size - 1
+							If inv\Items[z]<>Null
+								isEmpty = False
+								Exit
+							EndIf
+						Next
+					EndIf
+					
+					If isEmpty Then
+						Select OtherOpen\itemtemplate\name
+							Case "clipboard"
+								OtherOpen\invimg = OtherOpen\itemtemplate\invimg2
+								SetAnimTime OtherOpen\model,17.0
+							Case "wallet"
+								SetAnimTime OtherOpen\model,0.0
+						End Select
+					EndIf
+				EndIf
+				
+				MoveMouse viewport_center_x, viewport_center_y
+			Else
+				If inv\Items[MouseSlot] = Null Then
+					For z% = 0 To inv\Size - 1
+						If inv\Items[z] = SelectedItem Then
+							inv\Items[z] = Null
+							Exit
+						EndIf
+					Next
+					inv\Items[MouseSlot] = SelectedItem
+					SelectedItem = Null
+				ElseIf inv\Items[MouseSlot] <> SelectedItem
+					Local groupSelector$ = ""
+					If SelectedItem\itemtemplate\group = "paper" Lor SelectedItem\itemtemplate\group = "misc" Then groupSelector = SelectedItem\itemtemplate\name
+					Select SelectedItem\itemtemplate\name
+						Case groupSelector,"key1","key2","key3","key4","key5","key6","oldpaper","badge","oldbadge","ticket","25ct","coin","key","scp860"
+							;[Block]
+							If inv\Items[MouseSlot]\itemtemplate\name = "clipboard" Then
+								;Add an item to clipboard
+								Local added.Items = Null
+								Local b$ = SelectedItem\itemtemplate\group
+								Local b2$ = SelectedItem\itemtemplate\name
+								If (b<>"misc" And b2<>"25ct" And b2<>"coin" And b2<>"key" And b2<>"scp860" And b2<>"scp714") Or (b2="playingcard" Or b2="mastercard") Then
+									For c% = 0 To inv\Items[MouseSlot]\Inventory\Size-1
+										If (inv\Items[MouseSlot]\Inventory\Items[c] = Null)
+											If SelectedItem <> Null Then
+												inv\Items[MouseSlot]\Inventory\Items[c] = SelectedItem
+												inv\Items[MouseSlot]\state = 1.0
+												SetAnimTime inv\Items[MouseSlot]\model,0.0
+												inv\Items[MouseSlot]\invimg = inv\Items[MouseSlot]\itemtemplate\invimg
+												
+												For ri% = 0 To inv\Size - 1
+													If inv\Items[ri] = SelectedItem Then
+														inv\Items[ri] = Null
+														PlayPickSound(SelectedItem)
+														Exit
+													EndIf
+												Next
+												added = SelectedItem
+												SelectedItem = Null : Exit
+											EndIf
+										EndIf
+									Next
+									If SelectedItem <> Null Then
+										Msg = I_Loc\MessageItem_ClipboardFull
+									Else
+										If added\itemtemplate\group = "paper" Or added\itemtemplate\name = "oldpaper" Then
+											Msg = I_Loc\MessageItem_ClipboardAddPaper
+										ElseIf added\itemtemplate\name = "badge" Lor added\itemtemplate\name = "oldbadge"
+											Msg = Format(I_Loc\MessageItem_ClipboardAddBadge, added\itemtemplate\displayname)
+										Else
+											Msg = Format(I_Loc\MessageItem_ClipboardAdd, added\itemtemplate\displayname)
+										EndIf
+										
+									EndIf
+									MsgTimer = 70 * 5
+								Else
+									Msg = I_Loc\MessageItem_Cantcombine
+									MsgTimer = 70 * 5
+								EndIf
+							ElseIf inv\Items[MouseSlot]\itemtemplate\name = "wallet" Then
+								;Add an item to wallet
+								added.Items = Null
+								b$ = SelectedItem\itemtemplate\group
+								b2$ = SelectedItem\itemtemplate\name
+								If (b<>"misc" And b<>"paper" And b2<>"oldpaper") Or (b2="playingcard" Or b2="mastercard") Then
+									For c% = 0 To inv\Items[MouseSlot]\Inventory\Size-1
+										If (inv\Items[MouseSlot]\Inventory\Items[c] = Null)
+											If SelectedItem <> Null Then
+												inv\Items[MouseSlot]\Inventory\Items[c] = SelectedItem
+												inv\Items[MouseSlot]\state = 1.0
+												If b2<>"25ct" And b2<>"coin" And b2<>"key" And b2<>"scp860"
+													SetAnimTime inv\Items[MouseSlot]\model,3.0
+												EndIf
+												inv\Items[MouseSlot]\invimg = inv\Items[MouseSlot]\itemtemplate\invimg
+												
+												For ri% = 0 To inv\Size - 1
+													If inv\Items[ri] = SelectedItem Then
+														inv\Items[ri] = Null
+														PlayPickSound(SelectedItem)
+														Exit
+													EndIf
+												Next
+												added = SelectedItem
+												SelectedItem = Null : Exit
+											EndIf
+										EndIf
+									Next
+									If SelectedItem <> Null Then
+										Msg = I_Loc\MessageItem_WalletFull
+									Else
+										Msg = Format(I_Loc\MessageItem_WalletAdd, added\itemtemplate\displayname)
+									EndIf
+									
+									MsgTimer = 70 * 5
+								Else
+									Msg = I_Loc\MessageItem_Cantcombine
+									MsgTimer = 70 * 5
+								EndIf
+							Else
+								Msg = I_Loc\MessageItem_Cantcombine
+								MsgTimer = 70 * 5
+							EndIf
+							SelectedItem = Null
+							
+							;[End Block]
+						Case "bat"
+							;[Block]
+							Select inv\Items[MouseSlot]\itemtemplate\name
+								Case "snav", "snav300", "snav310"
+									PlayPickSound(SelectedItem)
+									RemoveItem (SelectedItem)
+									SelectedItem = Null
+									inv\Items[MouseSlot]\state = 100.0
+									Msg = I_Loc\MessageItem_NavBatReplace
+									MsgTimer = 70 * 5
+								Case "snavulti"
+									Msg = I_Loc\MessageItem_NavBatNoplace
+									MsgTimer = 70 * 5
+								Case "radio"
+									PlayPickSound(SelectedItem)
+									RemoveItem (SelectedItem)
+									SelectedItem = Null
+									inv\Items[MouseSlot]\state = 100.0
+									Msg = I_Loc\MessageItem_RadioBatReplace
+									MsgTimer = 70 * 5
+								Case "fineradio", "veryfineradio"
+									Msg = I_Loc\MessageItem_RadioBatNoplace
+									MsgTimer = 70 * 5
+								Case "18vradio"
+									Msg = I_Loc\MessageItem_RadioBatNofit
+									MsgTimer = 70 * 5
+								Case "supernv", "nvgoggles"
+									PlayPickSound(SelectedItem)
+									RemoveItem (SelectedItem)
+									SelectedItem = Null
+									inv\Items[MouseSlot]\state = 1000.0
+									Msg = I_Loc\MessageItem_NvgBatReplace
+									MsgTimer = 70 * 5
+								Case "finenvgoggles"
+									Msg = I_Loc\MessageItem_NvgBatNoplace
+									MsgTimer = 70 * 5
+								Default
+									Msg = I_Loc\MessageItem_Cantcombine
+									MsgTimer = 70 * 5	
+							End Select
+							;[End Block]
+						Case "18vbat"
+							;[Block]
+							Select inv\Items[MouseSlot]\itemtemplate\name
+								Case "snav", "snav300", "snav310"
+									Msg = I_Loc\MessageItem_NavBatNofit
+									MsgTimer = 70 * 5
+								Case "snavulti"
+									Msg = I_Loc\MessageItem_NavBatNoplace
+									MsgTimer = 70 * 5
+								Case "radio"
+									Msg = I_Loc\MessageItem_RadioBatNofit
+									MsgTimer = 70 * 5
+								Case "fineradio", "veryfineradio"
+									Msg = I_Loc\MessageItem_RadioBatNoplace
+									MsgTimer = 70 * 5
+								Case "18vradio"
+									PlayPickSound(SelectedItem)
+									RemoveItem (SelectedItem)
+									SelectedItem = Null
+									inv\Items[MouseSlot]\state = 100.0
+									Msg = I_Loc\MessageItem_RadioBatReplace
+									MsgTimer = 70 * 5
+								Default
+									Msg = I_Loc\MessageItem_Cantcombine
+									MsgTimer = 70 * 5
+							End Select
+							;[End Block]
+						Case "killbat"
+							;[Block]
+							Select inv\Items[MouseSlot]\itemtemplate\name
+								Case "snav", "snav300", "snav310"
+									PlayPickSound(SelectedItem)
+									RemoveItem (SelectedItem)
+									SelectedItem = Null
+									inv\Items[MouseSlot]\state = INFINITY
+									Msg = I_Loc\MessageItem_NavBatReplace
+									MsgTimer = 70 * 5
+								Case "snavulti"
+									Msg = I_Loc\MessageItem_NavBatNoplace
+									MsgTimer = 70 * 5
+								Case "radio"
+									PlayPickSound(SelectedItem)
+									RemoveItem (SelectedItem)
+									SelectedItem = Null
+									inv\Items[MouseSlot]\state = INFINITY
+									Msg = I_Loc\MessageItem_RadioBatReplace
+									MsgTimer = 70 * 5
+								Case "fineradio", "veryfineradio"
+									Msg = I_Loc\MessageItem_RadioBatNoplace
+									MsgTimer = 70 * 5
+								Case "18vradio"
+									PlayPickSound(SelectedItem)
+									RemoveItem (SelectedItem)
+									SelectedItem = Null
+									inv\Items[MouseSlot]\state = INFINITY
+									Msg = I_Loc\MessageItem_RadioBatReplace
+									MsgTimer = 70 * 5
+								Case "supernv", "nvgoggles"
+									PlayPickSound(SelectedItem)
+									RemoveItem (SelectedItem)
+									SelectedItem = Null
+									inv\Items[MouseSlot]\state = INFINITY
+									Msg = I_Loc\MessageItem_NvgBatReplace
+									MsgTimer = 70 * 5
+								Case "finenvgoggles"
+									Msg = I_Loc\MessageItem_NvgBatNoplace
+									MsgTimer = 70 * 5
+								Default
+									Msg = I_Loc\MessageItem_Cantcombine
+									MsgTimer = 70 * 5	
+							End Select
+							;[End Block]
+						Default
+							;[Block]
+							Msg = I_Loc\MessageItem_Cantcombine
+							MsgTimer = 70 * 5
+							;[End Block]
+					End Select					
+				End If
+				
+			End If
+			SelectedItem = Null
+		End If
+	End If
+	
+	If Fullscreen Then DrawImage CursorIMG, ScaledMouseX(),ScaledMouseY()
+
+	If closedInv Then
+		InvOpen = False
+		OtherOpen = Null
+		UpdateMenuState()
+	EndIf
 End Function
 
 Function CanTeleportToHalloweenRoom()
