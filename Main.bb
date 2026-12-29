@@ -209,10 +209,6 @@ Include "Localization.bb"
 Global I_Loc.LocalizationTable
 If I_Loc <> Null Then Delete I_Loc ; Happens on reload
 I_Loc = New LocalizationTable
-For m.ActiveMods = Each ActiveMods
-	Local modPath$ = m\Path + StringsFile
-	If FileType(modPath) = 1 Then LoadLocalization(I_Loc, modPath)
-Next
 LoadLocalization(I_Loc, StringsFile)
 
 
@@ -394,7 +390,7 @@ Global CursorIMG% = LoadImage_Strict("GFX\cursor.png", 1.0)
 
 Global SelectedLoadingScreen.LoadingScreens, LoadingScreenAmount% = 0, LoadingScreenText%
 Global LoadingBack% = LoadImage_Strict("Loadingscreens\loadingback.jpg", MenuScale)
-InitLoadingScreens()
+InitLoadingScreens(LOADING_SCREENS_DATA_PATH)
 
 Font1% = LoadFont_Strict("GFX\font\cour\Courier New.ttf", Int(19 * MenuScale))
 Font2% = LoadFont_Strict("GFX\font\cour\Courier New.ttf", Int(52 * MenuScale))
@@ -8388,7 +8384,7 @@ Function LoadEntities()
 	
 	DrawLoading(25)
 
-	InitItemTemplates()
+	InitItemTemplates(ITEMS_DATA_PATH)
 	
 	DrawLoading(35)
 
@@ -8447,9 +8443,9 @@ Function LoadEntities()
 	
 	;[End Block]
 
-	InitFootsteps()
+	InitFootsteps(FOOTSTEPS_DATA_PATH)
 
-	InitMaterials()
+	InitMaterials(MATERIALS_DATA_PATH)
 
 	tex = 0
 	If IsHalloween Then
@@ -10400,7 +10396,7 @@ Function Load294()
 	Local row% = -1
 	Local layer% = -1
 	Keyboard294ResetLayerOnInput = False
-	Local parse.ParsingStates = ParseIniBegin(DetermineModdedPath("Data\SCP-294Keyboard.ini"), False)
+	Local parse.ParsingStates = ParseIniBegin(DetermineModdedPath("Data\SCP-294Keyboard.ini"), False, PARSE_MODS_NONE)
 	While ParseIniMove(parse)
 		Select parse\State
 			Case PARSE_SECTION

@@ -477,40 +477,12 @@ Function LoadSubtitles()
 	DebugLog "Loading Subtitles"
 
 	; Load all voices first so entries can reference them
-	Local voicesUnlocked% = True
-	For m.ActiveMods = Each ActiveMods
-		If voicesUnlocked And FileType(m\Path + VoiceFilePath) = 1 Then
-			LoadSubtitleVoices(m\Path + VoiceFilePath)
-			If FileType(m\Path + VoiceFilePath + ".OVERRIDE") = 1 Then voicesUnlocked = False : Exit
-		EndIf
-	Next
-	If voicesUnlocked Then LoadSubtitleVoices(VoiceFilePath)
+	LoadSubtitleVoices(VoiceFilePath)
 
-	Local subtitlesUnlocked% = True
-	Local captionsUnlocked% = True
-	Local dubbedSubtitlesUnlocked% = True
-	For m.ActiveMods = Each ActiveMods
-		If subtitlesUnlocked And FileType(m\Path + SubtitleFilePath) = 1 Then
-			LoadSubtitleTokens(m\Path + SubtitleFilePath, TOKEN_TYPE_REGULAR)
-			If FileType(m\Path + SubtitleFilePath + ".OVERRIDE") = 1 Then subtitlesUnlocked = False
-		EndIf
-
-		If dubbedSubtitlesUnlocked And FileType(m\Path + DubbedSubtitleFilePath) = 1 Then
-			LoadSubtitleTokens(m\Path + DubbedSubtitleFilePath, TOKEN_TYPE_DUBBED)
-			If FileType(m\Path + DubbedSubtitleFilePath + ".OVERRIDE") = 1 Then dubbedSubtitlesUnlocked = False
-		EndIf
-
-		If captionsUnlocked And FileType(m\Path + ClosedCaptionFilePath) = 1 Then
-			LoadSubtitleTokens(m\Path + ClosedCaptionFilePath, TOKEN_TYPE_CAPTION)
-			If FileType(m\Path + ClosedCaptionFilePath + ".OVERRIDE") = 1 Then captionsUnlocked = False
-		EndIf
-
-		If (Not subtitlesUnlocked) And (Not captionsUnlocked) And (Not dubbedSubtitlesUnlocked) Then Exit
-	Next
-
-	If subtitlesUnlocked Then LoadSubtitleTokens(SubtitleFilePath, TOKEN_TYPE_REGULAR)
-	; Dubbed subtitles don't exist for the base game.
-	If captionsUnlocked Then LoadSubtitleTokens(ClosedCaptionFilePath, TOKEN_TYPE_CAPTION)
+	LoadSubtitleTokens(SubtitleFilePath, TOKEN_TYPE_REGULAR)
+	; Dubbed subtitles don't exist for the base game, the parser handles that
+	LoadSubtitleTokens(DubbedSubtitleFilePath, TOKEN_TYPE_DUBBED)
+	LoadSubtitleTokens(ClosedCaptionFilePath, TOKEN_TYPE_CAPTION)
 
 	CleanupColors()
 
