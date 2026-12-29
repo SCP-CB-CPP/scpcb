@@ -1094,6 +1094,7 @@ Global MusicBoxNextKey% = 0
 Global MusicBoxHandleAngle#
 Global MusicBoxSpinProgress# = 0
 Global MusicBoxPitch# = 0
+Const MusicBoxDefaultPitch% = 44100
 
 Global LightConeModel
 
@@ -1496,7 +1497,7 @@ Function UpdateDoors()
 							MoveEntity(d\obj, Sin(d\openstate) * -FPSfactor / 180.0, 0, 0)
 							If d\obj2 <> 0 Then MoveEntity(d\obj2, Sin(d\openstate) * FPSfactor / 180.0, 0, 0)
 							If ParticleAmount=2 And d\openstate < 15 And d\openstate+FPSfactor => 15
-								Local particles% = SetEmitter(d\frameobj, ParticleEffect[2])
+								Local particles% = SetEmitter(d\frameobj, ParticleEffect[2])\ent
 								EntityOrder(particles, -1)
 							EndIf
 						Case 2
@@ -3571,7 +3572,9 @@ Function MovePlayer()
 	Else
 		CrouchState = CurveValue(Crouch, CrouchState, 10.0)
 	EndIf
-	
+
+	Local musicBoxSpeedFactor# = Max(1, MusicBoxPitch * 1.25)
+
 	If (Not NoClip) Then
 		If ForceMove > 0 Lor Playable And (MoveX <> 0 Lor MoveZ <> 0) Then
 			If Crouch = 0 And (KeyDown(KEY_SPRINT)) And Stamina > 0.0 And (Not IsZombie) Then
@@ -3597,7 +3600,7 @@ Function MovePlayer()
 			EndIf
 			
 			temp# = (Shake Mod 360)
-			If (Not UnableToMove%) Then Shake# = (Shake + FPSfactor * Min(Sprint, 1.5) * 7) Mod 720
+			If (Not UnableToMove%) Then Shake# = (Shake + FPSfactor * Min(Sprint, 1.5) * 7 * Sqr(musicBoxSpeedFactor)) Mod 720
 			If temp < 180 And (Shake Mod 360) >= 180 And KillTimer>=0 And FallTimer >= 0 Then
     			PlayerStepped = True
 				PlayFootstep(Sprint, Crouch)
@@ -3614,6 +3617,7 @@ Function MovePlayer()
 	If KeyHit(KEY_CROUCH) And Playable Then Crouch = (Not Crouch)
 	
 	Local temp2# = (Speed * Sprint) / (1.0+CrouchState)
+	temp2 = temp2 * musicBoxSpeedFactor
 	
 	If NoClip Then 
 		Shake = 0
@@ -6535,15 +6539,17 @@ Function DrawGUI()
 					; Consume all inputs if they exist.
 					KeyHit(2) : KeyHit(3) : KeyHit(4)
 
-					Local targetAngle# = MusicBoxNextKey * 120
-					If SelectedItem\State And 2 Then
-						If targetAngle > MusicBoxHandleAngle Then MusicBoxHandleAngle = MusicBoxHandleAngle + 360
-					Else
-						If targetAngle < MusicBoxHandleAngle Then targetAngle = targetAngle + 360
+					If (SelectedItem\state And (1 Or 4)) = 0 Then
+						Local targetAngle# = MusicBoxNextKey * 120
+						If SelectedItem\State And 2 Then
+							If targetAngle > MusicBoxHandleAngle Then MusicBoxHandleAngle = MusicBoxHandleAngle + 360
+						Else
+							If targetAngle < MusicBoxHandleAngle Then targetAngle = targetAngle + 360
+						EndIf
+						MusicBoxHandleAngle = CurveValue(targetAngle, MusicBoxHandleAngle, 10) Mod 360
 					EndIf
-					MusicBoxHandleAngle = CurveValue(targetAngle, MusicBoxHandleAngle, 10) Mod 360
 
-					If IsPaused() Lor (MusicBoxPitch <= 1 And (SelectedItem\state And 4) = 0) Then 
+					If IsPaused() Lor (MusicBoxPitch <= 1.0 / MusicBoxDefaultPitch And (SelectedItem\state And 4) = 0) Then 
 						PauseChannel(SelectedItem\SoundChn)
 					Else
 						ResumeChannel(SelectedItem\SoundChn)
@@ -6555,26 +6561,24 @@ Function DrawGUI()
 						EndIf
 					EndIf
 
-					Local targetPitch# = 44100
-					If (SelectedItem\state2 > 0 Lor ((SelectedItem\state And 4) <> 0)) Then
-						If (SelectedItem\state And 4) = 0 Then SelectedItem\state2 = Max(0, SelectedItem\state2 - FPSfactor / 70)
-						MusicBoxSpinProgress = (MusicBoxSpinProgress + FPSfactor / 5 * (1 - (SelectedItem\State And 2)) * (1 + 9 * (SelectedItem\State And 8))) Mod 14
-						While MusicBoxSpinProgress < 0
-							MusicBoxSpinProgress = MusicBoxSpinProgress + 14
-						Wend
-					Else
-						targetPitch = 0
-					EndIf
+					MusicBoxSpinProgress = (MusicBoxSpinProgress + FPSfactor / 5 * MusicBoxPitch * (1 - (SelectedItem\State And 2)) * (1 + (MusicBoxPitch > 1) * (MusicBoxPitch - 1))) Mod 14
+					While MusicBoxSpinProgress < 0
+						MusicBoxSpinProgress = MusicBoxSpinProgress + 14
+					Wend
 
 					If SelectedItem\state And 8 Then
-						ChannelPitch(SelectedItem\SoundChn, 100000)
+						; UpdateItems manages the pitch.
+						MusicBoxPitch = SelectedItem\state2
 					ElseIf SelectedItem\state And 4 Then
-						ChannelPitch(SelectedItem\SoundChn, targetPitch)
+						MusicBoxPitch = 1
 					Else
-						MusicBoxPitch = CurveValue(targetPitch, MusicBoxPitch, 30)
-						ChannelPitch(SelectedItem\SoundChn, Max(1, MusicBoxPitch))
+						SelectedItem\state2 = Max(0, SelectedItem\state2 - FPSfactor / 70)
+						MusicBoxPitch = CurveValue(SelectedItem\state2 > 0, MusicBoxPitch, 30)
 					EndIf
+					ChannelPitch(SelectedItem\SoundChn, Max(1, MusicBoxPitch * MusicBoxDefaultPitch))
+					; Pan and volume may be set by UpdateItems, reset.
 					ChannelPan(SelectedItem\SoundChn, 0)
+					ChannelVolume(SelectedItem\SoundChn, SFXVolume)
 
 					x = HUDEndX + 10 * HUDScale
 					y = HUDEndY + 40 * HUDScale
@@ -9308,6 +9312,12 @@ Function PauseSounds()
 			PauseChannelWithSubtitles(dem\soundchn)
 		EndIf
 	Next
+
+	For it.Items = Each Items
+		If it\SoundChn <> 0 Then
+			PauseChannel(it\SoundChn)
+		EndIf
+	Next
 	
 	If AmbientSFXCHN <> 0 Then
 		PauseChannelWithSubtitles(AmbientSFXCHN)
@@ -10308,6 +10318,7 @@ Function Use914(item.Items, setting%, x#, y#, z#)
 						item\invimg = item\itemtemplate\invimg
 					Else
 						item\state = item\state Or 1
+						SetAnimTime item\model, 3
 					EndIf
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
@@ -10316,12 +10327,12 @@ Function Use914(item.Items, setting%, x#, y#, z#)
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
 				Case SCP914_FINE
-					item\state = item\state Or 4
+					item\state = (item\state Or 4) And (1 Xor -1)
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
 					item\invimg = item\itemtemplate\invimg2
 				Case SCP914_VERY_FINE
-					item\state = item\state Or 4 Or 8
+					item\state = (item\state Or 4 Or 8) And (1 Xor -1)
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
 					item\invimg = item\itemtemplate\invimg2

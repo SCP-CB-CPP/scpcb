@@ -236,7 +236,7 @@ For i = 0 To 7
 Next
 End Function
 
-Function SetEmitter(owner, template, fixed = False)
+Function SetEmitter.Emitter(owner, template, fixed = False)
 Local e.Emitter = New Emitter
 If fixed Then
 	e\owner = CreatePivot()
@@ -257,7 +257,7 @@ For i = 0 To 7
 		If e\tmp\sub_template[i]\tex Then SetEmitter(owner, Handle(e\tmp\sub_template[i]), fixed)
 	EndIf
 Next
-Return e\ent
+Return e
 End Function
 
 Function FreeEmitter(ent, delete_particles = True)

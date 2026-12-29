@@ -807,26 +807,45 @@ Function UpdateItems()
 				; Mask 2: Inversed direction (1:1)
 				; Mask 4: Infinite playback (fine)
 				; Mask 8: Sped-up playback (very fine)
-				If i <> SelectedItem Then i\state2 = 0
+				If (i\state And 8) <> 0 Then
+				DebugLog2(i\state2)
+					i\state2 = Max(1, (Sqr(i\state2) + FPSfactor / 7000) ^ 2)
+					If i\state2 > 3 Then
+						Local snd% = LoadTempSound("SFX\General\Glassbreak.ogg")
+						Local d.Decals
+						If i\Picked Then
+							d = CreateDecal(0, EntityX(Collider), EntityY(Collider) - 0.299, EntityZ(Collider), 90, Rand(360), 0)
+							Local em.Emitter = SetEmitter(Camera, ParticleEffect[1], True)
+							RotateEntity(em\owner, 0, EntityYaw(Camera), 0)
+							MoveEntity(em\owner, 0, 0, 0.1)
+							PlaySound_Strict(snd)
+						Else
+							d = CreateDecal(0, EntityX(i\collider, True), EntityY(i\collider, True) - 0.004, EntityZ(i\collider, True), 90, Rand(360), 0)
+							SetEmitter(i\collider, ParticleEffect[1], True)
+							PlaySound2(snd, Camera, d\obj)
+						EndIf
+						d\Size = 0.3 : ScaleSprite(d\obj, d\Size, d\Size)
+						MusicBoxPitch = 0
+						RemoveItem(i)
+						Continue
+					EndIf
+				Else If i <> SelectedItem Then
+					i\state2 = 0
+				EndIf
 				If SelectedItem = Null Lor SelectedItem\itemtemplate\name <> "musicbox" Then MusicBoxPitch = 0 : MusicBoxHandleAngle = MusicBoxNextKey * 120
-				If i = SelectedItem Then
-				Else If (i\state And 4) <> 0 Then
-					SetAnimTime(i\model, 4 + ((60 + AnimTime(i\model) - 4 + (1 - (i\state And 2)) * FPSfactor / 4 * (1 + 9 * (i\state And 8))) Mod 60))
+				If i = SelectedItem Then ; Managed by SelectedItem update.
+				Else If i <> SelectedItem And (i\state And 4) <> 0 And (i\Picked = 0 Lor (i\state And 8) <> 0) Then
+					SetAnimTime(i\model, 5 + ((59 + AnimTime(i\model) - 5 + (1 - (i\state And 2)) * FPSfactor / 4 * Max(1, ((i\state And 8) <> 0) * i\state2)) Mod 59))
+					ResumeChannel(i\SoundChn)
 					If MusicBoxSFX = 0 Then
 						MusicBoxSFX = LoadSound_Strict("SFX\Christmas\musicbox.ogg")
 					EndIf
-					If i\Picked Then
-						If ChannelPlaying(i\SoundChn) Then
-							PauseChannel(i\SoundChn)
-						EndIf
+					i\SoundChn = LoopSound2(MusicBoxSFX, i\SoundChn, Camera, i\collider, 4)
+					If i\state And 8 Then
+						If i\Picked Then ChannelPan(i\SoundChn, 0) : ChannelVolume(i\SoundChn, SFXVolume)
+						ChannelPitch(i\SoundChn, i\state2 * MusicBoxDefaultPitch)
 					Else
-						ResumeChannel(i\SoundChn)
-						i\SoundChn = LoopSound2(MusicBoxSFX, i\SoundChn, Camera, i\collider, 4)
-						If i\state And 8 Then
-							ChannelPitch(i\SoundChn, 100000)
-						Else
-							ChannelPitch(i\SoundChn, 44100)
-						EndIf
+						ChannelPitch(i\SoundChn, MusicBoxDefaultPitch)
 					EndIf
 				Else If ChannelPlaying(i\SoundChn) Then
 					PauseChannel(i\SoundChn)
