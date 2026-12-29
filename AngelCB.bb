@@ -69,8 +69,8 @@ Function RegisterLoadingScreens()
 
     Local ns$ = PushNamespace("LoadingScreen")
 
-    RegisterGlobalFunction("void Initialize()", @InitLoadingScreens)
-    RegisterGlobalFunction("void LoadFromFile(string file)", @LoadLoadingScreens)
+    RegisterGlobalFunction("void Initialize(string file)", @InitLoadingScreens)
+    RegisterGlobalFunction("void Free()", @FreeLoadingScreens)
     RegisterGlobalFunction("void Draw(int percent, bool shortLoading=false)", @DrawLoading)
 
     RegisterGlobalProperty("int StartTime", &LoadingScreenStartTime)
@@ -634,6 +634,12 @@ Function RegisterRoomTemplate()
     RegisterTypeField("RoomTemplate", "float MaxY", %RoomTemplates\MaxY)
     RegisterTypeField("RoomTemplate", "float MaxZ", %RoomTemplates\MaxZ)
 
+    Local ns$ = PushNamespace("RoomTemplate")
+    RegisterGlobalFunction("void Initialize(string file)", @InitRoomTemplates)
+    RegisterGlobalFunction("void ResetAll()", @ResetAllRMeshes)
+    RegisterGlobalFunction("void Free()", @FreeRoomTemplates)
+    SetDefaultNamespace(ns)
+
     RegisterTypeFromPtr("TempWaypoint", %TempWayPoints)
     RegisterTypeField("TempWaypoint", "float X", %TempWayPoints\x)
     RegisterTypeField("TempWaypoint", "float Y", %TempWayPoints\y)
@@ -742,8 +748,8 @@ Function RegisterFootsteps()
     RegisterGlobalFunction("Footsteps@+ Find(string name)", @FindFootsteps)
     RegisterGlobalFunction("Footsteps@+ GetFor(B3D::Entity@)", @GetStepSound)
 
-    RegisterGlobalFunction("void Initialize()", @InitFootsteps)
-    RegisterGlobalFunction("bool InitializeFromFile(string file)", @InitFootstepsFromFile)
+    RegisterGlobalFunction("void Initialize(string file)", @InitFootsteps)
+    RegisterGlobalFunction("void Free()", @FreeFootsteps)
 
     RegisterGlobalFunction("void PlayForPlayer(float sprint, float crouch)", @PlayFootstep)
 
@@ -921,8 +927,8 @@ Function RegisterNPC()
     
     RegisterObjectMethod("NPC", "void KillPlayerFallAway()", @KillFallAwayFrom)
 
-    RegisterObjectMethod("NPC", "void PlayStepSound()", @PlayFootstep)
-    RegisterObjectMethod("NPC", "void PlayRunStepSound()", @PlayRunFootstep)
+    RegisterObjectMethod("NPC", "void PlayStepSound(CB::Footsteps@, float range=10.0, float volume=1.0)", @PlayFootstep)
+    RegisterObjectMethod("NPC", "void PlayRunStepSound(CB::Footsteps@, float range=10.0, float volume=1.0)", @PlayRunFootstep)
 
     RegisterObjectMethod("NPC", "bool SeesNPC(NPC@ other)", @OtherNPCSeesMeNPC)
     RegisterObjectMethod("NPC", "bool SeesPlayer(bool disableSoundOnCrouch=false)", @MeNPCSeesPlayer)
@@ -955,8 +961,7 @@ Function RegisterMaterial()
     RegisterTypeField("Material", "Footsteps@ StepSound", %Materials\StepSound)
 
     Local ns$ = PushNamespace("Material")
-    RegisterGlobalFunction("void Initialize()", @InitMaterials)
-    RegisterGlobalFunction("void InitializeFromFile(string file)", @InitMaterialsFromFile)
+    RegisterGlobalFunction("void Initialize(string file)", @InitMaterials)
 
     PushNamespace("Cache")
     RegisterGlobalFunction("Material@+ Find(string name)", @GetCache)
@@ -1104,8 +1109,8 @@ Function RegisterBodyRegion()
     RegisterTypeField("BodyRegion", "bool AllowMultiple", %BodyRegions\AllowMultiple)
 
     Local ns$ = PushNamespace("BodyRegion")
-    RegisterGlobalFunction("void InitializeFromFile(string file)", @InitBodyRegionsFromFile)
-    RegisterGlobalFunction("void Initialize()", @InitBodyRegions)
+    RegisterGlobalFunction("void Initialize(string file)", @InitBodyRegions)
+    RegisterGlobalFunction("void Free()", @FreeBodyRegions)
     RegisterGlobalFunction("BodyRegion@+ Find(string name)", @FindBodyRegion)
     RegisterGlobalProperty("int LastSlot", &LastBodyRegionSlot)
 
@@ -1138,8 +1143,7 @@ Function RegisterItem()
     Local decl$ = "ItemTemplate@+ Create(string name, string group, string displayName, string modelPath, string invImgPath, string imgPath, float scale, string textureOverridePath=" + Chr(34) + Chr(34)
     decl = decl + ", string invImg2Path=" + Chr(34) + Chr(34) + ", bool animated = false, int textureFlags = 9)"
     RegisterGlobalFunction(decl, @CreateItemTemplate)
-    RegisterGlobalFunction("void InitializeFromFile(string file)", @InitItemTemplatesFromFile)
-    RegisterGlobalFunction("void Initialize()", @InitItemTemplates)
+    RegisterGlobalFunction("void Initialize(string file)", @InitItemTemplates)
     RegisterGlobalFunction("ItemTemplate@+ Find(string name)", @FindItemTemplate)
     SetDefaultNamespace(ns)
 
