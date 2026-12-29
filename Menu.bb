@@ -459,6 +459,7 @@ Function UpdateMainMenu()
 
 					LoadEntities()
 					LoadAllSounds()
+					FreeRoomTemplates()
 					InitRoomTemplates(ROOMS_DATA_PATH)
 					InitNewGame()
 					MainMenuOpen = False
@@ -559,6 +560,7 @@ Function UpdateMainMenu()
 									If DrawButton(x + 300 * MenuScale, y + 20 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\LoadGame_Load, False) Then
 										LoadEntities()
 										LoadAllSounds()
+										FreeRoomTemplates()
 										InitRoomTemplates(ROOMS_DATA_PATH)
 										LoadGame(SaveGames(SaveIdx))
 										CurrSave = SaveGames(SaveIdx)
@@ -1851,8 +1853,12 @@ End Type
 Const LOADING_SCREENS_DATA_PATH$ = "Loadingscreens\loadingscreens.ini"
 Global LoadingScreenTimePerCharacter%, LoadingScreenStartTime%
 
-Function InitLoadingScreens(file$)
+Function FreeLoadingScreens()
 	Delete Each LoadingScreens
+	LoadingScreenAmount = 0
+End Function
+
+Function InitLoadingScreens(file$)
 	LoadingScreenTimePerCharacter% = GetOptionInt("general", "loading screen cycle per char ms")
 
 	Local ls.LoadingScreens

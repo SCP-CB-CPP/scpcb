@@ -131,8 +131,6 @@ End Function
 Const ITEMS_DATA_PATH$ = "Data\items.ini"
 
 Function InitItemTemplates(file$)
-	InitBodyRegions(BODY_REGIONS_DATA_PATH)
-
 	Local name$, group$, displayname$
 	Local model$, textureoverride$, textureflags%, anim%
 	Local invicon$, invicon2$

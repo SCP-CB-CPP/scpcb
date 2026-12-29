@@ -1591,10 +1591,18 @@ End Function
 
 Const ROOMS_DATA_PATH$ = "Data\rooms.ini"
 
+Function FreeRoomTemplates()
+	Delete Each RoomTemplates
+	RoomTempID = 0
+
+	For i = 0 To 20
+		FreeSound_Strict(RoomAmbience[i])
+		RoomAmbience[i] = 0
+	Next
+End Function
+
 Function InitRoomTemplates(file$)
 	CatchErrors("Uncaught (InitRoomTemplates)")
-
-	Delete Each RoomTemplates
 
 	Local rt.RoomTemplates = Null
 	

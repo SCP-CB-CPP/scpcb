@@ -26,7 +26,7 @@ Global SCP049Steps.Footsteps
 Global MTFSteps.Footsteps
 Global SCPSteps.Footsteps
 
-Function InitFootsteps(file$)
+Function FreeFootsteps()
     Local f.Footsteps
     For f = Each Footsteps
         For i% = 0 To f\WalkCount - 1
@@ -37,8 +37,10 @@ Function InitFootsteps(file$)
         Next
         Delete f
     Next
+End Function
 
-    f = Null
+Function InitFootsteps(file$)
+    Local f.Footsteps = Null
 
 	Local parse.ParsingStates = ParseIniBegin(file, False)
 	While ParseIniMove(parse)

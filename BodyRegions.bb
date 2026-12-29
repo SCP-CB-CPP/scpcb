@@ -12,10 +12,12 @@ Global LastBodyRegionSlot%
 
 Const BODY_REGIONS_DATA_PATH$ = "Data/body_regions.ini"
 
-Function InitBodyRegions(file$)
+Function FreeBodyRegions()
 	Delete Each BodyRegions
     LastBodyRegionSlot = 0
+End Function
 
+Function InitBodyRegions(file$)
 	Local name$, slots%, allowMultiple%
 
 	Local parse.ParsingStates = ParseIniBegin(file, True, PARSE_MODS_TRAVERSE_REVERSE)
