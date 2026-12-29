@@ -808,7 +808,6 @@ Function UpdateItems()
 				; Mask 4: Infinite playback (fine)
 				; Mask 8: Sped-up playback (very fine)
 				If (i\state And 8) <> 0 Then
-				DebugLog2(i\state2)
 					i\state2 = Max(1, (Sqr(i\state2) + FPSfactor / 7000) ^ 2)
 					If i\state2 > 3 Then
 						Local snd% = LoadTempSound("SFX\General\Glassbreak.ogg")

@@ -2640,7 +2640,7 @@ While IsRunning
 			If HUDenabled Lor HUDenabledLegacy Then
 				;If temp = True -> move the message below
 				Local temp% = False
-				If (Not InvOpen And OtherOpen = Null) Then
+				If (Not InvOpen) And OtherOpen = Null Then
 					If SelectedItem <> Null
 						If SelectedItem\itemtemplate\group = "paper" Or SelectedItem\itemtemplate\name = "oldpaper"
 							temp% = True
@@ -4269,6 +4269,7 @@ Function DrawGUI()
 	
 	Local shouldDrawHUD%=True
 	If SelectedDoor <> Null Then
+		If SelectedItem <> Null And SelectedItem\itemtemplate\name = "musicbox" Then PauseChannel(SelectedItem\SoundChn)
 		SelectedItem = Null
 		
 		If shouldDrawHUD Then
