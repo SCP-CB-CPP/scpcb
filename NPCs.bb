@@ -161,7 +161,7 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			n\Collider = CreatePivot()
 			EntityRadius n\Collider, 0.2
 			;EntityRadius Collider, 0.15, 0.30
-			EntityType n\Collider, HIT_PLAYER
+			EntityType n\Collider, HIT_MTF
 			;EntityPickMode n\Collider, 1
 			n\obj = CopyEntity(MTFObj) ;LoadAnimMesh_Strict("GFX\npcs\mtf.b3d")
 			
@@ -208,7 +208,7 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			n\NVName = I_Loc\NPC_Human
 			n\Collider = CreatePivot()
 			EntityRadius n\Collider, 0.32
-			EntityType n\Collider, HIT_PLAYER
+			EntityType n\Collider, HIT_UNPUSHABLE
 			
 			n\obj = CopyEntity(ClassDObj)
 			
@@ -393,7 +393,7 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			
 			n\Collider = CreatePivot()
 			EntityRadius n\Collider, 0.25
-			EntityType n\Collider, HIT_PLAYER
+			EntityType n\Collider, HIT_UNPUSHABLE
 			n\obj = LoadAnimMesh_Strict("GFX\npcs\forestmonster.b3d")
 			
 			EntityFX(n\obj, 1)
@@ -440,7 +440,7 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			
 			n\Collider = CreatePivot()
 			EntityRadius n\Collider, 0.3
-			EntityType n\Collider, HIT_PLAYER
+			EntityType n\Collider, HIT_UNPUSHABLE
 			For n2.NPCs = Each NPCs
 				If n\NPCtype = n2\NPCtype And n<>n2 And n2\TextureID = 0 Then
 					n\obj = CopyEntity (n2\obj)
@@ -486,8 +486,8 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			n\Speed = (GetModdedINIFloat("DATA\NPCs.ini", "SCP-939", "speed") / 100.0)
 			
 			n\CollRadius = 0.3
-
-			; Waypoint count			
+			
+			; Waypoint count
 			n\LastDist = 4
 			
 			n\Unpushable = True
@@ -556,7 +556,7 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			n\obj =	LoadAnimMesh_Strict("GFX\npcs\scp-1048a.b3d")
 			n\Collider = CreatePivot()
 			EntityRadius n\Collider, 0.1
-			EntityType n\Collider, HIT_PLAYER
+			EntityType n\Collider, HIT_UNPUSHABLE
 			RotateEntity(n\obj, -90.0, Rnd(0.0, 360.0), 0.0)
 			ScaleEntity n\obj, 0.05,0.05,0.05
 			SetAnimTime(n\obj, 2)
@@ -619,7 +619,7 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			n\NVName = I_Loc\NPC_Human
 			n\Collider = CreatePivot()
 			EntityRadius n\Collider, 0.32
-			EntityType n\Collider, HIT_PLAYER
+			EntityType n\Collider, HIT_UNPUSHABLE
 			
 			n\obj = CopyEntity(ClerkOBJ)
 			
