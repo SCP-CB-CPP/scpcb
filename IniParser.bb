@@ -38,7 +38,9 @@ Function ParseIniAdvanceFile%(state.ParsingStates)
     Return 0
 End Function
 
-Function ParseIniBegin.ParsingStates(file$, appendEmptySection% = True, modMode% = PARSE_MODS_TRAVERSE)
+Function ParseIniBegin.ParsingStates(file$, appendEmptySection% = True, modMode% = PARSE_MODS_TRAVERSE, validatePath% = True)
+    If validatePath And (Not ValidatePath(file)) Then RuntimeErrorExt("Ini path " + Chr(34) + file + Chr(34) + " points outside of game directory.")
+
     Local state.ParsingStates = New ParsingStates
     state\Path = file
     If modMode = PARSE_MODS_TRAVERSE_REVERSE Then state\ReverseMods = True

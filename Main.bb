@@ -10581,7 +10581,7 @@ Function Load294()
 	Local row% = -1
 	Local layer% = -1
 	Keyboard294ResetLayerOnInput = False
-	Local parse.ParsingStates = ParseIniBegin(DetermineModdedPath("Data\SCP-294Keyboard.ini"), False, PARSE_MODS_NONE)
+	Local parse.ParsingStates = ParseIniBegin(DetermineModdedPath("Data\SCP-294Keyboard.ini"), False, PARSE_MODS_NONE, False)
 	While ParseIniMove(parse)
 		Select parse\State
 			Case PARSE_SECTION

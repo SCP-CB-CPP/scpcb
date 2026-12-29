@@ -29,7 +29,7 @@ Function InstantiateMod.Mods(id$, path$)
     m\Path = path
     Local modIni$ = m\Path + "info.ini"
     If FileType(modIni) <> 1 Then RuntimeErrorExt("Mod at " + Chr(34) + m\Path + Chr(34) + " is missing an info.ini file.")
-    Local parse.ParsingStates = ParseIniBegin(modIni, False, PARSE_MODS_NONE)
+    Local parse.ParsingStates = ParseIniBegin(modIni, False, PARSE_MODS_NONE, False)
     While ParseIniMove(parse)
         If parse\State <> PARSE_KEY_VALUE Then Continue
         Select parse\Key
@@ -95,7 +95,7 @@ Function ReloadMods()
     EndIf
 
     If FileType(ModsFile) = 1 Then
-        Local parse.ParsingStates = ParseIniBegin(ModsFile, False, PARSE_MODS_NONE)
+        Local parse.ParsingStates = ParseIniBegin(ModsFile, False, PARSE_MODS_NONE, False)
         Local firstSorted.Mods = Last Mods
         While ParseIniMove(parse)
             If parse\State <> PARSE_KEY_VALUE Then Continue
@@ -164,16 +164,14 @@ Function UpdateActiveMods()
 End Function
 
 Function DetermineModdedTexturePath$(file$)
-    If Instr(file, "Mods\") = 1 Then file = Right(file, Len(file) - Instr(file, "\", 6))
-    If Instr(file, ":") = 2 Then
-        ; Could be a mod load path.. Check if any of them fit.
-        For m.ActiveMods = Each ActiveMods
-            If Instr(file, m\Path) = 1 Then
-                file = Right(file, Len(file) - Len(m\Path))
-                Exit
-            EndIf
-        Next
-    EndIf
+    ; Could be a mod load path.. Check if any of them fit.
+    For m.ActiveMods = Each ActiveMods
+        If Instr(file, m\Path) = 1 Then
+            file = Right(file, Len(file) - Len(m\Path))
+            Exit
+        EndIf
+    Next
+    If Not ValidatePath(file) Then Return ""
 
     Local ext$ = File_GetExtension(File)
 	Local fileNoExt$ = Left(File, Len(File) - Len(ext))
@@ -199,6 +197,7 @@ End Function
 SetTextureLoadPathMutator(@DetermineModdedTexturePath)
 
 Function LoadModdedMeshNonStrict%(File$, parent%=0)
+    If Not ValidatePath(File) Then RuntimeErrorExt("3D Mesh path " + Chr(34) + File + Chr(34) + " points outside of game directory.")
 	Local ext$ = File_GetExtension(File)
 	Local fileNoExt$ = Left(File, Len(File) - Len(ext))
 	Local tmp%
@@ -227,6 +226,7 @@ Function LoadModdedMeshNonStrict%(File$, parent%=0)
 End Function
 
 Function DetermineModdedPath$(f$)
+    If Not ValidatePath(f) Then RuntimeErrorExt("Path " + Chr(34) + f + Chr(34) + " points outside of game directory.")
     For m.ActiveMods = Each ActiveMods
         Local modPath$ = m\Path + f
         If FileType(modPath) = 1 Then Return modPath

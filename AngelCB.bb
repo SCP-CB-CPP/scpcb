@@ -56,7 +56,7 @@ End Function
 Function RegisterLoadingScreens()
     RegisterTypeFromPtr("LoadingScreen", %LoadingScreens)
 
-    RegisterTypeField("LoadingScreen", "string ImagePath", %LoadingScreens\imgpath)
+    RegisterTypeField("LoadingScreen", "const string ImagePath", %LoadingScreens\imgpath)
     RegisterTypeField("LoadingScreen", "B3D::Image@ Image", %LoadingScreens\img)
     RegisterTypeField("LoadingScreen", "int ID", %LoadingScreens\ID)
     RegisterTypeField("LoadingScreen", "string Title", %LoadingScreens\Title)
@@ -180,8 +180,6 @@ Function RegisterPath()
 End Function
 
 Function RegisterIO()
-    ; TODO: Sanitize paths (also in audio).
-    ; TODO: Consider "hijacking" the standard B3D functions.
     RegisterGlobalFunction("B3D::Image@ LoadImage(string file, float scale=0, int flags=0)", @LoadImage_Strict)
     RegisterGlobalFunction("B3D::Image@ LoadAnimImage(string file, int columns, int rows, int start, int count, float scale=0)", @LoadAnimImageGrid_Strict)
     RegisterGlobalFunction("B3D::Image@ LoadImageHUDScaled(string file, int fixedSizeX=0, int fixedSizeY=0)", @LoadImageHUDScaled)
@@ -193,7 +191,7 @@ Function RegisterIO()
     RegisterGlobalFunction("B3D::Brush@ LoadBrush(string file, int flags, float u=1, float v=1)", @LoadBrush_Strict)
     RegisterGlobalFunction("B3D::Font@ LoadFont(string file, int height, bool bold=false, bool italic=false)", @LoadFont_Strict)
     RegisterGlobalFunction("B3D::Effect@ LoadEffect(string file)", @LoadEffect_Strict)
-    ; TODO: Sprite (used)? Terrain (unused)?
+    RegisterGlobalFunction("B3D::Mesh@ LoadTerrain(B3D::Texture@ heightMap, float yScale, B3D::Texture@ blendTexture1, B3D::Texture@ blendTexture2, B3D::Texture@ blendMask, int maskOffset=5, float textureScale=4.0, float maskZoom=2.0)", @load_terrain)
 End Function
 
 Type ScriptMusic
@@ -203,6 +201,7 @@ End Type
 Const SCRIPT_MUSIC_START% = 128
 
 Function RegisterCustomMusic%(file$)
+    If Not ValidatePath(file) Then RuntimeErrorExt("Music path " + Chr(34) + file + Chr(34) + " points outside of game directory.")
     Local m.ScriptMusic = New ScriptMusic
     m\File = file
     Local hdl% = Handle(m) + SCRIPT_MUSIC_START
@@ -336,6 +335,11 @@ End Function
 
 Global ParticleSpark%, ParticleVentSmoke%, ParticleBigDoorSmashDust%, ParticleConfettiGreen%, ParticleConfettiRed%, ParticleConfettiPurple%, ParticleConfettiYellow%, ParticleConfettiBlue%
 
+Function SetTemplateAnimTextureSafe(template%, path$, mode%, blend%, w%, h%, maxFrames%, speed#)
+    If Not ValidatePath(path) Then RuntimeErrorExt("Animated particle texture path " + Chr(34) + path + Chr(34) + " points outside of game directory.")
+    SetTemplateAnimTexture(template, path, mode, blend, w, h, maxFrames, speed)
+End Function
+
 Function RegisterParticleSystem()
     ; Technically they are meshes, but I don't think they should be treated as such.
     RegisterB3DEntitySubtype("ParticleEmitter", False)
@@ -364,7 +368,7 @@ Function RegisterParticleSystem()
 
     RegisterObjectMethod("ParticleTemplate", "void SetParticleLifeTime(int minTime, int maxTime)", @SetTemplateParticleLifeTime)
     RegisterObjectMethod("ParticleTemplate", "void SetTexture(string path, int mode=0, int blend=1)", @SetTemplateTexture)
-    RegisterObjectMethod("ParticleTemplate", "void SetAnimatedTexture(string path, int mode, int blend, int width, int height, int maxFrames, float speed=1)", @SetTemplateAnimTexture)
+    RegisterObjectMethod("ParticleTemplate", "void SetAnimatedTexture(string path, int mode, int blend, int width, int height, int maxFrames, float speed=1)", @SetTemplateAnimTextureSafe)
     RegisterObjectMethod("ParticleTemplate", "void SetOffset(float minX, float maxX, float minY, float maxY, float minZ, float maxZ)", @SetTemplateOffset)
     RegisterObjectMethod("ParticleTemplate", "void SetVelocity(float minX, float maxX, float minY, float maxY, float minZ, float maxZ)", @SetTemplateVelocity)
     RegisterObjectMethod("ParticleTemplate", "void SetRotation(float minRotationSpeed, float maxRotationSpeed)", @SetTemplateRotation)
@@ -533,7 +537,7 @@ Function RegisterDoor()
     RegisterObjectMethod("Door", "void Use(bool showMsg=true, bool playSFX=true)", @UseDoor)
 
     Local ns$ = PushNamespace("Door")
-    RegisterGlobalFunction("Door@+ Create(int lvl, float x, float y, float z, float yawAngle, Room@ room, bool startOpen=false, int big=0, int keycard=0, string code=" + Chr(34) + Chr(34) + ", bool useCollisionMesh=false)", @CreateDoor)
+    RegisterGlobalFunction("Door@+ Create(int lvl, float x, float y, float z, float yawAngle, Room@+ room, bool startOpen=false, int big=0, int keycard=0, string code=" + Chr(34) + Chr(34) + ", bool useCollisionMesh=false)", @CreateDoor)
 
     RegisterGlobalFunction("void UpdateAll()", @UpdateDoors)
 
@@ -598,7 +602,7 @@ Function RegisterRoomTemplate()
 
     RegisterTypeField("RoomTemplate", "B3D::Pivot@ Object", %RoomTemplates\obj)
     RegisterTypeField("RoomTemplate", "int ID", %RoomTemplates\id)
-    RegisterTypeField("RoomTemplate", "string ObjectPath", %RoomTemplates\objPath)
+    RegisterTypeField("RoomTemplate", "const string ObjectPath", %RoomTemplates\objPath)
 
     RegisterTypeField("RoomTemplate", "carray<int> Zone", %RoomTemplates\zone)
 
@@ -648,7 +652,7 @@ Function RegisterRoomTemplate()
 End Function
 
 Function RegisterWayPoint()
-    RegisterTypeConstructor("Waypoint", "Waypoint@+ f(float x, float y, float z, Door@ door, Room@ room)", @CreateWaypoint)
+    RegisterTypeConstructor("Waypoint", "Waypoint@+ f(float x, float y, float z, Door@+ door, Room@+ room)", @CreateWaypoint)
 
     RegisterTypeField("Waypoint", "B3D::Pivot@ Object", %WayPoints\obj)
     RegisterTypeField("Waypoint", "Door@ Door", %WayPoints\door)
@@ -675,7 +679,7 @@ Function RegisterTriggerbox()
     RegisterTypeField("Triggerbox", "Triggerbox@ Successor", %Triggerboxes\Successor)
 
     Local ns$ = PushNamespace("Triggerbox")
-    RegisterGlobalFunction("string Check(Room@ room, float x, float y, float z)", @CheckTriggers)
+    RegisterGlobalFunction("string Check(Room@+ room, float x, float y, float z)", @CheckTriggers)
     SetDefaultNamespace(ns)
 End Function
 
@@ -729,7 +733,7 @@ Function RegisterMapGen()
     RegisterGlobalFunction("void PreventRoomOverlaps()", @PreventRoomOverlaps)
     RegisterGlobalFunction("void DrawDebug()", @DrawDebugMap)
     RegisterGlobalFunction("void CreateDoors()", @CreateDoors)
-    RegisterGlobalFunction("void ConnectAdjacentRooms(Room@ room)", @ConnectAdjacentRooms)
+    RegisterGlobalFunction("void ConnectAdjacentRooms(Room@+ room)", @ConnectAdjacentRooms)
 
     SetDefaultNamespace(ns)
 End Function
@@ -846,7 +850,7 @@ Function RegisterNPC()
     RegisterTypeField("NPC", "float Speed", %NPCs\Speed)
     RegisterTypeField("NPC", "float CurrentSpeed", %NPCs\CurrSpeed)
 
-    RegisterTypeField("NPC", "string Texture", %NPCs\texture)
+    RegisterTypeField("NPC", "const string Texture", %NPCs\texture)
 
     RegisterTypeField("NPC", "float Idle", %NPCs\Idle)
 
@@ -901,7 +905,7 @@ Function RegisterNPC()
     RegisterTypeField("NPC", "float PathX", %NPCs\PathX)
     RegisterTypeField("NPC", "float PathZ", %NPCs\PathZ)
 
-    RegisterTypeField("NPC", "string Model", %NPCs\Model)
+    RegisterTypeField("NPC", "const string Model", %NPCs\Model)
 
     RegisterTypeField("NPC", "float ModelScaleX", %NPCs\ModelScaleX)
     RegisterTypeField("NPC", "float ModelScaleY", %NPCs\ModelScaleY)
@@ -927,10 +931,10 @@ Function RegisterNPC()
     
     RegisterObjectMethod("NPC", "void KillPlayerFallAway()", @KillFallAwayFrom)
 
-    RegisterObjectMethod("NPC", "void PlayStepSound(CB::Footsteps@, float range=10.0, float volume=1.0)", @PlayFootstep)
-    RegisterObjectMethod("NPC", "void PlayRunStepSound(CB::Footsteps@, float range=10.0, float volume=1.0)", @PlayRunFootstep)
+    RegisterObjectMethod("NPC", "void PlayStepSound(CB::Footsteps@+, float range=10.0, float volume=1.0)", @PlayFootstep)
+    RegisterObjectMethod("NPC", "void PlayRunStepSound(CB::Footsteps@+, float range=10.0, float volume=1.0)", @PlayRunFootstep)
 
-    RegisterObjectMethod("NPC", "bool SeesNPC(NPC@ other)", @OtherNPCSeesMeNPC)
+    RegisterObjectMethod("NPC", "bool SeesNPC(NPC@+ other)", @OtherNPCSeesMeNPC)
     RegisterObjectMethod("NPC", "bool SeesPlayer(bool disableSoundOnCrouch=false)", @MeNPCSeesPlayer)
     RegisterObjectMethod("NPC", "bool PlayerSees096Face(bool isSitting=false)", @Sees096Face)
 
@@ -944,7 +948,7 @@ Function RegisterNPC()
     RegisterObjectMethod("NPC", "bool CopyExistingObject()", @CopyExistingNPCObj)
 
     RegisterObjectMethod("NPC", "void ForceSetID(int newID)", @ForceSetNPCID)
-    RegisterObjectMethod("NPC", "float Find860Angle(Forest@)", @Find860Angle)
+    RegisterObjectMethod("NPC", "float Find860Angle(Forest@+)", @Find860Angle)
 
     RegisterObjectMethod("NPC", "void EnableNPC()", @EnableNPC)
     RegisterObjectMethod("NPC", "void DisableNPC()", @DisableNPC)
@@ -991,7 +995,7 @@ Function RegisterMap()
     SetDefaultNamespace(ns)
 
     ns = PushNamespace("Map")
-    RegisterGlobalFunction("void SetupTriggerBoxes(Room@ room)", @SetupTriggerBoxes)
+    RegisterGlobalFunction("void SetupTriggerBoxes(Room@+ room)", @SetupTriggerBoxes)
     SetDefaultNamespace(ns)
 
     RegisterTypeField("Room", "int Zone", %Rooms\zone)
@@ -1055,7 +1059,7 @@ Function RegisterMap()
 
     RegisterObjectMethod("Room", "void TeleportTo()", @Teleport)
 
-    RegisterGlobalFunction("B3D::Pivot@ LoadRMesh(string file, RoomTemplate@ template=null)", @LoadRMesh)
+    RegisterGlobalFunction("B3D::Pivot@ LoadRMesh(string file, RoomTemplate@+ template=null)", @LoadRMesh)
 End Function
 
 Function RegisterDecal()
@@ -1117,6 +1121,12 @@ Function RegisterBodyRegion()
     SetDefaultNamespace(ns)
 End Function
 
+Function CreateItemTemplateSafe.ItemTemplates(name$, group$, displayName$, objPath$, invImgPath$, imgPath$, scale#, texturePath$, invImgPath2$, anim%, texFlags%)
+    ; This path would otherwise only be validated on use.
+    If Not ValidatePath(imgPath) Then RuntimeErrorExt("Item image path " + Chr(34) + imgPath + Chr(34) + " points outside of game directory.")
+    Return CreateItemTemplate(name, group, displayName, objPath, invImgPath, imgPath, scale, texturePath, invImgPath2, anim, texFlags)
+End Function
+
 Function RegisterItem()
     RegisterTypeFromPtr("ItemTemplate", %ItemTemplates)
 
@@ -1131,7 +1141,7 @@ Function RegisterItem()
     RegisterTypeField("ItemTemplate", "B3D::Image@ InventoryImage", %ItemTemplates\invimg)
     RegisterTypeField("ItemTemplate", "B3D::Image@ InventoryImage2", %ItemTemplates\invimg2)
     RegisterTypeField("ItemTemplate", "string InventoryImagePath", %ItemTemplates\invimgpath)
-    RegisterTypeField("ItemTemplate", "string ImagePath", %ItemTemplates\imgpath)
+    RegisterTypeField("ItemTemplate", "const string ImagePath", %ItemTemplates\imgpath)
     RegisterTypeField("ItemTemplate", "B3D::Image@ Image", %ItemTemplates\img)
     RegisterTypeField("ItemTemplate", "bool IsAnimated", %ItemTemplates\isAnim)
     RegisterTypeField("ItemTemplate", "float Scale", %ItemTemplates\scale)
@@ -1142,7 +1152,7 @@ Function RegisterItem()
     Local ns$ = PushNamespace("ItemTemplate")
     Local decl$ = "ItemTemplate@+ Create(string name, string group, string displayName, string modelPath, string invImgPath, string imgPath, float scale, string textureOverridePath=" + Chr(34) + Chr(34)
     decl = decl + ", string invImg2Path=" + Chr(34) + Chr(34) + ", bool animated = false, int textureFlags = 9)"
-    RegisterGlobalFunction(decl, @CreateItemTemplate)
+    RegisterGlobalFunction(decl, @CreateItemTemplateSafe)
     RegisterGlobalFunction("void Initialize(string file)", @InitItemTemplates)
     RegisterGlobalFunction("ItemTemplate@+ Find(string name)", @FindItemTemplate)
     SetDefaultNamespace(ns)
@@ -1476,18 +1486,18 @@ Function RegisterEvent()
 
     Local ns$ = PushNamespace("Event")
 
-    RegisterGlobalFunction("Sound@ LoadSound(Event@ event, string file, int num=0)", @LoadEventSound)
+    RegisterGlobalFunction("Sound@ LoadSound(Event@+ event, string file, int num=0)", @LoadEventSound)
 
     RegisterGlobalFunction("Event@+ Create(string eventName, string roomName, int id, float probability=0)", @CreateEvent)
 
     RegisterGlobalFunction("Event@+ Find(string name)", @FindEvent)
 
-    RegisterGlobalFunction("float UpdateElevator(float state, Door@ door1, Door@ door2, B3D::Entity@ room1, B3D::Entity@ room2, Event@ event, bool ignoreRotation = true)", @UpdateElevators)
+    RegisterGlobalFunction("float UpdateElevator(float state, Door@+ door1, Door@+ door2, B3D::Entity@ room1, B3D::Entity@ room2, Event@+ event, bool ignoreRotation = true)", @UpdateElevators)
 
     RegisterGlobalFunction("void UpdateAll()", @UpdateEvents)
     RegisterGlobalFunction("void UpdateDimension1499()", @UpdateDimension1499)
     RegisterGlobalFunction("void UpdateEndings()", @UpdateEndings)
-    RegisterGlobalFunction("bool IsIn914Input(Room@ room, float x, float y, float z)", @IsIn914Input)
+    RegisterGlobalFunction("bool IsIn914Input(Room@+ room, float x, float y, float z)", @IsIn914Input)
 
     SetDefaultNamespace(ns)
 End Function
@@ -1574,27 +1584,27 @@ Function RegisterSubtitles()
     RegisterGlobalFunction("void PauseChannel(B3D::Channel@ channel)", @PauseChannelWithSubtitles)
     RegisterGlobalFunction("void SetQueuedPause(B3D::Channel@ channel, bool paused)", @SetQueuedSubtitlePause)
     RegisterGlobalFunction("void Clear()", @ClearSubtitles)
-    RegisterGlobalFunction("bool ShouldShow(SubtitleEntry@ entry)", @ShouldShowSubtitle)
-    RegisterGlobalFunction("SubtitleMsg@+ TryCreate(QueuedSubtitleMsg@ queue, string txt=" + Chr(34) + Chr(34) + ")", @TryCreateSubtitleMsg)
-    RegisterGlobalFunction("void TryCreateSplit(QueuedSubtitleMsg@ queue, string txtLine, int padding)", @TryCreateSplitSubtitleMsg)
+    RegisterGlobalFunction("bool ShouldShow(SubtitleEntry@+ entry)", @ShouldShowSubtitle)
+    RegisterGlobalFunction("SubtitleMsg@+ TryCreate(QueuedSubtitleMsg@+ queue, string txt=" + Chr(34) + Chr(34) + ")", @TryCreateSubtitleMsg)
+    RegisterGlobalFunction("void TryCreateSplit(QueuedSubtitleMsg@+ queue, string txtLine, int padding)", @TryCreateSplitSubtitleMsg)
     RegisterGlobalFunction("void RecalculateBoxTarget()", @RecalculateSubtitleBoxTarget)
-    RegisterGlobalFunction("void BumpUp(SubtitleMsg@ msg)", @BumpSubtitleUp)
+    RegisterGlobalFunction("void BumpUp(SubtitleMsg@+ msg)", @BumpSubtitleUp)
     RegisterGlobalFunction("void Update(float factor)", @UpdateSubtitles)
     RegisterGlobalFunction("void Draw()", @DrawSubtitles)
     RegisterGlobalFunction("void Render()", @RenderSubtitles)
 
     RegisterGlobalFunction("void LoadVoices(string path)", @LoadSubtitleVoices)
     RegisterGlobalFunction("void LoadTokens(string path, int tokenType)", @LoadSubtitleTokens)
-    RegisterGlobalFunction("SubtitleEntry@+ CreateEntry(string key, string value, SubtitleColor@ color, int tokenType, bool isCaptionDefault)", @CreateSubtitleEntry)
-    RegisterGlobalFunction("void CreateToken(SubtitleEntry@ entry, string soundPathGroup, int tokenType)", @CreateSubtitleToken)
+    RegisterGlobalFunction("SubtitleEntry@+ CreateEntry(string key, string value, SubtitleColor@+ color, int tokenType, bool isCaptionDefault)", @CreateSubtitleEntry)
+    RegisterGlobalFunction("void CreateToken(SubtitleEntry@+ entry, string soundPathGroup, int tokenType)", @CreateSubtitleToken)
     RegisterGlobalFunction("SubtitleToken@+ GetToken(string soundPath)", @GetSubtitleToken)
-    RegisterGlobalFunction("string ParseSettings(SubtitleEntry@ entry, string txt)", @ParseSubtitleSettings)
-    RegisterGlobalFunction("bool ApplyDataSetting(string key, string value, SubtitleEntry@ entry)", @ApplySubtitleDataSetting)
-    RegisterGlobalFunction("bool ApplyColorSetting(string key, string value, SubtitleColor@ color)", @ApplySubtitleColorSetting)
+    RegisterGlobalFunction("string ParseSettings(SubtitleEntry@+ entry, string txt)", @ParseSubtitleSettings)
+    RegisterGlobalFunction("bool ApplyDataSetting(string key, string value, SubtitleEntry@+ entry)", @ApplySubtitleDataSetting)
+    RegisterGlobalFunction("bool ApplyColorSetting(string key, string value, SubtitleColor@+ color)", @ApplySubtitleColorSetting)
     RegisterGlobalFunction("SubtitleColor@+ FindOrAddVoice(string voice)", @FindOrAddSubtitleVoice)
-    RegisterGlobalFunction("void CopyColor(SubtitleColor@ fromColor, SubtitleColor@ toColor, bool keepVoiceKey=false, bool keepBools=true)", @CopySubtitleColor)
-    RegisterGlobalFunction("bool ColorsMatch(SubtitleColor@ firstColor, SubtitleColor@ secondColor)", @SubtitleColorsMatch)
-    RegisterGlobalFunction("SubtitleColor@+ InternColor(SubtitleColor@ color)", @InternSubtitleColor)
+    RegisterGlobalFunction("void CopyColor(SubtitleColor@+ fromColor, SubtitleColor@+ toColor, bool keepVoiceKey=false, bool keepBools=true)", @CopySubtitleColor)
+    RegisterGlobalFunction("bool ColorsMatch(SubtitleColor@+ firstColor, SubtitleColor@+ secondColor)", @SubtitleColorsMatch)
+    RegisterGlobalFunction("SubtitleColor@+ InternColor(SubtitleColor@+ color)", @InternSubtitleColor)
     RegisterGlobalFunction("void CleanupColors()", @CleanupColors)
 
     SetDefaultNamespace(ns)
@@ -1723,8 +1733,8 @@ Function Register914()
     RegisterEnumValue("Setting", "Fine", 3)
     RegisterEnumValue("Setting", "VeryFine", 4)
 
-    RegisterGlobalFunction("void Use(Item@ item, Setting setting, float x, float y, float z)", @Use914)
-    RegisterGlobalFunction("void Use(NPC@ npc, Setting setting, float x, float y, float z)", @UpgradeNPC914)
+    RegisterGlobalFunction("void Use(Item@+ item, Setting setting, float x, float y, float z)", @Use914)
+    RegisterGlobalFunction("void Use(NPC@+ npc, Setting setting, float x, float y, float z)", @UpgradeNPC914)
 
     RegisterGlobalProperty("int RefinedItems", &RefinedItems)
 

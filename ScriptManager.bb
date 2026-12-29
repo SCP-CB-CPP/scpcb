@@ -4,6 +4,14 @@ Function PushNamespace$(ns$)
     Return prev
 End Function
 
+Global CurrentDir$ = CurrentDir()
+
+Function ValidatePath%(path$)
+    If path = "" Then Return 1
+    path = AbsolutePath(path)
+    Return Left(path, Len(CurrentDir)) = CurrentDir
+End Function
+
 Include "AngelBB.bb"
 Include "AngelCB.bb"
 Include "AngelSteam.bb"

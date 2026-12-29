@@ -33,6 +33,7 @@ Global LoadImageScaleResult#
 ;likely to cause more crashes than 'clean' CB, as this prevents anyone from loading any assets that don't exist, regardless if they are ever used
 ;added zero checks since blitz load functions return zero sometimes even if the filetype exists
 Function LoadImage_Strict%(file$, scale#=0, flags%=0)
+	If Not ValidatePath(file) Then RuntimeErrorExt("Image path " + Chr(34) + file + Chr(34) + " points outside of game directory.")
 	LoadImageScaleResult = 1.0
 
 	Local ext$ = File_GetExtension(file)
@@ -80,6 +81,7 @@ Function LoadImage_Strict%(file$, scale#=0, flags%=0)
 End Function
 
 Function LoadAnimImageGrid_Strict%(file$, cols%, rows%, start%, count%, scale#=0)
+	If Not ValidatePath(file) Then RuntimeErrorExt("Animated image path " + Chr(34) + file + Chr(34) + " points outside of game directory.")
 	LoadImageScaleResult = 1.0
 
 	Local ext$ = File_GetExtension(file)
@@ -213,6 +215,7 @@ Function PlaySound_Strict%(sndHandle%)
 End Function
 
 Function DetermineModdedSoundPath$(File$)
+	If Not ValidatePath(file) Then RuntimeErrorExt("Sound path " + Chr(34) + file + Chr(34) + " points outside of game directory.")
 	Local ext$ = File_GetExtension(File)
 	Local fileNoExt$ = Left(File, Len(File) - Len(ext))
 	Local tmp%
@@ -238,6 +241,7 @@ Function DetermineModdedSoundPath$(File$)
 End Function
 
 Function LoadSound_Strict(file$)
+    If EnableSFXRelease And (Not ValidatePath(file)) Then RuntimeErrorExt("Sound path " + Chr(34) + file + Chr(34) + " points outside of game directory.")
 	Local snd.Sound = New Sound
 	snd\name = file
 	snd\internalHandle = 0
@@ -418,6 +422,7 @@ Function LoadMesh_Strict(File$,parent=0)
 End Function
 
 Function LoadAnimMesh_Strict(File$,parent=0)
+	If Not ValidatePath(File) Then RuntimeErrorExt("Animated mesh path " + Chr(34) + File + Chr(34) + " points outside of game directory.")
 	Local ext$ = File_GetExtension(File)
 	Local fileNoExt$ = Left(File, Len(File) - Len(ext))
 	Local tmp%
@@ -450,6 +455,7 @@ End Function
 
 ;don't use in LoadRMesh, as Reg does this manually there. If you wanna fuck around with the logic in that function, be my guest 
 Function LoadTexture_Strict(File$,flags=1)
+	If Not ValidatePath(File) Then RuntimeErrorExt("Texture path " + Chr(34) + File + Chr(34) + " points outside of game directory.")
 	Local tmp% = LoadTexture(File, flags)
 	If tmp <> 0 Then Return tmp
 
@@ -459,6 +465,7 @@ Function LoadTexture_Strict(File$,flags=1)
 End Function
 
 Function LoadAnimTexture_Strict(File$,flags%,columns%,rows%,start%,count%)
+	If Not ValidatePath(File) Then RuntimeErrorExt("Animated texture path " + Chr(34) + File + Chr(34) + " points outside of game directory.")
 	Local ext$ = File_GetExtension(File)
 	Local fileNoExt$ = Left(File, Len(File) - Len(ext))
 	Local tmp%
