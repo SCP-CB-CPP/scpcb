@@ -8,23 +8,8 @@ End Type
 
 Const MATERIALS_DATA_PATH$ = "Data\materials.ini"
 
-Function InitMaterials()
-	Local hasOverride%
-	For m.ActiveMods = Each ActiveMods
-		Local modMatPath$ = m\Path + MATERIALS_DATA_PATH
-		If FileType(modMatPath) = 1 Then
-			InitMaterialsFromFile(modMatPath)
-			If FileType(modMatPath + ".OVERRIDE") = 1 Then
-				hasOverride = True
-				Exit
-			EndIf
-		EndIf
-	Next
-	If Not hasOverride Then InitMaterialsFromFile(MATERIALS_DATA_PATH)
-End Function
-
-Function InitMaterialsFromFile(file$)
-	CatchErrors("Uncaught (InitMaterialsFromFile: "+file+")")
+Function InitMaterials(file$)
+	CatchErrors("Uncaught (InitMaterials)")
 
 	Local mat.Materials = Null
 	
@@ -73,7 +58,7 @@ Function InitMaterialsFromFile(file$)
 	Wend
 	ParseIniEnd(parse)
 	
-	CatchErrors("InitMaterialsFromFile")
+	CatchErrors("InitMaterials")
 End Function
 
 ;RMESH STUFF;;;;
@@ -1612,11 +1597,25 @@ Function CreateRoomTemplate.RoomTemplates(name$)
 	Return rt
 End Function
 
-Function LoadRoomTemplates(file$)
-	CatchErrors("Uncaught (LoadRoomTemplates)")
+Const ROOMS_DATA_PATH$ = "Data\rooms.ini"
+
+Function FreeRoomTemplates()
+	Delete Each RoomTemplates
+	RoomTempID = 0
+
+	For i = 0 To 20
+		FreeSound_Strict(RoomAmbience[i])
+		RoomAmbience[i] = 0
+	Next
+End Function
+
+Function InitRoomTemplates(file$)
+	CatchErrors("Uncaught (InitRoomTemplates)")
+
 	Local rt.RoomTemplates = Null
 	
-	Local parse.ParsingStates = ParseIniBegin(file, False)
+	; We load the vanilla templates first, so that they will also be placed within the map first (to be potentially overriden with mod rooms).
+	Local parse.ParsingStates = ParseIniBegin(file, False, PARSE_MODS_TRAVERSE_REVERSE)
 	While ParseIniMove(parse)
 		Select parse\State
 			Case PARSE_SECTION
@@ -1630,6 +1629,14 @@ Function LoadRoomTemplates(file$)
 
 			Case PARSE_KEY_VALUE
 				parse\Key = Lower(parse\Key)
+				If parse\Section = "room ambience" Then
+					If Left(parse\Key, 8) <> "ambience" Then Continue
+					Local idx% = Int(Mid(parse\Key, 9))
+					FreeSound_Strict(RoomAmbience[idx])
+					RoomAmbience[idx] = 0
+					If parse\Value <> "" Then RoomAmbience[idx] = LoadSound_Strict(parse\Value)
+					Continue
+				EndIf
 				Select parse\Key
 					Case "mesh path", "meshpath" rt\objPath = parse\Value
 					Case "shape"
@@ -1656,17 +1663,24 @@ Function LoadRoomTemplates(file$)
 	Wend
 	ParseIniEnd(parse)
 
-	Local StrTemp$ = ""
-	Local i = 1
+	Local sorted%
 	Repeat
-		StrTemp = GetINIString(file, "room ambience", "ambience"+i)
-		If StrTemp = "" Then Exit
-		
-		RoomAmbience[i]=LoadSound_Strict(StrTemp)
-		i=i+1
-	Forever
-	
-	CatchErrors("LoadRoomTemplates")
+		Sorted = True
+		For rt.RoomTemplates = Each RoomTemplates
+			rtt = After rt
+			While rtt <> Null And rtt\SetRoomPriority > rt\SetRoomPriority
+			sorted = False
+				Insert rtt Before rt
+				rtt = After rt
+			Wend
+		Next
+	Until sorted
+
+	For rt.RoomTemplates = Each RoomTemplates
+		DebugLog(rt\Name + "  " + rt\SetRoomPriority + " " + rt\SetRoom)
+	Next
+
+	CatchErrors("InitRoomTemplates")
 End Function
 
 
@@ -1684,51 +1698,6 @@ Function LoadRoomMesh(rt.RoomTemplates)
 	
 End Function
 
-
-Const ROOMS_DATA_PATH$ = "Data\rooms.ini"
-
-Function InitRoomTemplates()
-	Delete Each RoomTemplates
-
-	Local modRooms$
-	Local hasOverride%
-	Local lowest.ActiveMods = Last ActiveMods
-	For m.ActiveMods = Each ActiveMods
-		modRooms$ = m\Path + ROOMS_DATA_PATH
-		If FileType(modRooms) = 1 And FileType(modRooms + ".OVERRIDE") = 1 Then
-			hasOverride = True
-			lowest = m
-			Exit
-		EndIf
-	Next
-	; We load the vanilla templates first, so that they will also be placed within the map first (to be potentially overriden with mod rooms).
-	If Not hasOverride Then LoadRoomTemplates(ROOMS_DATA_PATH)
-	While lowest<>Null
-		modRooms$ = lowest\Path + ROOMS_DATA_PATH
-		If FileType(modRooms) = 1 Then
-			LoadRoomTemplates(modRooms)
-		EndIf
-		lowest = Before lowest
-	Wend
-
-	Local sorted%
-	Repeat
-		Sorted = True
-		For rt.RoomTemplates = Each RoomTemplates
-			Local rtt.RoomTemplates = After rt
-			While rtt <> Null And rtt\SetRoomPriority > rt\SetRoomPriority
-			sorted = False
-				Insert rtt Before rt
-				rtt = After rt
-			Wend
-		Next
-	Until sorted
-
-	For rt.RoomTemplates = Each RoomTemplates
-		DebugLog(rt\Name + "  " + rt\SetRoomPriority + " " + rt\SetRoom)
-	Next
-
-End Function
 
 Const MapOptions$ = "Data\map.ini"
 Const RoomScale# = 8.0 / 2048.0

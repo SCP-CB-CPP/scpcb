@@ -12,12 +12,15 @@ Global LastBodyRegionSlot%
 
 Const BODY_REGIONS_DATA_PATH$ = "Data/body_regions.ini"
 
-Function InitBodyRegionsFromFile(file$)
-	If FileType(file) <> 1 Then Return
+Function FreeBodyRegions()
+	Delete Each BodyRegions
+    LastBodyRegionSlot = 0
+End Function
 
+Function InitBodyRegions(file$)
 	Local name$, slots%, allowMultiple%
 
-	Local parse.ParsingStates = ParseIniBegin(file)
+	Local parse.ParsingStates = ParseIniBegin(file, True, PARSE_MODS_TRAVERSE_REVERSE)
 	While ParseIniMove(parse)
 		Select parse\State
 			Case PARSE_SECTION
@@ -51,30 +54,6 @@ Function InitBodyRegionsFromFile(file$)
 		End Select
 	Wend
 	ParseIniEnd(parse)
-End Function
-
-Function InitBodyRegions()
-	Delete Each BodyRegions
-    LastBodyRegionSlot = 0
-
-	Local modRegions$
-	Local hasOverride%
-	Local lowest.ActiveMods = Last ActiveMods
-	For m.ActiveMods = Each ActiveMods
-		modRegions$ = m\Path + BODY_REGIONS_DATA_PATH
-		If FileType(modRegions) = 1 And FileType(modRegions + ".OVERRIDE") = 1 Then
-			hasOverride = True
-			lowest = m
-			Exit
-		EndIf
-	Next
-	; We load the vanilla regions first, so that they will be able to be included by modded ones.
-	If Not hasOverride Then InitBodyRegionsFromFile(BODY_REGIONS_DATA_PATH)
-	While lowest<>Null
-		modRegions$ = lowest\Path + BODY_REGIONS_DATA_PATH
-		InitBodyRegionsFromFile(modRegions)
-		lowest = Before lowest
-	Wend
 End Function
 
 Function FindBodyRegion.BodyRegions(name$)

@@ -126,9 +126,9 @@ Function CreateItemTemplate.ItemTemplates(name$, group$, displayname$, objpath$,
 	
 End Function
 
-Function InitItemTemplatesFromFile(file$)
-	If FileType(file) <> 1 Then Return
+Const ITEMS_DATA_PATH$ = "Data\items.ini"
 
+Function InitItemTemplates(file$)
 	Local name$, group$, displayname$
 	Local model$, textureoverride$, textureflags%, anim%
 	Local invicon$, invicon2$
@@ -220,24 +220,6 @@ Function InitItemTemplatesFromFile(file$)
 		End Select
 	Wend
 	ParseIniEnd(parse)
-End Function
-
-Const ITEMS_DATA_PATH$ = "Data\items.ini"
-
-Function InitItemTemplates()
-	InitBodyRegions()
-
-	Local hasOverride%
-	For m.ActiveMods = Each ActiveMods
-		Local modPath$ = m\Path + ITEMS_DATA_PATH
-		InitItemTemplatesFromFile(modPath)
-		If FileType(modPath + ".OVERRIDE") = 1 Then
-			hasOverride = True
-			Exit
-		EndIf
-	Next
-
-	If Not hasOverride Then InitItemTemplatesFromFile(ITEMS_DATA_PATH)
 
 	Local it.ItemTemplates,it2.ItemTemplates
 	For it = Each ItemTemplates

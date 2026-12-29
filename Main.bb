@@ -246,10 +246,6 @@ Include "Localization.bb"
 
 Global I_Loc.LocalizationTable
 InitializeLocalization()
-For m.ActiveMods = Each ActiveMods
-	Local modPath$ = m\Path + StringsFile
-	If FileType(modPath) = 1 Then LoadLocalization(I_Loc, modPath)
-Next
 LoadLocalization(I_Loc, StringsFile)
 
 Function InitializeLocalization()
@@ -435,7 +431,8 @@ Global CursorIMG% = LoadImage_Strict("GFX\cursor.png", 1.0)
 
 Global SelectedLoadingScreen.LoadingScreens, LoadingScreenAmount% = 0, LoadingScreenText%
 Global LoadingBack% = LoadImage_Strict("Loadingscreens\loadingback.jpg", MenuScale)
-InitLoadingScreens()
+FreeLoadingScreens()
+InitLoadingScreens(LOADING_SCREENS_DATA_PATH)
 
 Font1% = LoadFont_Strict("GFX\font\cour\Courier New.ttf", Int(19 * MenuScale))
 Font2% = LoadFont_Strict("GFX\font\cour\Courier New.ttf", Int(52 * MenuScale))
@@ -3346,7 +3343,7 @@ Function DrawEnding()
 					Next
 					
 					; Halloween event docs should not count here.
-					Local docamount=-2, docsfound=0
+					Local docamount=-4, docsfound=0
 					For itt.ItemTemplates = Each ItemTemplates
 						If itt\group = "paper" Then
 							docamount=docamount+1
@@ -8546,7 +8543,9 @@ Function LoadEntities()
 	
 	DrawLoading(25)
 
-	InitItemTemplates()
+	FreeBodyRegions()
+	InitBodyRegions(BODY_REGIONS_DATA_PATH)
+	InitItemTemplates(ITEMS_DATA_PATH)
 	
 	DrawLoading(35)
 
@@ -8605,9 +8604,10 @@ Function LoadEntities()
 	
 	;[End Block]
 
-	InitFootsteps()
+	FreeFootsteps()
+	InitFootsteps(FOOTSTEPS_DATA_PATH)
 
-	InitMaterials()
+	InitMaterials(MATERIALS_DATA_PATH)
 
 	tex = 0
 	If IsHalloween Then
@@ -9023,7 +9023,6 @@ Function NullGame(playbuttonsfx%=True)
 	UsedConsole = False
 	
 	DoorTempID = 0
-	RoomTempID = 0
 	
 	GameSaved = 0
 	
@@ -10582,7 +10581,7 @@ Function Load294()
 	Local row% = -1
 	Local layer% = -1
 	Keyboard294ResetLayerOnInput = False
-	Local parse.ParsingStates = ParseIniBegin(DetermineModdedPath("Data\SCP-294Keyboard.ini"), False)
+	Local parse.ParsingStates = ParseIniBegin(DetermineModdedPath("Data\SCP-294Keyboard.ini"), False, PARSE_MODS_NONE)
 	While ParseIniMove(parse)
 		Select parse\State
 			Case PARSE_SECTION

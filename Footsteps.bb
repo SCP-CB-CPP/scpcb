@@ -19,9 +19,27 @@ Function FindFootsteps.Footsteps(name$)
     Return Null
 End Function
 
-Function InitFootstepsFromFile%(file$)
-    If FileType(file) <> 1 Then Return False
+Global DefaultSteps.Footsteps
+Global ForestSteps.Footsteps
+Global PDSteps.Footsteps
+Global SCP049Steps.Footsteps
+Global MTFSteps.Footsteps
+Global SCPSteps.Footsteps
 
+Function FreeFootsteps()
+    Local f.Footsteps
+    For f = Each Footsteps
+        For i% = 0 To f\WalkCount - 1
+            FreeSound_Strict(f\Walk[i])
+        Next
+        For i% = 0 To f\RunCount - 1
+            FreeSound_Strict(f\Run[i])
+        Next
+        Delete f
+    Next
+End Function
+
+Function InitFootsteps(file$)
     Local f.Footsteps = Null
 
 	Local parse.ParsingStates = ParseIniBegin(file, False)
@@ -66,34 +84,6 @@ Function InitFootstepsFromFile%(file$)
 	Wend
     If f <> Null And f\WalkCount = 0 Then RuntimeErrorExt("Footsteps "+Chr(34)+f\Name+Chr(34)+" has no walk sounds.")
 	ParseIniEnd(parse)
-    Return True
-End Function
-
-Global DefaultSteps.Footsteps
-Global ForestSteps.Footsteps
-Global PDSteps.Footsteps
-Global SCP049Steps.Footsteps
-Global MTFSteps.Footsteps
-Global SCPSteps.Footsteps
-
-Function InitFootsteps()
-    For f.Footsteps = Each Footsteps
-        For i% = 0 To f\WalkCount - 1
-            FreeSound_Strict(f\Walk[i])
-        Next
-        For i% = 0 To f\RunCount - 1
-            FreeSound_Strict(f\Run[i])
-        Next
-        Delete f
-    Next
-
-    Local hasOverride = False
-    For m.ActiveMods = Each ActiveMods
-		Local modFootsteps$ = m\Path + FOOTSTEPS_DATA_PATH
-		If Not InitFootstepsFromFile(modFootsteps) Then Continue
-        If FileType(modFootsteps + ".OVERRIDE") = 1 Then hasOverride = True : Exit
-	Next
-    If Not hasOverride Then InitFootstepsFromFile(FOOTSTEPS_DATA_PATH)
 
     DefaultSteps = FindFootsteps("default")
     If DefaultSteps = Null Then RuntimeErrorExt("Missing default footsteps.")

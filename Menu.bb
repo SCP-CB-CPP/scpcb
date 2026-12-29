@@ -523,7 +523,8 @@ Function UpdateMainMenu()
 									If DrawButton(x + 300 * MenuScale, y + 20 * MenuScale, 100 * MenuScale, 30 * MenuScale, I_Loc\LoadGame_Load, False) Then
 										LoadEntities()
 										LoadAllSounds()
-										InitRoomTemplates()
+										FreeRoomTemplates()
+										InitRoomTemplates(ROOMS_DATA_PATH)
 										LoadGame(SaveGames(SaveIdx))
 										CurrSave = SaveGames(SaveIdx)
 										InitLoadGame()
@@ -1477,7 +1478,8 @@ Function StartNewGame()
 
 	LoadEntities()
 	LoadAllSounds()
-	InitRoomTemplates()
+	FreeRoomTemplates()
+	InitRoomTemplates(ROOMS_DATA_PATH)
 	InitNewGame()
 	MainMenuOpen = False
 	FlushKeys()
@@ -1882,32 +1884,14 @@ End Type
 Const LOADING_SCREENS_DATA_PATH$ = "Loadingscreens\loadingscreens.ini"
 Global LoadingScreenTimePerCharacter%, LoadingScreenStartTime%
 
-Function InitLoadingScreens()
+Function FreeLoadingScreens()
 	Delete Each LoadingScreens
-	LoadingScreenTimePerCharacter% = GetOptionInt("general", "loading screen cycle per char ms")
-	Local hasOverride%
-	For m.ActiveMods = Each ActiveMods
-		Local modPath$ = m\Path + LOADING_SCREENS_DATA_PATH
-		If FileType(modPath) = 1 Then
-			LoadLoadingScreens(modPath)
-			If FileType(modPath + ".OVERRIDE") = 1 Then
-				hasOverride = True
-				Exit
-			EndIf
-		EndIf
-	Next
-	If Not hasOverride Then LoadLoadingScreens(LOADING_SCREENS_DATA_PATH)
-
-	For ls.LoadingScreens = Each LoadingScreens
-		ls\totalTxtDelay = 0
-		For i% = 0 To 4
-			ls\totalTxtDelay = ls\totalTxtDelay + Len(ls\txt[i]) * LoadingScreenTimePerCharacter
-			ls\txtDelay[i] = ls\totalTxtDelay
-		Next
-	Next
+	LoadingScreenAmount = 0
 End Function
 
-Function LoadLoadingScreens(file$)
+Function InitLoadingScreens(file$)
+	LoadingScreenTimePerCharacter% = GetOptionInt("general", "loading screen cycle per char ms")
+
 	Local ls.LoadingScreens
 	
 	Local parse.ParsingStates = ParseIniBegin(file, False)
@@ -1950,6 +1934,14 @@ Function LoadLoadingScreens(file$)
 		End Select
 	Wend
 	ParseIniEnd(parse)
+
+	For ls = Each LoadingScreens
+		ls\totalTxtDelay = 0
+		For i = 0 To 4
+			ls\totalTxtDelay = ls\totalTxtDelay + Len(ls\txt[i]) * LoadingScreenTimePerCharacter
+			ls\txtDelay[i] = ls\totalTxtDelay
+		Next
+	Next
 End Function
 
 Global LoadingScreenCHN% = 0

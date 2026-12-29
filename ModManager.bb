@@ -29,7 +29,7 @@ Function InstantiateMod.Mods(id$, path$)
     m\Path = path
     Local modIni$ = m\Path + "info.ini"
     If FileType(modIni) <> 1 Then RuntimeErrorExt("Mod at " + Chr(34) + m\Path + Chr(34) + " is missing an info.ini file.")
-    Local parse.ParsingStates = ParseIniBegin(modIni, False)
+    Local parse.ParsingStates = ParseIniBegin(modIni, False, PARSE_MODS_NONE)
     While ParseIniMove(parse)
         If parse\State <> PARSE_KEY_VALUE Then Continue
         Select parse\Key
@@ -95,7 +95,7 @@ Function ReloadMods()
     EndIf
 
     If FileType(ModsFile) = 1 Then
-        Local parse.ParsingStates = ParseIniBegin(ModsFile, False)
+        Local parse.ParsingStates = ParseIniBegin(ModsFile, False, PARSE_MODS_NONE)
         Local firstSorted.Mods = Last Mods
         While ParseIniMove(parse)
             If parse\State <> PARSE_KEY_VALUE Then Continue
@@ -307,6 +307,7 @@ Function GetWorkshopErrorCodeStr$(err%)
     EndIf
 End Function
 
+; This doesn't respect .OVERRIDE but that *should* be irrelevant.
 Function GetModdedINIString$(file$, section$, key$)
     For m.ActiveMods = Each ActiveMods
         Local moddedPath$ = m\Path + file
