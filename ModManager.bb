@@ -27,27 +27,21 @@ Function InstantiateMod.Mods(id$, path$)
     m\Path = path
     Local modIni$ = m\Path + "info.ini"
     If FileType(modIni) <> 1 Then RuntimeErrorExt("Mod at " + Chr(34) + m\Path + Chr(34) + " is missing an info.ini file.")
-    Local ini% = OpenFile(modIni)
-    While Not Eof(ini)
-        Local l$ = Trim(ReadLine(ini))
-        If l <> "" And Instr(l, "#") <> 1 And Instr(l, ";") <> 1 Then
-            Local splitterPos = Instr(l, "=")
-            If splitterPos = 0 Then Continue
-            Local key$ = Trim(Left(l, splitterPos - 1))
-            Local value$ = Trim(Right(l, Len(l) - splitterPos))
-            Select key
-                Case "name"
-                    m\Name = value
-                Case "desc"
-                    m\Description = value
-                Case "author"
-                    m\Author = value
-                Case "requires reload"
-                    m\RequiresReload = ParseINIInt(value)
-            End Select
-        EndIf
+    Local parse.ParsingStates = ParseIniBegin(modIni, False, PARSE_MODS_NONE)
+    While ParseIniMove(parse)
+        If parse\State <> PARSE_KEY_VALUE Then Continue
+        Select parse\Key
+            Case "name"
+                m\Name = parse\Value
+            Case "desc"
+                m\Description = parse\Value
+            Case "author"
+                m\Author = parse\Value
+            Case "requires reload"
+                m\RequiresReload = ParseINIInt(parse\Value)
+        End Select
     Wend
-    CloseFile(ini)
+    ParseIniEnd(parse)
 
     If m\Name = "" Then RuntimeErrorExt("Mod at " + Chr(34) + m\Path + Chr(34) + " is missing a name in its info.ini file.")
     For m2.Mods = Each Mods
@@ -99,27 +93,21 @@ Function ReloadMods()
     EndIf
 
     If FileType(ModsFile) = 1 Then
-        Local mods% = OpenFile(ModsFile)
+        Local parse.ParsingStates = ParseIniBegin(ModsFile, False, PARSE_MODS_NONE)
         Local firstSorted.Mods = Last Mods
-        While Not Eof(mods)
-            Local l$ = Trim(ReadLine(mods))
-            If l <> "" And Instr(l, "#") <> 1 And Instr(l, ";") <> 1 Then
-                Local splitterPos = Instr(l, "=")
-                If splitterPos = 0 Then Continue
-                Local key$ = Trim(Left(l, splitterPos - 1))
-                Local value$ = Trim(Right(l, Len(l) - splitterPos))
-                For m.Mods = Each Mods
-                    If key = m\Id Then
-                        Insert m After firstSorted
-                        firstSorted = m
-                        m\IsActive = ParseINIInt(value)
-                        m\IsNew = False
-                        Exit
-                    EndIf
-                Next
-            EndIf
+        While ParseIniMove(parse)
+            If parse\State <> PARSE_KEY_VALUE Then Continue
+            For m.Mods = Each Mods
+                If parse\Key = m\Id Then
+                    Insert m After firstSorted
+                    firstSorted = m
+                    m\IsActive = ParseINIInt(parse\Value)
+                    m\IsNew = False
+                    Exit
+                EndIf
+            Next
         Wend
-        CloseFile(mods)
+        ParseIniEnd(parse)
     EndIf
     
     UpdateActiveMods()
@@ -143,13 +131,6 @@ Function UpdateActiveMods()
     Local mm.ActiveMods
     Local locale$ = GetCLIString("locale", GetOptionString("general", "locale"))
     If locale = "" And SteamActive Then locale = Steam_GetGameLanguage()
-    If locale <> "" And FileType(LOCALIZATIONS_DIR + locale) = 2 Then
-        mm = New ActiveMods
-        mm\Path = LOCALIZATIONS_DIR + locale + "\"
-        mm\IsLocale = True
-        If FileType(mm\Path + "SFX") = 2 Then HasDubbedAudio = True
-        txt = "locale " + locale
-    EndIf
     For m.Mods = Each Mods
         If m\IsActive Then
             If locale <> "" And FileType(m\Path + LOCALIZATIONS_DIR + locale) = 2 Then
@@ -166,6 +147,13 @@ Function UpdateActiveMods()
             txt = txt + m\Id
         EndIf
     Next
+    If locale <> "" And FileType(LOCALIZATIONS_DIR + locale) = 2 Then
+        mm = New ActiveMods
+        mm\Path = LOCALIZATIONS_DIR + locale + "\"
+        mm\IsLocale = True
+        If FileType(mm\Path + "SFX") = 2 Then HasDubbedAudio = True
+        txt = "locale " + locale
+    EndIf
     SetErrorMsg(10, "Active mods: " + txt)
 
     UsesDubbedAudio = HasDubbedAudio And DubbedAudio
@@ -315,6 +303,7 @@ Function GetWorkshopErrorCodeStr$(err%)
     EndIf
 End Function
 
+; This doesn't respect .OVERRIDE but that *should* be irrelevant.
 Function GetModdedINIString$(file$, section$, key$)
     For m.ActiveMods = Each ActiveMods
         Local moddedPath$ = m\Path + file

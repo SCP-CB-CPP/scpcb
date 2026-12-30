@@ -1,24 +1,32 @@
 Global BurntNote%
 
-Const MaxItemAmount% = 10
 Global ItemAmount%
-Dim Inventory.Items(MaxItemAmount + 1)
-Global InvSelect%, SelectedItem.Items
+Global PlayerInventory.Inventories = New Inventories
+PlayerInventory\Size = 10
+Function Inventory.Items(n%)
+	Return PlayerInventory\Items[n]
+End Function
+Function SetInventory(n%, it.Items)
+	PlayerInventory\Items[n] = it
+End Function
+Global SelectedItem.Items
 
 Global ClosestItem.Items
 
 Global LastItemID%
+
+Include "BodyRegions.bb"
 
 Type ItemTemplates
 	Field displayname$
 	Field name$
 	Field group$
 	
-	Field sound%
+	Field sound%, customSoundPath$
 	
 	Field found%
 	
-	Field obj%, objpath$, parentobjpath$
+	Field obj%, objpath$
 	Field invimg%,invimg2%,invimgpath$
 	Field imgpath$, img%
 	
@@ -27,6 +35,8 @@ Type ItemTemplates
 	Field scale#
 	;Field bumptex%
 	Field tex%, texpath$
+
+	Field bodyregion.BodyRegions
 End Type 
 
 Function CreateItemTemplate.ItemTemplates(name$, group$, displayname$, objpath$, invimgpath$, imgpath$, scale#, texturepath$ = "",invimgpath2$="",Anim%=0, texflags%=9)
@@ -35,7 +45,7 @@ Function CreateItemTemplate.ItemTemplates(name$, group$, displayname$, objpath$,
 	
 	;if another item shares the same object, copy it
 	For it2.itemtemplates = Each ItemTemplates
-		If it2\objpath = objpath And it2\obj <> 0 Then it\obj = CopyEntity(it2\obj) : it\parentobjpath=it2\objpath : Exit
+		If it2\objpath = objpath And it2\obj <> 0 Then it\obj = CopyEntity(it2\obj) : Exit
 	Next
 	
 	If it\obj = 0 Then
@@ -118,34 +128,33 @@ Function CreateItemTemplate.ItemTemplates(name$, group$, displayname$, objpath$,
 	
 End Function
 
-Function InitItemTemplatesFromFile(file$)
-	If FileType(file) <> 1 Then Return
+Const ITEMS_DATA_PATH$ = "Data\items.ini"
 
+Function InitItemTemplates(file$)
 	Local name$, group$, displayname$
 	Local model$, textureoverride$, textureflags%, anim%
 	Local invicon$, invicon2$
 	Local document$
-	Local sound%, scale#
+	Local sound%, customSoundPath$
+	Local scale#
 	Local hasCustomColor%, r%, g%, b%
+	Local bodyregion.BodyRegions
 
-	Local f% = OpenFile(file)
-	While Not Eof(f)
-		Local l$ = Trim(ReadLine(f))
-		If l <> "" And Instr(l, "#") <> 1 And Instr(l, ";") <> 1 Then
-			Local splitterPos = Instr(l, "=")
-			If splitterPos = 0 And Instr(l, "[") = 1 Then
+	Local parse.ParsingStates = ParseIniBegin(file)
+	While ParseIniMove(parse)
+		Select parse\State
+			Case PARSE_SECTION
 				If name <> "" Then
 					Local itt.ItemTemplates = CreateItemTemplate(name, group, displayname, model, invicon, document, scale, textureoverride, invicon2, anim, textureflags)
 					If hasCustomColor Then
 						EntityColor(itt\obj, r, g, b)
 					EndIf
 					itt\sound = sound
+					itt\customSoundPath = customSoundPath
+					itt\bodyregion = bodyregion
 				EndIf
 
-				name = Trim(Mid(l, 2, Len(l) - 2))
-				If name = "" then
-					RuntimeErrorExt("Empty item name.")
-				EndIf
+				name = parse\Section
 				group = ""
 				displayname = ""
 				model = ""
@@ -156,72 +165,63 @@ Function InitItemTemplatesFromFile(file$)
 				invicon2 = ""
 				document = ""
 				sound = 1
+				customSoundPath = ""
 				scale = 1.0
 				hasCustomColor = False
-			Else
-				If splitterPos = 0 Then Continue
-				Local key$ = Trim(Left(l, splitterPos - 1))
-				Local value$ = Trim(Right(l, Len(l) - splitterPos))
-				Select key
+				bodyregion = Null
+
+			Case PARSE_KEY_VALUE
+				Select parse\Key
 					Case "group"
-						group = value
+						group = parse\Value
 					Case "display name"
-						displayname = value
+						displayname = parse\Value
 					Case "model"
-						model = value
+						model = parse\Value
 					Case "invicon"
-						invicon = value
+						invicon = parse\Value
 					Case "document"
-						document = value
+						document = parse\Value
 					Case "scale"
-						scale = Float(value)
+						scale = Float(parse\Value)
 					Case "texture override"
-						textureoverride = value
+						textureoverride = parse\Value
 					Case "invicon2"
-						invicon2 = value
+						invicon2 = parse\Value
 					Case "anim"
-						anim = Int(value)
+						anim = Int(parse\Value)
 					Case "texture flags"
-						textureflags = Int(value)
+						textureflags = Int(parse\Value)
 					Case "sound"
-						sound = Int(value)
+						If parse\Value = "" Lor parse\Value = "0" Then
+							sound = 0
+						Else
+							sound = Int(parse\Value)
+							If sound = 0 Then
+								customSoundPath = Lower(parse\Value)
+								For itt2.ItemTemplates = Each ItemTemplates
+									If itt2\customSoundPath = customSoundPath Then
+										sound = itt2\sound
+										Exit
+									EndIf
+								Next
+								If sound = 0 Then sound = LoadSound_Strict(customSoundPath)
+							EndIf
+						EndIf
 					Case "color"
 						hasCustomColor = True
-						r = Int(Piece(value,1,","))
-						g = Int(Piece(value,2,","))
-						b = Int(Piece(value,3,","))
+						r = Int(Piece(parse\Value,1,","))
+						g = Int(Piece(parse\Value,2,","))
+						b = Int(Piece(parse\Value,3,","))
+					Case "body region"
+						bodyregion = FindBodyRegion(parse\Value)
+						If bodyregion = Null Then RuntimeErrorExt("Unknown body region "+Chr(34)+parse\Value+Chr(34)+" in item "+Chr(34)+name+Chr(34)+".")
 					Default
-						RuntimeErrorExt("Unknown key "+Chr(34)+key+Chr(34)+" in item "+Chr(34)+name+Chr(34)+".")
+						RuntimeErrorExt("Unknown key "+Chr(34)+parse\Key+Chr(34)+" in item "+Chr(34)+name+Chr(34)+".")
 				End Select
-			EndIf
-		EndIf
+		End Select
 	Wend
-	CloseFile(f)
-	
-	If name <> "" Then
-		itt.ItemTemplates = CreateItemTemplate(name, group, displayname, model, invicon, document, scale, textureoverride, invicon2, anim, textureflags)
-		If hasCustomColor Then
-			EntityColor(itt\obj, r, g, b)
-		EndIf
-		itt\sound = sound
-	EndIf
-
-End Function
-
-Const ITEMS_DATA_PATH$ = "Data\items.ini"
-
-Function InitItemTemplates()
-	Local hasOverride%
-	For m.ActiveMods = Each ActiveMods
-		Local modPath$ = m\Path + ITEMS_DATA_PATH
-		InitItemTemplatesFromFile(modPath)
-		If FileType(modPath + ".OVERRIDE") = 1 Then
-			hasOverride = True
-			Exit
-		EndIf
-	Next
-
-	If Not hasOverride Then InitItemTemplatesFromFile(ITEMS_DATA_PATH)
+	ParseIniEnd(parse)
 
 	Local it.ItemTemplates,it2.ItemTemplates
 	For it = Each ItemTemplates
@@ -248,8 +248,9 @@ Function FindItemTemplate.ItemTemplates(name$)
 	Next
 End Function
 
+Const MAX_INVENTORY_SLOTS% = 20
 Type Inventories
-	Field Items.Items[20]
+	Field Items.Items[MAX_INVENTORY_SLOTS]
 	Field Size%
 End Type
 
@@ -319,9 +320,13 @@ Function CreateItem.Items(name$, x#, y#, z#)
 		i\Inventory = New Inventories
 		i\Inventory\Size = 10
 		SetAnimTime i\model,0.0
-	ElseIf name="scp330" then
+	ElseIf name="scp330" Then
 		i\state = 1 Shl Rand(0, 2)
 		SetAnimTime i\model, i\state + 1
+	ElseIf name="musicbox" Then
+		SetAnimTime i\model, 1
+	ElseIf name = "snavulti" Lor name = "fineradio" Lor name = "veryfineradio" Lor name = "finenvgoggles" Then
+		i\state = 101
 	EndIf
 	
 	i\ID=LastItemID+1
@@ -373,7 +378,7 @@ Function CreateCup%(drinkName$, x#, y#, z#)
 	If loc <> -1 Then
 		Local chn% = 0
 
-		strtemp$ = GetINIString2(iniStr, loc, "dispensesound")
+		Local strtemp$ = GetINIString2(iniStr, loc, "dispensesound")
 		If strtemp = "" Then strtemp = GetINIString2(iniStr, loc, "dispensersound")
 		If strtemp<>"" Then
 			chn = PlaySound_Strict (LoadTempSound(strtemp))
@@ -443,45 +448,57 @@ Function CreateCup.Items(drinkName$, x#, y#, z#, r%, g%, b%, a#=1.0)
 	Return i
 End Function
 
-Function RemoveItem(i.Items, inGame%=True)
+Function RemoveItem(i.Items, inGame%=True, recurseInventory%=True)
 	CatchErrors("Uncaught (RemoveItem)")
-	Local n
+	Local n%
 	FreeEntity(i\model) : FreeEntity(i\collider) : i\collider = 0
 	
-	If i\Picked And inGame Then
-		For n% = 0 To MaxItemAmount - 1
+	If i\Picked<>0 And inGame Then
+		For n% = 0 To PlayerInventory\Size - 1
 			If Inventory(n) = i
 				DebugLog "Removed "+i\itemtemplate\name+" from slot "+n
-				Inventory(n) = Null
+				SetInventory(n, Null)
 				ItemAmount = ItemAmount-1
 				Exit
 			EndIf
 		Next
 		
-		Select i\itemtemplate\name 
-			Case "nvgoggles", "finenvgoggles", "supernv"
-				WearingNightVision = False
-			Case "gasmask", "supergasmask", "gasmask2", "gasmask3"
-				WearingGasMask = False
-			Case "vest", "finevest", "veryfinevest"
-				WearingVest = False
-			Case "hazmatsuit","hazmatsuit2","hazmatsuit3"
-				WearingHazmat = False	
-			Case "scp714"
-				Wearing714 = False
-			Case "scp1499","super1499"
-				Wearing1499 = False
-			Case "scp427"
-				I_427\Using = False
-			Case "pumpkin"
-				TakeOffPumpkin()
-		End Select
+		If i\Picked = 2 Then
+			Select i\itemtemplate\name 
+				Case "nvgoggles", "finenvgoggles", "supernv"
+					WearingNightVision = False
+				Case "gasmask", "supergasmask", "gasmask2", "gasmask3"
+					WearingGasMask = False
+				Case "vest", "finevest", "veryfinevest"
+					WearingVest = False
+				Case "hazmatsuit","hazmatsuit2","hazmatsuit3"
+					WearingHazmat = False	
+				Case "scp714"
+					Wearing714 = Wearing714 - 1
+				Case "scp1499","super1499"
+					Wearing1499 = False
+				Case "scp427"
+					I_427\Using = I_427\Using - 1
+				Case "pumpkin"
+					WearingPumpkin = False
+					NoTarget = False
+			End Select
+			If i\itemtemplate\bodyregion <> Null Then UnequipItem(i)
+		EndIf
 	EndIf
 	If i\itemtemplate\img <> 0
 		FreeImageHUDScaled i\itemtemplate\img
 		i\itemtemplate\img = 0
 	EndIf
-	If i\Inventory <> Null Then Delete i\Inventory
+	If i\Inventory <> Null Then
+		If recurseInventory Then
+			For n = 0 To i\Inventory\Size - 1
+				If i\Inventory\Items[n] <> Null Then RemoveItem(i\Inventory\Items[n])
+			Next
+		EndIf
+		Delete i\Inventory
+	EndIf
+	If i\SoundChn <> 0 Then StopChannel(i\SoundChn)
 	Delete i
 	
 	CatchErrors("RemoveItem")
@@ -654,7 +671,7 @@ Function UpdateItems()
 				EndIf
 			Case "chocolate"
 				If i\state > 0 Then
-					CurrStepSFX = 1
+					CurrStepSFX = PDSteps
 
 					If i\state > 35 * 15 Then
 						CrouchState = (i\state - 35 * 15) / (35 * 15)
@@ -665,7 +682,7 @@ Function UpdateItems()
 					EndIf
 
 					If PlayerStepped Then
-						de.Decals = CreateDecal(0, EntityX(Collider),EntityY(Collider)-0.29,EntityZ(Collider), 90, Rand(360), 0)
+						Local de.Decals = CreateDecal(0, EntityX(Collider),EntityY(Collider)-0.29,EntityZ(Collider), 90, Rand(360), 0)
 						de\Size = 0.2 : de\SizeChange = 0.004 : de\timer = 90000 : EntityAlpha(de\obj, 0.8) : UpdateDecals() 											
 					EndIf
 					i\state = i\state + FPSfactor
@@ -680,7 +697,7 @@ Function UpdateItems()
 					ElseIf i\state > 70 * 15 Then
 						RemoveItem(i)
 						Local bonesInInv% = 0
-						For j = 0 To MaxItemAmount - 1
+						For j = 0 To PlayerInventory\Size - 1
 							it.Items = Inventory(j)
 							If it <> Null And it\itemtemplate\name = "bone" Then
 								bonesInInv = bonesInInv + 1
@@ -785,6 +802,80 @@ Function UpdateItems()
 				EndIf
 			Case "boneflute"
 				i\state = Max(0, i\state - FPSfactor)
+			Case "musicbox"
+				; Mask 1: Non-functional (coarse)
+				; Mask 2: Inversed direction (1:1)
+				; Mask 4: Infinite playback (fine)
+				; Mask 8: Sped-up playback (very fine)
+				If (i\state And 8) <> 0 Then
+					i\state2 = Max(1, (Sqr(i\state2) + FPSfactor / 3500) ^ 2)
+					If i\state2 > 3 And Rand(Max(1, (7000 - (i\state2 - 3) * 7000) / FPSfactor)) = 1 Then
+						Local snd% = LoadTempSound("SFX\General\Glassbreak.ogg")
+						Local d.Decals
+						If i\Picked Then
+							d = CreateDecal(0, EntityX(Collider), EntityY(Collider) - 0.29, EntityZ(Collider), 90, Rand(360), 0)
+							Local em.Emitter = SetEmitter(Camera, ParticleEffect[1], True)
+							RotateEntity(em\owner, 0, EntityYaw(Camera), 0)
+							MoveEntity(em\owner, 0, 0, 0.1)
+							PlaySound_Strict(snd)
+							PlaySound_Strict(DamageSFX(2))
+							If KillTimer >= 0 Then
+								If SelectedItem = i Then
+									DeathMSG = I_Loc\DeathMessage_Musicbox
+									Kill() : KillAnim = 0
+								Else
+									DeathMSG = I_Loc\DeathMessage_Musicbox
+									Injuries = Injuries + 2
+									If Injuries > 4 Then
+										Kill()
+									EndIf
+								EndIf
+							EndIf
+							CameraShake = CameraShake + 5
+						Else
+							d = CreateDecal(0, EntityX(i\collider, True), EntityY(i\collider, True) - 0.002, EntityZ(i\collider, True), 90, Rand(360), 0)
+							SetEmitter(i\collider, ParticleEffect[1], True)
+							PlaySound2(snd, Camera, d\obj)
+							Local dist# = EntityDistance(i\collider, Collider)
+							If dist < 2.5 And EntityVisible(i\collider, Collider) Then
+								Local strength# = 1 - dist / 2.5
+								UpdateChannelVolumeWithSubtitles(PlaySound_Strict(DamageSFX(2)), strength)
+								If KillTimer >= 0 Then
+									DeathMSG = I_Loc\DeathMessage_Musicbox
+									Injuries = Injuries + strength
+									If Injuries > 4 Then
+										KillFallAwayFrom(i\collider)
+									EndIf
+								EndIf
+								CameraShake = CameraShake + strength * 3
+							EndIf
+						EndIf
+						d\Size = 0.3 : ScaleSprite(d\obj, d\Size, d\Size)
+						MusicBoxPitch = 0
+						RemoveItem(i)
+						Continue
+					EndIf
+				Else If i <> SelectedItem Then
+					i\state2 = 0
+				EndIf
+				If SelectedItem = Null Lor SelectedItem\itemtemplate\name <> "musicbox" Then MusicBoxPitch = 0 : MusicBoxHandleAngle = MusicBoxNextKey * 120
+				If i = SelectedItem Then ; Managed by SelectedItem update.
+				Else If i <> SelectedItem And (i\state And 4) <> 0 And (i\Picked = 0 Lor (i\state And 8) <> 0) Then
+					SetAnimTime(i\model, 5 + ((118 + AnimTime(i\model) - 5 + (1 - (i\state And 2)) * FPSfactor / 4 * (1 + ((i\state And 8) <> 0) * (i\state2 ^ 2 - 1))) Mod 59))
+					ResumeChannel(i\SoundChn)
+					If MusicBoxSFX = 0 Then
+						MusicBoxSFX = LoadSound_Strict("SFX\Christmas\musicbox.ogg")
+					EndIf
+					i\SoundChn = LoopSound2(MusicBoxSFX, i\SoundChn, Camera, i\collider, 4)
+					If i\state And 8 Then
+						If i\Picked Then ChannelPan(i\SoundChn, 0) : ChannelVolume(i\SoundChn, SFXVolume)
+						ChannelPitch(i\SoundChn, i\state2 * MusicBoxDefaultPitch)
+					Else
+						ChannelPitch(i\SoundChn, MusicBoxDefaultPitch)
+					EndIf
+				Else If ChannelPlaying(i\SoundChn) Then
+					PauseChannel(i\SoundChn)
+				EndIf
 		End Select
 	Next
 
@@ -796,11 +887,20 @@ Function UpdateItems()
 End Function
 
 Function PickItem(item.Items)
+	Select item\itemtemplate\name
+		Case "note2536"
+			If SelectedItem <> item Then
+				SelectedItem = item
+				PlaySound_Strict(PickSFX(0))
+			EndIf
+			Return
+	End Select
+
 	Local n% = 0
 	Local canpickitem = True
 	Local fullINV% = True
 	
-	For n% = 0 To MaxItemAmount - 1
+	For n% = 0 To PlayerInventory\Size - 1
 		If Inventory(n)=Null
 			fullINV = False
 			Exit
@@ -815,11 +915,11 @@ Function PickItem(item.Items)
 	
 	CatchErrors("Uncaught (PickItem)")
 	If (Not fullINV) Then
-		For n% = 0 To MaxItemAmount - 1
+		For n% = 0 To PlayerInventory\Size - 1
 			If Inventory(n) = Null Then
 				Select item\itemtemplate\name
 					Case "scp1123"
-						If Not (Wearing714 = 1) Then
+						If Wearing714 = 0 Then
 							If PlayerRoom\RoomTemplate\Name <> "room1123" Then
 								ShowEntity Light
 								LightFlash = 7
@@ -874,57 +974,12 @@ Function PickItem(item.Items)
 						item\state = 0
 					Case "snavulti"
 						GiveAchievement(AchvSNAV)
-					Case "hazmatsuit", "hazmatsuit2", "hazmatsuit3"
-						canpickitem = True
-						For z% = 0 To MaxItemAmount - 1
-							If Inventory(z) <> Null Then
-								If Inventory(z)\itemtemplate\group="hazmat" Then
-									canpickitem% = False
-									Exit
-								ElseIf Inventory(z)\itemtemplate\group="vest" Then
-									canpickitem% = 2
-									Exit
-								EndIf
-							EndIf
-						Next
-						
-						If canpickitem=False Then
-							Msg = I_Loc\MessageItem_HazmatConflictHazmat
-							MsgTimer = 70 * 5
-							Return
-						ElseIf canpickitem=2 Then
-							Msg = I_Loc\MessageItem_VestConflictHazmat
-							MsgTimer = 70 * 5
-							Return
-						Else
-							;TakeOffStuff(1+16)
+					Case "hazmatsuit", "hazmatsuit2", "hazmatsuit3", "vest","finevest"
+						If CanUseItem(item) Then
 							SelectedItem = item
-						EndIf
-					Case "vest","finevest"
-						canpickitem = True
-						For z% = 0 To MaxItemAmount - 1
-							If Inventory(z) <> Null Then
-								If Inventory(z)\itemtemplate\group="vest" Then
-									canpickitem% = False
-									Exit
-								ElseIf Inventory(z)\itemtemplate\group="hazmat" Then
-									canpickitem% = 2
-									Exit
-								EndIf
-							EndIf
-						Next
-						
-						If canpickitem=False Then
-							Msg = I_Loc\MessageItem_VestConflictVest
-							MsgTimer = 70 * 5
-							Return
-						ElseIf canpickitem=2 Then
-							Msg = I_Loc\MessageItem_VestConflictHazmat
-							MsgTimer = 70 * 5
-							Return
 						Else
-							;TakeOffStuff(2)
-							SelectedItem = item
+							MsgTimer = 70 * 5
+							Return
 						EndIf
 					Case "scp330"
 						If IsHalloween And SteamActive And (Not UsedConsole) Then Steam_SetStatInt("has_grabbed_candy", 1)
@@ -991,22 +1046,22 @@ Function PickItem(item.Items)
 						Next
 				End Select
 				
-				If item\itemtemplate\sound <> 66 Then PlaySound_Strict(PickSFX(item\itemtemplate\sound))
+				PlayPickSound(item)
 				item\Picked = True
 				item\Dropped = -1
 				
 				item\itemtemplate\found=True
 				If item\Inventory <> Null Then
-					For n% = 0 To item\Inventory\Size
-						If item\Inventory\Items[n] <> Null Then
-							item\Inventory\Items[n]\itemtemplate\found = True
+					For i% = 0 To item\Inventory\Size-1
+						If item\Inventory\Items[i] <> Null Then
+							item\Inventory\Items[i]\itemtemplate\found = True
 						EndIf
 					Next
 				EndIf
 
 				ItemAmount = ItemAmount + 1
 				
-				Inventory(n) = item
+				SetInventory(n, item)
 				HideEntity(item\collider)
 				Exit
 			EndIf
@@ -1035,15 +1090,13 @@ Function SliceOffHands()
 	CameraShake = 3
 	LostHands = True
 	If Wearing714 Then
-		For n% = 0 To MaxItemAmount-1
-			If Inventory(n) <> Null And Inventory(n)\itemtemplate\name = "scp714" Then
+		For n% = 0 To PlayerInventory\Size-1
+			If Inventory(n) <> Null And Inventory(n)\itemtemplate\name = "scp714" And Inventory(n)\Picked = 2 Then
 				Local it.Items = Inventory(n)
 				DropItem(it)
 				PositionEntity(it\collider, EntityX(item\collider, True), EntityY(item\collider, True), EntityZ(item\collider, True), True)
-				Exit
 			EndIf
 		Next
-		Wearing714 = False
 	EndIf
 	DeathMSG = I_Loc\DeathMessage_330
 	PlaySound_Strict(LoadTempSound("SFX\General\Slash1.ogg"))
@@ -1059,7 +1112,7 @@ Function DropItem(item.Items,playdropsound%=True)
 	
 	CatchErrors("Uncaught (DropItem)")
 	If playdropsound Then
-		If item\itemtemplate\sound <> 66 Then PlaySound_Strict(PickSFX(item\itemtemplate\sound))
+		PlayPickSound(item)
 	EndIf
 	
 	item\Dropped = 1
@@ -1073,35 +1126,44 @@ Function DropItem(item.Items,playdropsound%=True)
 	
 	ResetEntity (item\collider)
 	
+	If OtherOpen <> Null Then
+		For z% = 0 To OtherOpen\Inventory\Size - 1
+			If OtherOpen\Inventory\Items[z] = item Then
+				OtherOpen\Inventory\Items[z] = Null
+				Exit
+			EndIf
+		Next
+	Else
+		For z% = 0 To PlayerInventory\Size - 1
+			If Inventory(z) = item Then
+				SetInventory(z, Null)
+				Exit
+			EndIf
+		Next
+	EndIf
+	If item\Picked = 2 Then
+		Select item\itemtemplate\name
+			Case "gasmask", "supergasmask", "gasmask3"
+				WearingGasMask = False
+			Case "hazmatsuit",  "hazmatsuit2", "hazmatsuit3"
+				WearingHazmat = False
+			Case "vest", "finevest"
+				WearingVest = False
+			Case "nvgoggles", "supernv", "finenvgoggles"
+				CameraFogFar = StoredCameraFogFar : WearingNightVision = False
+			Case "scp714"
+				Wearing714 = Wearing714 - 1
+			Case "scp1499","super1499"
+				Wearing1499 = False
+			Case "scp427"
+				I_427\Using = I_427\Using - 1
+			Case "pumpkin"
+				WearingPumpkin = False
+				NoTarget = False
+		End Select
+		If item\itemtemplate\bodyregion <> Null Then UnequipItem(item)
+	EndIf
 	item\Picked = False
-	For z% = 0 To MaxItemAmount - 1
-		If Inventory(z) = item Then
-			Inventory(z) = Null
-			Exit
-		EndIf
-	Next
-	Select item\itemtemplate\name
-		Case "gasmask", "supergasmask", "gasmask3"
-			WearingGasMask = False
-		Case "hazmatsuit",  "hazmatsuit2", "hazmatsuit3"
-			WearingHazmat = False
-		Case "vest", "finevest"
-			WearingVest = False
-		Case "nvgoggles"
-			If WearingNightVision = 1 Then CameraFogFar = StoredCameraFogFar : WearingNightVision = False
-		Case "supernv"
-			If WearingNightVision = 2 Then CameraFogFar = StoredCameraFogFar : WearingNightVision = False
-		Case "finenvgoggles"
-			If WearingNightVision = 3 Then CameraFogFar = StoredCameraFogFar : WearingNightVision = False
-		Case "scp714"
-			Wearing714 = False
-		Case "scp1499","super1499"
-			Wearing1499 = False
-		Case "scp427"
-			I_427\Using = False
-		Case "pumpkin"
-			TakeOffPumpkin()
-	End Select
 	
 	CatchErrors("DropItem")
 	
@@ -1193,11 +1255,58 @@ Function Update294()
 	CatchErrors("Update294")
 End Function
 
+Function PlayPickSound(item.Items)
+	Local usedSound%
+	If item\itemtemplate\customSoundPath = "" Then
+		If item\itemtemplate\sound = 66 Then Return
+		usedSound = PickSFX(item\itemtemplate\sound)
+	Else
+		usedSound = item\itemtemplate\sound
+	EndIf
+	PlaySound_Strict(usedSound)
+End Function
 
+Function FindItem.Items(name$)
+	For it.Items = Each Items
+		If (Not it\Picked) And it\itemtemplate\name = name Then Return it
+	Next
+	Return Null
+End Function
 
+Function FindItemByGroup.Items(group$)
+	For it.Items = Each Items
+		If (Not it\Picked) And it\itemtemplate\group = group Then Return it
+	Next
+	Return Null
+End Function
 
+Function PlayerHasItem%(name$)
+	For n%=0 To PlayerInventory\Size-1
+		If Inventory(n) = Null Then Continue
+		If Inventory(n)\itemtemplate\name = name Then Return True
+		If Inventory(n)\Inventory <> Null Then
+			For m%=0 To Inventory(n)\Inventory\Size-1
+				If Inventory(n)\Inventory\Items[m] = Null Then Continue
+				If Inventory(n)\Inventory\Items[m]\itemtemplate\name = name Then Return True
+			Next
+		EndIf
+	Next
+	Return False
+End Function
 
-
+Function PlayerHasItemFromGroup%(group$)
+	For n%=0 To PlayerInventory\Size-1
+		If Inventory(n) = Null Then Continue
+		If Inventory(n)\itemtemplate\group = group Then Return True
+		If Inventory(n)\Inventory <> Null Then
+			For m%=0 To Inventory(n)\Inventory\Size-1
+				If Inventory(n)\Inventory\Items[m] = Null Then Continue
+				If Inventory(n)\Inventory\Items[m]\itemtemplate\group = group Then Return True
+			Next
+		EndIf
+	Next
+	Return False
+End Function
 
 
 ;~IDEal Editor Parameters:

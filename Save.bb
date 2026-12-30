@@ -32,8 +32,7 @@ Function SaveGame(file$)
 	WriteFloat f, user_camera_pitch
 	WriteFloat f, EntityYaw(Collider)
 
-	;WriteString f, VersionNumber
-	WriteString f, CompatibleNumber
+	WriteString f, VersionNumber
 	
 	WriteFloat f, BlinkTimer
 	WriteFloat f, BlinkEffect
@@ -406,7 +405,7 @@ Function SaveGame(file$)
 		
 		If SelectedItem = it Then WriteByte f, 1 Else WriteByte f, 0
 		Local ItemFound% = False
-		For i = 0 To MaxItemAmount - 1
+		For i = 0 To PlayerInventory\Size - 1
 			If Inventory(i) = it Then ItemFound = True : Exit
 		Next
 		If ItemFound Then WriteByte f, i Else WriteByte f, 66
@@ -527,10 +526,11 @@ Function LoadGame(file$)
 	mouse_y_speed_1 = 0.0
 	mouse_x_speed_1 = 0.0
 	
-	strtemp = ReadString(f)
-	version = strtemp
+	version = ReadString(f)
+	If Not IsSaveVersionCompatible(version) Then RuntimeErrorExt("Save file version "+Chr(34)+version+Chr(34)+" is not supported.")
 	
 	BlinkTimer = ReadFloat(f)
+	BLINKFREQ = Max(BLINKFREQ, BlinkTimer)
 	BlinkEffect = ReadFloat(f)	
 	BlinkEffectTimer = ReadFloat(f)
 	
@@ -706,9 +706,9 @@ Function LoadGame(file$)
 			SetAnimTime n\obj,frame
 		EndIf
 		n\HideFromNVG = ReadByte(f)
-		n\TextureID = ReadInt(f)
-		If n\TextureID > 0
-			ChangeNPCTextureID(n.NPCs,n\TextureID)
+		Local texID% = ReadInt(f)
+		If texID > 0
+			ChangeNPCTextureID(n.NPCs,texID)
 		EndIf
 	Next
 	
@@ -870,93 +870,7 @@ Function LoadGame(file$)
 	
 	If ReadInt(f) <> 954 Then RuntimeErrorExt("Couldn't load the game, save file may be corrupted (error 2)")
 	
-	Local spacing# = 8.0
-	Local zone%,shouldSpawnDoor%
-	For y = MapHeight To 0 Step -1
-		
-		If y<I_Zone\Transition[1]-(SelectedMap=-1) Then
-			zone=3
-		ElseIf y>=I_Zone\Transition[1]-(SelectedMap=-1) And y<I_Zone\Transition[0]-(SelectedMap=-1) Then
-			zone=2
-		Else
-			zone=1
-		EndIf
-		
-		For x = MapWidth To 0 Step -1
-			If MapTemp(x,y) > 0 Then
-				If zone = 2 Then temp=2 Else temp=0
-                
-                For r.Rooms = Each Rooms
-					r\angle = WrapAngle(r\angle)
-					If Int(r\x/8.0)=x And Int(r\z/8.0)=y Then
-						shouldSpawnDoor = False
-						Select r\RoomTemplate\Shape
-							Case ROOM1
-								If r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2
-								If r\angle=90 Or r\angle=270
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2C
-								If r\angle=0 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM3
-								If r\angle=0 Or r\angle=180 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Default
-								shouldSpawnDoor = True
-						End Select
-						If shouldSpawnDoor
-							If (x+1)<(MapWidth+1)
-								If MapTemp(x + 1, y) > 0 Then
-									do.Doors = CreateDoor(r\zone, Float(x) * spacing + spacing / 2.0, 0, Float(y) * spacing, 90, r, Max(Rand(-3, 1), 0), temp)
-									r\AdjDoor[0] = do
-								EndIf
-							EndIf
-						EndIf
-						
-						shouldSpawnDoor = False
-						Select r\RoomTemplate\Shape
-							Case ROOM1
-								If r\angle=180
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2
-								If r\angle=0 Or r\angle=180
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2C
-								If r\angle=180 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM3
-								If r\angle=180 Or r\angle=90 Or r\angle=270
-									shouldSpawnDoor = True
-								EndIf
-							Default
-								shouldSpawnDoor = True
-						End Select
-						If shouldSpawnDoor
-							If (y+1)<(MapHeight+1)
-								If MapTemp(x, y + 1) > 0 Then
-									do.Doors = CreateDoor(r\zone, Float(x) * spacing, 0, Float(y) * spacing + spacing / 2.0, 0, r, Max(Rand(-3, 1), 0), temp)
-									r\AdjDoor[3] = do
-								EndIf
-							EndIf
-						EndIf
-						
-						Exit
-					EndIf
-                Next
-                
-			End If
-			
-		Next
-	Next
+	CreateDoors()
 	
 	temp = ReadInt (f)
 	
@@ -1128,25 +1042,19 @@ Function LoadGame(file$)
 		it\state = ReadFloat(f)
 		it\Picked = ReadByte(f)
 		If it\Picked Then HideEntity(it\collider)
+		If it\Picked = 2 And it\itemtemplate\bodyregion <> Null Then EquipItem(it)
 		
 		Local nt = ReadByte(f)
 		If nt = True Then SelectedItem = it
 		
 		nt = ReadByte(f)
 		If nt < 66
-			Inventory(nt) = it
+			SetInventory(nt, it)
 			ItemAmount = ItemAmount + 1
 		EndIf
 		
-		; Evil fucked up save compatibility hack
 		If it\itemtemplate\isAnim<>0 Then
-			If it\itemtemplate\name = "scp330" And version = "1.3.12.7" Then
-				SetAnimTime it\model,it\state + 1
-			ElseIf it\itemtemplate\name = "pumpkin" And version = "1.3.12.7" Then
-				; Keep anim time at 0
-			Else
-				SetAnimTime it\model,ReadFloat(f)
-			EndIf
+			SetAnimTime it\model,ReadFloat(f)
 		EndIf
 		
 		Local invSize% = ReadByte(f)
@@ -1187,7 +1095,9 @@ Function LoadGame(file$)
 		;OtherInv End
 	Next
 	
+	Local ignore13128% = CompareVersions(version, "1.3.12.8") <= 0
 	For itt.ItemTemplates = Each ItemTemplates
+		If ignore13128 And (itt\name = "doc2536" Lor itt\name = "note2536" Lor itt\name = "scp2536-1" Lor itt\name = "musicbox") Then Continue
 		itt\found = ReadByte(f)
 	Next
 	
@@ -1327,6 +1237,7 @@ Function LoadGameQuick(file$)
 	BlurTimer = 0
 	
 	KillTimer = 0
+	PrevKillTimer = 0
 	FallTimer = 0
 	MenuOpen = False
 	
@@ -1364,10 +1275,11 @@ Function LoadGameQuick(file$)
 	mouse_y_speed_1 = 0.0
 	mouse_x_speed_1 = 0.0
 
-	strtemp = ReadString(f)
-	version = strtemp
+	version = ReadString(f)
+	If Not IsSaveVersionCompatible(version) Then RuntimeErrorExt("Save file version "+Chr(34)+version+Chr(34)+" is not supported.")
 	
 	BlinkTimer = ReadFloat(f)
+	BLINKFREQ = Max(BLINKFREQ, BlinkTimer)
 	BlinkEffect = ReadFloat(f)	
 	BlinkEffectTimer = ReadFloat(f)	
 	
@@ -1543,9 +1455,9 @@ Function LoadGameQuick(file$)
 			SetAnimTime n\obj,frame
 		EndIf
 		n\HideFromNVG = ReadByte(f)
-		n\TextureID = ReadInt(f)
-		If n\TextureID > 0
-			ChangeNPCTextureID(n.NPCs,n\TextureID)
+		Local texId% = ReadInt(f)
+		If texId > 0
+			ChangeNPCTextureID(n.NPCs, texId)
 		EndIf
 	Next
 	
@@ -1813,6 +1725,7 @@ Function LoadGameQuick(file$)
 		RemoveItem(it, False)
 	Next
 	
+	OccupiedBodySlots = 0
 	temp = ReadInt(f)
 	For i = 1 To temp
 		Local ittName$ = ReadString(f)
@@ -1841,25 +1754,19 @@ Function LoadGameQuick(file$)
 		it\state = ReadFloat(f)
 		it\Picked = ReadByte(f)
 		If it\Picked Then HideEntity(it\collider)
+		If it\Picked = 2 And it\itemtemplate\bodyregion <> Null Then EquipItem(it)
 		
 		Local nt = ReadByte(f)
 		If nt = True Then SelectedItem = it
 		
 		nt = ReadByte(f)
 		If nt < 66
-			Inventory(nt) = it
+			SetInventory(nt, it)
 			ItemAmount = ItemAmount + 1
 		EndIf
 		
-		; Evil fucked up save compatibility hack
 		If it\itemtemplate\isAnim<>0 Then
-			If it\itemtemplate\name = "scp330" And version = "1.3.12.7" Then
-				SetAnimTime it\model,it\state + 1
-			ElseIf it\itemtemplate\name = "pumpkin" And version = "1.3.12.7" Then
-				; Keep anim time at 0
-			Else
-				SetAnimTime it\model,ReadFloat(f)
-			EndIf
+			SetAnimTime it\model,ReadFloat(f)
 		EndIf
 		
 		Local invSize% = ReadByte(f)
@@ -1898,7 +1805,10 @@ Function LoadGameQuick(file$)
 		Next
 		;OtherInv End
 	Next
+
+	Local ignore13128% = CompareVersions(version, "1.3.12.8") <= 0
 	For itt.ItemTemplates = Each ItemTemplates
+		If ignore13128 And (itt\name = "doc2536" Lor itt\name = "note2536" Lor itt\name = "scp2536-1" Lor itt\name = "musicbox") Then Continue
 		itt\found = ReadByte(f)
 	Next
 	
@@ -2084,7 +1994,7 @@ Function LoadSaveGames()
 	Dim VisibleSaveIndex%(SaveGameAmount + 1)
 	VisibleSaveAmount = 0
 	For i = 1 To SaveGameAmount
-		If (Not HideIncompatibleSaves) Lor SaveGameVersion(i - 1) = CompatibleNumber Lor SaveGameVersion(i - 1) = "1.3.12.7" Then
+		If (Not HideIncompatibleSaves) Lor IsSaveVersionCompatible(SaveGameVersion(i - 1)) Then
 			VisibleSaveIndex(VisibleSaveAmount) = i - 1
 			VisibleSaveAmount = VisibleSaveAmount + 1
 		EndIf
@@ -2248,8 +2158,8 @@ Function LoadMap(file$, loadingstart, loadingcount#)
 	If Right(file,6)="cbmap2" Then
 		ReadLine(f)
 		ReadLine(f)
-		I_Zone\Transition[0] = ReadByte(f)
-		I_Zone\Transition[1] = ReadByte(f)
+		I_Zone\Transition[0] = ReadByte(f)+1
+		I_Zone\Transition[1] = ReadByte(f)+1
 		roomamount = ReadInt(f)
 		forestpieceamount = ReadInt(f)
 		mtpieceamount = ReadInt(f)
@@ -2263,7 +2173,7 @@ Function LoadMap(file$, loadingstart, loadingcount#)
 		
 		;Facility rooms
 		For i = 0 To roomamount-1
-			DrawLoading(loadingstart + Float(i) / (roomamount-1) * loadingcount)
+			DrawLoading(loadingstart + Float(i+1) / roomamount * loadingcount)
 
 			x = ReadByte(f)
 			y = ReadByte(f)
@@ -2434,8 +2344,8 @@ Function LoadMap(file$, loadingstart, loadingcount#)
 		;	PlaceGrid_MapCreator(MTRoom)
 		;EndIf
 	Else
-		I_Zone\Transition[0] = 13
-		I_Zone\Transition[1] = 7
+		I_Zone\Transition[0] = 14
+		I_Zone\Transition[1] = 8
 		I_Zone\HasCustomForest = False
 		I_Zone\HasCustomMT = False
 		While Not Eof(f)
@@ -2484,95 +2394,7 @@ Function LoadMap(file$, loadingstart, loadingcount#)
 	
 	CloseFile f
 	
-	Local temp = 0, zone
-	Local spacing# = 8.0
-	Local shouldSpawnDoor% = False
-	Local d.Doors
-	For y = MapHeight To 0 Step -1
-		
-		If y<I_Zone\Transition[1] Then
-			zone=3
-		ElseIf y>=I_Zone\Transition[1] And y<I_Zone\Transition[0] Then
-			zone=2
-		Else
-			zone=1
-		EndIf
-		
-		For x = MapWidth To 0 Step -1
-			If MapTemp(x,y) > 0 Then
-				If zone = 2 Then temp=2 Else temp=0
-                
-                For r.Rooms = Each Rooms
-					r\angle = WrapAngle(r\angle)
-					If Int(r\x/8.0)=x And Int(r\z/8.0)=y Then
-						shouldSpawnDoor = False
-						Select r\RoomTemplate\Shape
-							Case ROOM1
-								If r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2
-								If r\angle=90 Or r\angle=270
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2C
-								If r\angle=0 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM3
-								If r\angle=0 Or r\angle=180 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Default
-								shouldSpawnDoor = True
-						End Select
-						If shouldSpawnDoor
-							If (x+1)<(MapWidth+1)
-								If MapTemp(x + 1, y) > 0 Then
-									d.Doors = CreateDoor(r\zone, Float(x) * spacing + spacing / 2.0, 0, Float(y) * spacing, 90, r, Max(Rand(-3, 1), 0), temp)
-									r\AdjDoor[0] = d
-								EndIf
-							EndIf
-						EndIf
-						
-						shouldSpawnDoor = False
-						Select r\RoomTemplate\Shape
-							Case ROOM1
-								If r\angle=180
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2
-								If r\angle=0 Or r\angle=180
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM2C
-								If r\angle=180 Or r\angle=90
-									shouldSpawnDoor = True
-								EndIf
-							Case ROOM3
-								If r\angle=180 Or r\angle=90 Or r\angle=270
-									shouldSpawnDoor = True
-								EndIf
-							Default
-								shouldSpawnDoor = True
-						End Select
-						If shouldSpawnDoor
-							If (y+1)<(MapHeight+1)
-								If MapTemp(x, y + 1) > 0 Then
-									d.Doors = CreateDoor(r\zone, Float(x) * spacing, 0, Float(y) * spacing + spacing / 2.0, 0, r, Max(Rand(-3, 1), 0), temp)
-									r\AdjDoor[3] = d
-								EndIf
-							EndIf
-						EndIf
-						
-						Exit
-					EndIf
-                Next
-                
-			End If
-			
-		Next
-	Next
+	CreateDoors()
 	
 	;r = CreateRoom(0, ROOM1, 8, 0, (MapHeight-1) * 8, "173")
 	;r = CreateRoom(0, ROOM1, (MapWidth-1) * 8, 0, (MapHeight-1) * 8, "pocketdimension")

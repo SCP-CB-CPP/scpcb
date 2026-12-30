@@ -5,6 +5,7 @@ Const NPCtype372% = 6, NPCtypeApache% = 7, NPCtypeMTF% = 8, NPCtype096 = 9
 Const NPCtype049% = 10, NPCtypeZombie% = 11, NPCtype5131% = 12, NPCtypeTentacle% = 13
 Const NPCtype860% = 14, NPCtype939% = 15, NPCtype066% = 16, NPCtypePdPlane% = 17
 Const NPCtype966% = 18, NPCtype1048a = 19, NPCtype1499% = 20, NPCtype008% = 21, NPCtypeClerk% = 22
+Const NPCtype2536% = 23
 ;[End Block]
 
 Const NPCBones$ = "Data\NPCBones.ini"
@@ -19,7 +20,7 @@ Type NPCs
 	Field Frame#
 	
 	Field Angle#
-	Field Sound%, SoundChn%, SoundTimer#
+	Field Sound%, SoundChn%
 	Field Sound2%, SoundChn2%
 	
 	Field Speed#, CurrSpeed#
@@ -44,7 +45,6 @@ Type NPCs
 	Field GravityMult# = 1.0
 	Field MaxGravity# = 0.2
 	
-	Field MTFVariant%
 	Field MTFLeader.NPCs
 	Field IsDead%
 	Field BlinkTimer# = 1.0
@@ -65,7 +65,7 @@ Type NPCs
 	Field Model$
 	Field ModelScaleX#,ModelScaleY#,ModelScaleZ#
 	Field HideFromNVG
-	Field TextureID%=-1
+	Field TextureID%
 	Field CollRadius#
 	Field IdleTimer#
 	Field SoundChn_IsStream%,SoundChn2_IsStream%
@@ -251,7 +251,7 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			EntityRadius n\Collider, 0.26
 			EntityType n\Collider, HIT_PLAYER
 			n\obj = LoadAnimMesh_Strict("GFX\npcs\scp096.b3d")
-			n\obj2 = CreatePivot(FindChild(n\obj, GetModdedINIString(NPCBones, "SCP-096", "face_bonename")))
+			n\obj2 = FindChild(n\obj, GetModdedINIString(NPCBones, "SCP-096", "face_bonename"))
 			
 			n\Speed = (GetModdedINIFloat("DATA\NPCs.ini", "SCP-096", "speed") / 100.0)
 			
@@ -615,6 +615,22 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			
 			n\CollRadius = 0.32
 			;[End Block]
+		Case NPCtype2536
+			;[Block]
+			n\NVName = I_Loc\NPC_2536
+			n\Collider = CreatePivot()
+			n\CollRadius = 0
+			EntityType n\Collider, HIT_PLAYER
+
+			n\obj = LoadAnimMesh_Strict("GFX\npcs\Christmas\SCP2536.b3d")
+			ScaleEntity(n\obj, RoomScale, RoomScale, RoomScale)
+			n\obj2 = FindChild(n\obj, "lights_group_A")
+			n\obj3 = FindChild(n\obj, "lights_group_B")
+			AddLightsToChildren(n\obj2)
+			AddLightsToChildren(n\obj3)
+
+			n\Sound2 = LoadSound_Strict("SFX\SCP\2536\rustle.ogg")
+			;[End Block]
 	End Select
 	
 	PositionEntity(n\Collider, x, y, z, True)
@@ -632,11 +648,27 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 	Return n
 End Function
 
+Function AddLightsToChildren(root%)
+	Local childCount% = CountChildren(root)
+	For i = 1 To childCount
+		Local light% = GetChild(root, i)
+		Local lightSprite% = CreateSprite(light)
+		ScaleSprite(lightSprite, 0.05, 0.05)
+		EntityTexture(lightSprite, LightSpriteTex(0))
+		If Right(EntityName(light), 1) = "r" Then
+			EntityColor(lightSprite, 128, 0, 128)
+		Else
+			EntityColor(lightSprite, 128, 128, 128)
+		EndIf
+		EntityBlend (lightSprite, 3)
+	Next
+End Function
+
 Function RemoveNPC(n.NPCs)
 	
 	If n=Null Then Return
 	
-	If n\NPCtype = NPCtype066 And n\TextureID = 1 Then
+	If n\NPCtype = NPCtype066 And n\TextureID = 1 Lor n\NPCtype = NPCtype2536 Then
 		For it.Items = Each Items
 			If GetParent(it\collider) = n\ManipulationType Then
 				EntityParent(it\collider, 0)
@@ -1088,10 +1120,8 @@ Function UpdateNPCs()
 											AnimateNPC(n, 284, 333, n\CurrSpeed*43)
 											;Animate2(n\obj, AnimTime(n\obj), 284, 333, n\CurrSpeed*43)
 											
-											If prevFrame =< 286 And n\Frame>286 Then
-												PlaySound2(Step2SFX(Rand(0,2)),Camera, n\Collider, 6.0, Rnd(0.8,1.0))	
-											ElseIf prevFrame=<311 And n\Frame>311.0 
-												PlaySound2(Step2SFX(Rand(0,2)),Camera, n\Collider, 6.0, Rnd(0.8,1.0))
+											If prevFrame =< 286 And n\Frame>286 Lor prevFrame =< 311 And n\Frame>311 Then
+												PlayFootstep(n, PDSteps, 6.0, Rnd(0.8,1.0))
 											EndIf
 										Else 
 											n\CurrSpeed = 0
@@ -1138,10 +1168,8 @@ Function UpdateNPCs()
 													prevFrame# = AnimTime(n\obj)
 													AnimateNPC(n, 284, 333, n\CurrSpeed*43)
 													;Animate2(n\obj, AnimTime(n\obj), 284, 333, n\CurrSpeed*43)
-													If prevFrame =< 286 And n\Frame>286 Then
-														PlaySound2(Step2SFX(Rand(0,2)),Camera, n\Collider, 6.0, Rnd(0.8,1.0))	
-													ElseIf prevFrame=<311 And n\Frame>311.0 
-														PlaySound2(Step2SFX(Rand(0,2)),Camera, n\Collider, 6.0, Rnd(0.8,1.0))
+													If prevFrame =< 286 And n\Frame>286 Lor prevFrame =< 311 And n\Frame>311 Then
+														PlayFootstep(n, PDSteps, 6.0, Rnd(0.8,1.0))
 													EndIf
 													
 													If dist2 < 0.2 Then n\PathLocation = n\PathLocation + 1
@@ -1175,7 +1203,7 @@ Function UpdateNPCs()
 											PlaySound_Strict(HorrorSFX(5))											
 											If isInPd Then
 												DeathMSG = I_Loc\DeathMessage_106Pd
-												Kill()
+												KillFallAwayFrom(n\Collider)
 											Else
 												PlaySound_Strict(OldManSFX(3))
 												FallTimer = Min(-1, FallTimer)
@@ -1324,7 +1352,7 @@ Function UpdateNPCs()
 							EndIf
 							;AnimateNPC(n, 1085,1412, 0.1) ;sitting
 							
-							If dist < (CameraFogFar * LightVolume) And Sees096Face(n) Then
+							If dist < (CameraFogFar * LightVolume) And Sees096Face(n, True) Then
 								PlaySound_Strict LoadTempSound("SFX\SCP\096\Triggered.ogg")
 								
 								CurrCameraZoom = 10
@@ -1674,6 +1702,20 @@ Function UpdateNPCs()
 							EndIf
 						EndIf
 						;[End Block]
+					Case 6 ; Do nothing (used by some events)
+					Case 7 ; Return to idle
+						;[Block]
+						If n\Frame >= 677 And n\Frame <= 737 Then
+							AnimateNPC(n,737,677,-0.15,False)
+							If n\Frame = 677 Then n\State = 5 : n\State2 = 0
+						Else If n\Frame > 737 And n\Frame <= 822 Then
+							AnimateNPC(n,822,737,-0.2,False)
+						Else
+							SetNPCFrame(n, 422)
+							n\State = 5
+							n\State2 = 0
+						EndIf
+						;[End Block]
 				End Select
 				
 				;ResetEntity(n\Collider)
@@ -1686,6 +1728,7 @@ Function UpdateNPCs()
 				;n\state = the "main state" of the NPC
 				;n\state2 = attacks the player when the value is above 0.0
 				;n\state3 = timer for updating the path again
+				;n\LastDist = take-off timer for hazmat suit and SCP-714
 				
 				prevFrame# = n\Frame
 				
@@ -1766,42 +1809,59 @@ Function UpdateNPCs()
 									
 									If dist < 0.5 Then
 										If WearingHazmat>0 Then
-											BlurTimer = BlurTimer+FPSfactor*2.5
-											If BlurTimer>250 And BlurTimer-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
-												If n\SoundChn2 <> 0 Then StopChannel(n\SoundChn2)
-												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\TakeOffHazmat.ogg"),Camera,n\obj)
-												n\PrevState=3
-											ElseIf BlurTimer => 500
-												For i = 0 To MaxItemAmount-1
-													If Inventory(i)<>Null Then
-														If Inventory(i)\itemtemplate\group = "hazmat" And WearingHazmat<3 Then
-															If Inventory(i)\state2 < 3 Then
-																Inventory(i)\state2 = Inventory(i)\state2 + 1
-																BlurTimer = 260.0
-																CameraShake = 2.0
-															Else
-																RemoveItem(Inventory(i))
-																WearingHazmat = False
+											n\LastDist = n\LastDist+FPSfactor*2.5
+											If n\LastDist => 500
+												For j = 0 To 3
+													If n\LastDist > 500 + j*240 And n\LastDist - FPSfactor*2.5 <= 500 + j*240 Then
+														CameraShake = 2.0
+														; Reset blur to beginning of cycle if we assume to control it
+														If BlurTimer <= 500 Then BlurTimer = 260
+														If j = 3 Then
+															; Just keep repeating cycles with heavy hazmat
+															If WearingHazmat=>3 Then
+																n\LastDist = 500
+																Exit
 															EndIf
-															Exit
+															For i = 0 To PlayerInventory\Size-1
+																If Inventory(i)<>Null And Inventory(i)\itemtemplate\group = "hazmat" Then
+																	RemoveItem(Inventory(i))
+																	n\LastDist = 0
+																	If n\PrevState=3 Then n\PrevState = 2
+																	Exit
+																EndIf
+															Next
 														EndIf
 													EndIf
 												Next
+											ElseIf n\LastDist>100 And n\PrevState <> 3 And (Not ChannelPlaying(n\SoundChn2)) Then
+												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\TakeOffHazmat.ogg"),Camera,n\obj)
+												n\PrevState=3
 											EndIf
 										ElseIf Wearing714 Then
-											BlurTimer = BlurTimer+FPSfactor*2.5
-											If BlurTimer>250 And BlurTimer-FPSfactor*2.5 <= 250 And n\PrevState<>3 Then
-												If n\SoundChn2 <> 0 Then StopChannel(n\SoundChn2)
+											; Leftover from hazmat buildup (was manually taken off)
+											If n\LastDist >= 500 Then
+												n\LastDist = 0
+												If n\PrevState=3 Then n\PrevState = 2
+											EndIf
+											n\LastDist = n\LastDist+FPSfactor*2.5
+											If n\LastDist => 500
+												For i = 0 To PlayerInventory\Size-1
+													If Inventory(i)<>Null And Inventory(i)\Picked = 2 And Inventory(i)\itemtemplate\name = "scp714" Then
+														RemoveItem(Inventory(i))
+														If n\PrevState=3 Then n\PrevState = 2
+														Exit
+													EndIf
+												Next
+												n\LastDist = 0
+											ElseIf n\LastDist>100 And n\PrevState <> 3 And (Not ChannelPlaying(n\SoundChn2)) Then
 												n\SoundChn2 = PlaySound2(LoadTempSound("SFX\SCP\049\714Equipped.ogg"),Camera,n\obj)
 												n\PrevState=3
-											ElseIf BlurTimer => 500
-												Wearing714=False
 											EndIf
 										Else
 											CurrCameraZoom = 20.0
 											BlurTimer = 500.0
 											
-											If (Not GodMode) Then
+											If (Not GodMode) And FallTimer >= 0 Then
 												If PlayerRoom\RoomTemplate\Name$ = "room049"
 													DeathMSG = I_Loc\DeathMessage_049Chamber
 													For e.events = Each Events
@@ -1812,17 +1872,23 @@ Function UpdateNPCs()
 													Kill() : KillAnim = 0
 												EndIf
 												PlaySound_Strict HorrorSFX(13)
+												If n\SoundChn2 <> 0 Then StopChannel(n\SoundChn2)
 												If n\Sound2 <> 0 Then FreeSound_Strict(n\Sound2)
 												n\Sound2 = LoadSound_Strict("SFX\SCP\049\Kidnap"+Rand(1,2)+".ogg")
 												n\SoundChn2 = PlaySound2(n\Sound2,Camera,n\obj)
 												n\State = 3
 											EndIf										
 										EndIf
+										If n\LastDist >= 500 Then
+											BlurTimer = Max(BlurTimer, 260 + (n\LastDist - 500) Mod 240)
+										Else
+											BlurTimer = Max(BlurTimer, n\LastDist)
+										EndIf
 									Else
 										n\CurrSpeed = CurveValue(n\Speed, n\CurrSpeed, 20.0)
 										MoveEntity n\Collider, 0, 0, n\CurrSpeed * FPSfactor	
 										
-										If n\PrevState = 3 Then n\PrevState = 2
+										If n\PrevState = 3 And n\LastDist = 0 Then n\PrevState = 2
 										
 										If dist < 3.0 Then
 											AnimateNPC(n, Max(Min(AnimTime(n\obj),428.0),387), 463.0, n\CurrSpeed*38)
@@ -2014,10 +2080,8 @@ Function UpdateNPCs()
 								EndIf
 								
 								If n\CurrSpeed > 0.005 Then
-									If (prevFrame < 361 And n\Frame=>361) Or (prevFrame < 377 And n\Frame=>377) Then
-										PlaySound2(StepSFX(3,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.8,1.0))						
-									ElseIf (prevFrame < 431 And n\Frame=>431) Or (prevFrame < 447 And n\Frame=>447) Then
-										PlaySound2(StepSFX(3,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.8,1.0))
+									If (prevFrame < 361 And n\Frame=>361) Lor (prevFrame < 377 And n\Frame=>377) Lor (prevFrame < 431 And n\Frame=>431) Lor (prevFrame < 447 And n\Frame=>447) Then
+										PlayFootstep(n, SCP049Steps, 8.0, Rnd(0.8,1.0))						
 									EndIf
 								EndIf
 							ElseIf (Not n\Idle)
@@ -2040,8 +2104,8 @@ Function UpdateNPCs()
 							AnimateNPC(n, 537, 660, 0.7, False)
 							
 							;Animate2(n\obj, AnimTime(n\obj), 537, 660, 0.7, False)
-							PositionEntity n\Collider, CurveValue(EntityX(Collider),EntityX(n\Collider),20.0),EntityY(n\Collider),CurveValue(EntityZ(Collider),EntityZ(n\Collider),20.0)
-							RotateEntity n\Collider, 0, CurveAngle(EntityYaw(Collider)-180.0,EntityYaw(n\Collider),40), 0
+							PositionEntity n\Collider, CurveValue(EntityX(Head)-0.4*Sin(EntityYaw(Head)),EntityX(n\Collider),20.0),EntityY(n\Collider),CurveValue(EntityZ(Head)+0.4*Cos(EntityYaw(Head)),EntityZ(n\Collider),20.0)
+							RotateEntity n\Collider, 0, CurveAngle(EntityYaw(Head)-180.0,EntityYaw(n\Collider),40.0), 0
 
 							If KillTimer >= 0 Then n\State = 1
 							;[End Block]
@@ -2157,10 +2221,8 @@ Function UpdateNPCs()
 							EndIf
 							
 							If n\CurrSpeed > 0.005 Then
-								If (prevFrame < 361 And n\Frame=>361) Or (prevFrame < 377 And n\Frame=>377) Then
-									PlaySound2(StepSFX(3,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.8,1.0))						
-								ElseIf (prevFrame < 431 And n\Frame=>431) Or (prevFrame < 447 And n\Frame=>447)
-									PlaySound2(StepSFX(3,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.8,1.0))
+								If (prevFrame < 361 And n\Frame=>361) Lor (prevFrame < 377 And n\Frame=>377) Lor (prevFrame < 431 And n\Frame=>431) Lor (prevFrame < 447 And n\Frame=>447) Then
+									PlayFootstep(n, SCP049Steps, 8.0, Rnd(0.8,1.0))
 								EndIf
 							EndIf
 							;[End Block]
@@ -2174,6 +2236,8 @@ Function UpdateNPCs()
 				n\LastSeen = Max(n\LastSeen-FPSfactor,0)
 				
 				n\State2 = Max(n\State2-FPSfactor,0)
+
+				n\LastDist = Max(n\LastDist-FPSfactor,0)
 				
 				;[End Block]
 			Case NPCtypeZombie
@@ -2289,8 +2353,7 @@ Function UpdateNPCs()
 								;65, 80, 93, 109, 123
 								If n\CurrSpeed > 0.005 Then
 									If (prevFrame < 977 And n\Frame=>977) Or (prevFrame > 1010 And n\Frame<940) Then
-										;PlaySound2(StepSFX(0,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
-										PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
+										PlayFootstep(n, MTFSteps, 8.0, Rnd(0.3,0.5))
 									EndIf
 								EndIf
 								;[End Block]
@@ -2658,10 +2721,8 @@ Function UpdateNPCs()
 									EndIf
 								EndIf
 								
-								If prevFrame < 43 And n\Frame=>43 Then
-									PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))						
-								ElseIf prevFrame < 61 And n\Frame=>61
-									PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))
+								If (prevFrame < 43 And n\Frame=>43) Lor (prevFrame < 61 And n\Frame=>61) Then
+									PlayFootstep(n, MTFSteps, 8.0, Rnd(0.5,0.7))
 								EndIf
 							EndIf
 							
@@ -2738,10 +2799,8 @@ Function UpdateNPCs()
 							n\State = 13
 						EndIf
 						
-						If prevFrame < 43 And n\Frame=>43 Then
-							PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))						
-						ElseIf prevFrame < 61 And n\Frame=>61
-							PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))
+						If (prevFrame < 43 And n\Frame=>43) Lor (prevFrame < 61 And n\Frame=>61) Then
+							PlayFootstep(n, MTFSteps, 8.0, Rnd(0.5,0.7))
 						EndIf
 						;[End Block]
 					Default
@@ -2755,10 +2814,8 @@ Function UpdateNPCs()
 				End Select
 				
 				If n\CurrSpeed > 0.01 Then
-					If prevFrame < 5 And n\Frame>=5
-						PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))						
-					ElseIf prevFrame < 23 And n\Frame>=23
-						PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))						
+					If (prevFrame < 5 And n\Frame>=5) Lor (prevFrame < 23 And n\Frame>=23) Then
+						PlayFootstep(n, MTFSteps, 8.0, Rnd(0.5,0.7))
 					EndIf
 				EndIf
 				
@@ -2806,18 +2863,14 @@ Function UpdateNPCs()
 				If n\State2 <> 2
 					If n\State = 1
 						If n\CurrSpeed > 0.01 Then
-							If prevFrame < 244 And AnimTime(n\obj)=>244 Then
-								PlaySound2(StepSFX(GetStepSound(n\Collider),0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))						
-							ElseIf prevFrame < 256 And AnimTime(n\obj)=>256
-								PlaySound2(StepSFX(GetStepSound(n\Collider),0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
+							If (prevFrame < 244 And AnimTime(n\obj)=>244) Lor (prevFrame < 256 And AnimTime(n\obj)=>256) Then
+								PlayFootstep(n, GetStepSound(n\Collider), 8.0, Rnd(0.3,0.5))
 							EndIf
 						EndIf
 					ElseIf n\State = 2
 						If n\CurrSpeed > 0.01 Then
-							If prevFrame < 309 And AnimTime(n\obj)=>309
-								PlaySound2(StepSFX(GetStepSound(n\Collider),1,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
-							ElseIf prevFrame =< 319 And AnimTime(n\obj)=<301
-								PlaySound2(StepSFX(GetStepSound(n\Collider),1,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
+							If (prevFrame < 309 And AnimTime(n\obj)=>309) Lor (prevFrame =< 319 And AnimTime(n\obj)=<301) Then
+								PlayRunFootstep(n, GetStepSound(n\Collider), 8.0, Rnd(0.3,0.5))
 							EndIf
 						EndIf
 					EndIf
@@ -3420,7 +3473,7 @@ Function UpdateNPCs()
 								Next
 								
 								If EntityY(n\Collider)> -100 Then
-									PlaySound2(Step2SFX(Rand(3,5)), Camera, n\Collider, 15.0, 0.5)
+									PlayFootstep(n, ForestSteps, 15.0, 0.5)
 									
 									If ForestNPCData[2]<>1 Then ForestNPCData[2]=0
 									
@@ -3454,7 +3507,7 @@ Function UpdateNPCs()
 									If ForestNPCData[2]=0
 										Local docchance% = 0
 										Local docamount% = 0
-										For i = 0 To MaxItemAmount-1
+										For i = 0 To PlayerInventory\Size-1
 											If Inventory(i)<>Null
 												If Instr(Inventory(i)\itemtemplate\name, "log") = 1 Then
 													;860,850,830,800
@@ -3494,12 +3547,12 @@ Function UpdateNPCs()
 								Else
 									If n\Frame<=199 Then
 										AnimateNPC(n, 2, 199, 0.5,False)
-										If n\Frame=199 Then n\Frame = 298 : PlaySound2(Step2SFX(Rand(3,5)), Camera, n\Collider, 15.0)
+										If n\Frame=199 Then n\Frame = 298 : PlayFootstep(n, ForestSteps, 15.0)
 									ElseIf n\Frame <= 297
 										PointEntity n\Collider, Collider
 										
 										AnimateNPC(n, 200, 297, 0.5, False)
-										If n\Frame=297 Then n\Frame=298 : PlaySound2(Step2SFX(Rand(3,5)), Camera, n\Collider, 15.0)
+										If n\Frame=297 Then n\Frame=298 : PlayFootstep(n, ForestSteps, 15.0)
 									Else
 										angle = CurveAngle(point_direction(EntityX(n\Collider),EntityZ(n\Collider),EntityX(Collider),EntityZ(Collider)),EntityYaw(n\Collider)+90,20.0)
 										
@@ -3608,49 +3661,55 @@ Function UpdateNPCs()
 							
 							;535, 568
 							If (prevFrame < 533 And n\Frame=>533) Or (prevFrame > 568 And n\Frame<2) Then
-								PlaySound2(Step2SFX(Rand(3,5)), Camera, n\Collider, 15.0, 0.6)
+								PlayFootstep(n, ForestSteps, 15.0, 0.6)
 							EndIf
 							
 						Case 3 ;runs towards the player and attacks
 							ShowEntity n\obj
 							ShowEntity n\Collider
-							
-							prevFrame = n\Frame
-							
-							angle = CurveAngle(Find860Angle(n, fr),EntityYaw(n\Collider)+90,40.0)
-							
-							RotateEntity n\Collider, 0, angle-90, 0, True
-							
-							If n\Sound = 0 Then n\Sound = LoadSound_Strict("SFX\General\Slash1.ogg")
-							If n\Sound2 = 0 Then n\Sound2 = LoadSound_Strict("SFX\General\Slash2.ogg")
-							
-							;if close enough to attack OR already attacking, play the attack anim
-							If (dist<1.1 Or (n\Frame>451 And n\Frame<493) Or KillTimer < 0) And (Not NoTarget) Then
-								DeathMSG = ""
-								
-								n\CurrSpeed = CurveValue(0.0, n\CurrSpeed, 5.0)
-								
-								AnimateNPC(n, 451,493, 0.5, False)
-								
-								;Animate2(n\obj, AnimTime(n\obj), 451,493, 0.5, False)
-								If (prevFrame < 461 And n\Frame=>461) Then 
-									If KillTimer => 0 Then Kill() : KillAnim = 0
-									PlaySound_Strict(n\Sound)
-								EndIf
-								If (prevFrame < 476 And n\Frame=>476) Then PlaySound_Strict(n\Sound2)
-								If (prevFrame < 486 And n\Frame=>486) Then PlaySound_Strict(n\Sound2)
-							Else
-								n\CurrSpeed = CurveValue(n\Speed*0.8, n\CurrSpeed, 10.0)
-								
-								AnimateNPC(n, 298, 316, n\CurrSpeed*10)
-								;Animate2(n\obj, AnimTime(n\obj), 298, 316, n\CurrSpeed*10)
-								
-								If (prevFrame < 307 And n\Frame=>307) Then
-									PlaySound2(Step2SFX(Rand(3,5)), Camera, n\Collider, 10.0)
-								EndIf
-							EndIf
-							
-							MoveEntity n\Collider, 0,0,n\CurrSpeed*FPSfactor
+
+							If NoTarget Then
+						        AnimateNPC(n, 2, 199, 0.5)
+						    Else
+						        n\State3 = n\State3 + FPSfactor * 3
+
+                                prevFrame = n\Frame
+
+                                angle = CurveAngle(Find860Angle(n, fr),EntityYaw(n\Collider)+90,40.0)
+
+                                RotateEntity n\Collider, 0, angle-90, 0, True
+
+                                If n\Sound = 0 Then n\Sound = LoadSound_Strict("SFX\General\Slash1.ogg")
+                                If n\Sound2 = 0 Then n\Sound2 = LoadSound_Strict("SFX\General\Slash2.ogg")
+
+                                ;if close enough to attack OR already attacking, play the attack anim
+                                If (dist<1.1 Or (n\Frame>451 And n\Frame<493) Or KillTimer < 0) Then
+                                    DeathMSG = ""
+
+                                    n\CurrSpeed = CurveValue(0.0, n\CurrSpeed, 5.0)
+
+                                    AnimateNPC(n, 451,493, 0.5, False)
+
+                                    ;Animate2(n\obj, AnimTime(n\obj), 451,493, 0.5, False)
+                                    If (prevFrame < 461 And n\Frame=>461) Then
+                                        If KillTimer => 0 Then KillFallAwayFrom(n\Collider)
+                                        PlaySound_Strict(n\Sound)
+                                    EndIf
+                                    If (prevFrame < 476 And n\Frame=>476) Then PlaySound_Strict(n\Sound2)
+                                    If (prevFrame < 486 And n\Frame=>486) Then PlaySound_Strict(n\Sound2)
+                                Else
+                                    n\CurrSpeed = CurveValue(n\Speed*0.8, n\CurrSpeed, 10.0)
+
+                                    AnimateNPC(n, 298, 316, n\CurrSpeed*10)
+                                    ;Animate2(n\obj, AnimTime(n\obj), 298, 316, n\CurrSpeed*10)
+
+                                    If (prevFrame < 307 And n\Frame=>307) Then
+                                        PlayFootstep(n, ForestSteps, 10.0)
+                                    EndIf
+                                EndIf
+
+                                MoveEntity n\Collider, 0,0,n\CurrSpeed*FPSfactor
+						    EndIf
 					End Select
 					
 					If n\State <> 0 Then
@@ -3733,13 +3792,11 @@ Function UpdateNPCs()
 							;Animate2(n\obj,AnimTime(n\obj),644,683,28*n\CurrSpeed) ;walk
 							
 							If (prevFrame<664 And n\Frame=>664) Or (prevFrame>673 And n\Frame<654) Then
-								Local stepSound%
 								If n\TextureID = 1 Then
-									stepSound = Step2SFX(Rand(3,5))
+									PlayFootstep(n, ForestSteps, 12.0)
 								Else
-									stepSound = StepSFX(4, 0, Rand(0,3))
+									PlayFootstep(n, SCPSteps, 12.0)
 								EndIf
-								PlaySound2(stepSound, Camera, n\Collider, 12.0)
 								If Rand(10)=1 Then
 									temp = False
 									If n\SoundChn = 0 Then 
@@ -3812,7 +3869,7 @@ Function UpdateNPCs()
 										Else
 											DeathMSG=I_Loc\DeathMessage_939
 										EndIf 
-										Kill()
+										KillFallAwayFrom(n\Collider)
 										If (Not GodMode) Then n\State = 5
 									EndIf								
 								Else
@@ -3824,11 +3881,10 @@ Function UpdateNPCs()
 										
 										If (prevFrame<452 And n\Frame=>452) Or (prevFrame<459 And n\Frame=>459) Then
 											If n\TextureID = 1 Then
-												stepSound = Step2SFX(Rand(3,5))
+												PlayFootstep(n, ForestSteps, 12.0)
 											Else
-												stepSound = StepSFX(0, 1, Rand(0,7))
+												PlayRunFootstep(n, DefaultSteps, 12.0)
 											EndIf
-											PlaySound2(stepSound, Camera, n\Collider, 12.0)
 										EndIf										
 										
 										If Distance(n\EnemyX, n\EnemyZ, EntityX(n\Collider), EntityZ(n\Collider))<1.1 Then ;player is visible
@@ -4418,8 +4474,8 @@ Function UpdateNPCs()
 								EndIf
 								
 								If (prevFrame < 604 And n\Frame=>604) Or (prevFrame < 627 And n\Frame=>627) Then
-                                    PlaySound2(StepSFX(4,0,Rand(0,3)),Camera, n\Collider, 7.0, Rnd(0.5,0.7))
-                                EndIf
+									PlayFootstep(n, SCPSteps, 7.0, Rnd(0.5,0.7))
+								EndIf
 								
 								RotateEntity n\Collider, 0, CurveAngle(n\Angle,EntityYaw(n\Collider),10.0),0
 								
@@ -4887,7 +4943,7 @@ Function UpdateNPCs()
 										Injuries = Injuries + Rnd(0.75,1.5)
 										PlaySound2(LoadTempSound("SFX\General\Slash"+Rand(1,2)+".ogg"), Camera, n\Collider)
 										If Injuries > 10.0
-											Kill()
+											KillFallAwayFrom(n\Collider)
 											If PlayerRoom\RoomTemplate\Name$ = "dimension1499"
 												DeathMSG = I_Loc\DeathMessage_14991Dimension
 											Else
@@ -4908,7 +4964,7 @@ Function UpdateNPCs()
 										Injuries = Injuries + Rnd(0.75,1.5)
 										PlaySound2(LoadTempSound("SFX\General\Slash"+Rand(1,2)+".ogg"), Camera, n\Collider)
 										If Injuries > 10.0
-											Kill()
+											KillFallAwayFrom(n\Collider)
 											If PlayerRoom\RoomTemplate\Name$ = "dimension1499"
 												DeathMSG = I_Loc\DeathMessage_14991Dimension
 											Else
@@ -5063,7 +5119,7 @@ Function UpdateNPCs()
 							
 							If n\CurrSpeed > 0.005 Then
 								If (prevFrame < 80 And n\Frame=>80) Or (prevFrame > 92 And n\Frame<65)
-									PlaySound2(StepSFX(0,0,Rand(0,7)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
+									PlayFootstep(n, DefaultSteps, 8.0, Rnd(0.3,0.5))
 								EndIf
 							EndIf
 							
@@ -5143,6 +5199,178 @@ Function UpdateNPCs()
 				RotateEntity n\obj,0,EntityYaw(n\Collider)-180,0
 				PositionEntity n\obj,EntityX(n\Collider),EntityY(n\Collider)-0.2,EntityZ(n\Collider)
 				;[End Block]
+			Case NPCtype2536
+				;[Block]
+				Select n\State
+					Case -1, -2
+						If n\State3 = 0 And Playable And InFacility<>0 And BlinkTimer <= -5 And (Not NoTarget) Then
+							n\State3 = 1
+							; Reaches max chance in 15 minutes
+							If (n\State = -2 Lor Rand(Max(50, 500 - n\State2)) = 1) And PlayerRoom\RoomTemplate\Name <> "room2storage" And PlayerRoom\RoomTemplate\Name <> "173" Then
+								closestDist# = INFINITY
+								Local closest.WayPoints = Null
+								For w.WayPoints = Each WayPoints
+									dist# = EntityDistance(w\obj, Collider)
+									If dist < closestDist And dist < 8 And EntityVisible(Collider, w\obj) Then
+										closestDist = dist
+										closest = w
+									EndIf
+								Next
+								If closest <> Null And closest\room\RoomTemplate\Name <> "room2storage" Then
+									ShowEntity(n\Collider)
+									PositionEntity(n\Collider, EntityX(closest\obj, True), EntityY(closest\obj, True) + 0.25, EntityZ(closest\obj, True))
+									PointEntity(n\Collider, Collider)
+									RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
+									ResetEntity(n\Collider)
+									EntityRadius(n\Collider, 0.5)
+									If closest\door <> Null Then
+										If closestDist >= 1.5 Then
+											MoveEntity(n\Collider, 0, 0, closestDist - 0.5)
+										Else
+											MoveEntity(n\Collider, 0, 0, closestDist - 2)
+										EndIf
+									Else
+										MoveEntity(n\Collider, 0, 0, closestDist - 1)
+									EndIf
+									n\State = 0
+								Else
+									n\State = -2
+								EndIf
+							EndIf
+						Else If n\State3 = 1 And BlinkTimer > 0 Then
+							n\State3 = 0
+						EndIf
+						n\State2 = n\State2 + FPSfactor / 70 / 2
+					Case 0
+						n\Reload = RoomScale
+						If LinePick(EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider), 0, -1.2, 0) Then
+							PositionEntity(n\Collider, EntityX(n\Collider), PickedY() + 0.2, EntityZ(n\Collider))
+						EndIf
+						If LinePick(EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider), 0, MeshHeight(n\obj) * RoomScale, 0, 0.01) Then
+							n\Reload = Min(RoomScale, (PickedY() - EntityY(n\Collider)) / MeshHeight(n\obj))
+						EndIf
+
+						If n\Reload / RoomScale < 0.6 Then
+							n\State = -2
+						Else
+							LightVolume = -1.25
+							PointEntity(n\Collider, Collider)
+							RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0)
+							it.Items = CreateItem("scp2536-1", EntityX(n\Collider), EntityY(n\Collider), EntityZ(n\Collider))
+							RotateEntity(it\collider, 0, EntityYaw(n\Collider), 0)
+							MoveEntity(it\collider, 0, 0, 0.5)
+							n\SoundChn = PlaySound2(LoadTempSound("SFX\SCP\2536\appear.ogg"), Camera, n\Collider)
+							n\CollRadius = 0
+							n\State = 1
+
+							If SteamActive And (Not UsedConsole) Then
+								Steam_SetStatInt("tree_appeared", Steam_GetStatInt("tree_appeared") + 1)
+								Steam_SetStatInt("has_tree_appeared", 1)
+							EndIf
+						EndIf
+					Case 1
+						If n\CollRadius = 0 Then
+							n\CollRadius = n\Reload
+							ScaleEntity(n\obj, n\Reload, n\Reload, n\Reload)
+							EntityRadius(n\Collider, 0.05, 0.2)
+						EndIf
+
+						Local isOn% = (MilliSecs() / 429) Mod 2
+						SetAnimTime(n\obj, 90 + isOn)
+						If isOn Then
+							HideEntity(n\obj2)
+							ShowEntity(n\obj3)
+						Else
+							ShowEntity(n\obj2)
+							HideEntity(n\obj3)
+						EndIf
+						If n\Sound = 0 Then
+							If (Not ChannelPlaying(n\SoundChn)) Then n\Sound = LoadSound_Strict("SFX\SCP\2536\music.ogg")
+						Else
+							n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 16)
+						EndIf
+
+						If n\State3 = 0 And BlinkTimer <= -5 Then
+							n\State3 = 1
+							If Rand(3) = 1 Then TurnEntity(n\Collider, 0, Rand(-20, 20), 0)
+						Else If n\State3 = 1 And BlinkTimer > 0 Then
+							n\State3 = 0
+						EndIf
+
+						If n\ManipulationType = 0 Then
+							n\ManipulationType = FindChild(n\obj, GetModdedINIString(NPCBones, "SCP-2536", "note_bonename"))
+							Local foundItem.Items = Null
+							For it.Items = Each Items
+								If it\itemtemplate\name = "note2536" And EntityDistance(it\collider, n\Collider) < 1 And GetParent(it\collider) = 0 Then
+									foundItem = it
+									Exit
+								EndIf
+							Next
+							If foundItem = Null Then foundItem = CreateItem("note2536", 0, 0, 0)
+							EntityParent(foundItem\collider, n\ManipulationType)
+							PositionEntity(foundItem\collider, 0, 0, 0)
+							RotateEntity(foundItem\collider, 0, 0, 0)
+							HideEntity(foundItem\model)
+						Else
+							For it.Items = Each Items
+								If GetParent(it\collider) = n\ManipulationType Then
+									it\DropSpeed = 0
+									PositionEntity(it\collider, 0, 0, 0)
+									Exit
+								EndIf
+							Next
+						EndIf
+		
+						If SelectedItem <> Null And GetParent(SelectedItem\collider) = n\ManipulationType And EntityDistance(n\ManipulationType, Camera) > 1.3 Then
+							SelectedItem = Null
+						EndIf
+
+						Local scaleFactor# = 0.5 * EntityScaleY(n\obj) / RoomScale
+						dist = EntityDistance(Collider, n\Collider)
+						Local rustleVolumeTarget# = 0
+						If dist > 16 Then
+							For it.Items = Each Items
+								If it\itemtemplate\name = "scp2536-1" And it\Picked = 0 And EntityDistance(n\Collider, it\collider) < 2 Then
+									RemoveItem(it)
+									If SteamActive And (Not UsedConsole) Then
+										Steam_SetStatInt("gifts_disappeared", Steam_GetStatInt("gifts_disappeared") + 1)
+										Steam_SetStatInt("has_let_gift_disappear", 1)
+									EndIf
+									Exit
+								EndIf
+							Next
+							For it.Items = Each Items
+								If GetParent(it\collider) = n\ManipulationType Then
+									RemoveItem(it)
+									Exit
+								EndIf
+							Next
+							RemoveNPC(n)
+							Return
+						Else If dist < scaleFactor Then
+							If Not ChannelPlaying(n\SoundChn2) Then n\SoundChn2 = PlaySound_Strict(n\Sound2)
+							CurrSpeed = Min(Lerp(0.003, CurrSpeed, dist / scaleFactor), CurrSpeed)
+							rustleVolumeTarget = scaleFactor / dist * CurrSpeed * 175
+							BlurVolume = Max(BlurVolume, 1 - (dist / scaleFactor) ^ 5)
+						EndIf
+						n\LastDist = CurveValue(rustleVolumeTarget, n\LastDist, 20)
+						ChannelVolume(n\SoundChn2, Min(n\LastDist, 1) * SFXVolume)
+				End Select
+
+
+				If n\State < 0 Then
+					HideEntity(n\obj)
+					HideEntity(n\Collider)
+					n\HideFromNVG = True
+				ElseIf n\State > 0 Then
+					ShowEntity(n\obj)
+					ShowEntity(n\Collider)
+					n\HideFromNVG = False
+				EndIf
+				
+				RotateEntity n\obj,0,EntityYaw(n\Collider),0
+				PositionEntity(n\obj, EntityX(n\Collider), EntityY(n\Collider) - 0.2, EntityZ(n\Collider))
+				;[End Block]
 		End Select
 		
 		If n\IsDead
@@ -5151,8 +5379,8 @@ Function UpdateNPCs()
 		
 		Local gravityDist = Distance(EntityX(Collider),EntityZ(Collider),EntityX(n\Collider),EntityZ(n\Collider))
 		
-		If gravityDist<HideDistance*0.7 Lor n\NPCtype = NPCtype1499 Lor (n\NPCtype = NPCtype939 And n\InFacility = InFacility) Then
-			If n\InFacility = InFacility
+		If gravityDist<HideDistance*0.7 Lor n\NPCtype = NPCtype1499 Lor n\NPCtype = NPCtype939 Then
+			If n\InFacility = InFacility And n\NPCtype <> NPCtype2536
 				TranslateEntity n\Collider, 0, n\DropSpeed, 0
 				
 				Local CollidedFloor% = False
@@ -5353,9 +5581,29 @@ Function MeNPCSeesPlayer%(me.NPCs,disablesoundoncrouch%=False)
 	
 End Function
 
-Function Sees096Face%(n.NPCs)
+Function Sees096Face%(n.NPCs, isSitting%=False)
 	Local angle# = WrapAngle(DeltaYaw(n\Collider, Collider));-EntityYaw(n\Collider,True))
-	Return (Not NoTarget) And (angle < 55 Lor angle > 360-55) And EntityVisible(Camera, n\obj2) And EntityInView(n\obj2, Camera) And (BlinkTimer < - 16 Lor BlinkTimer > - 6) And (Not IsNVGBlinking)
+	Local triggerAngle% = 55
+	If isSitting Then triggerAngle% = 90
+	If (Not NoTarget) And (angle < triggerAngle% Lor angle > 360-triggerAngle) And (BlinkTimer < - 16 Lor BlinkTimer > - 6) And (Not IsNVGBlinking) Then
+		If n\obj2 <> 0 Then
+			Return EntityInView(n\obj2, Camera) And EntityVisible(Camera, n\obj2)
+		Else
+			Local y# = EntityY(n\Collider)+0.96
+			If isSitting Then y = y - 0.71
+			Local pvt% = CreatePivot()
+			PositionEntity pvt, EntityX(n\Collider), y, EntityZ(n\Collider)
+			Local ret% = EntityInView(pvt, Camera) And EntityVisible(Camera, pvt)
+			FreeEntity(pvt)
+			Return ret%
+		EndIf
+	Else
+		Return False
+	EndIf
+End Function
+
+Function Is096TriggeredByPlayer%(n.NPCs)
+	Return n\NPCtype = NPCtype096 And n\State >= 1 And n\State <= 4 And n\Target = Null
 End Function
 
 Function TeleportMTFGroup(n.NPCs)
@@ -5429,7 +5677,7 @@ Function UpdateMTFUnit(n.NPCs)
 	Local prevDist#,newDist#
 	Local n2.NPCs
 	
-	Local p.Particles, target, dist#, dist2#
+	Local p.Particles, target, dist# = EntityDistance(n\Collider,Collider), dist2#
 	
 	If n\IsDead Then
 		n\BlinkTimer = -1.0
@@ -5482,7 +5730,7 @@ Function UpdateMTFUnit(n.NPCs)
 					Else ;i am the leader
 						If Curr173\Idle<>2
 							For r = Each Rooms
-								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True)/8.0)),2))=1) Then
+								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True))/8.0),2))=1) Then
 									x = r\x
 									y = 0.1
 									z = r\z
@@ -5490,6 +5738,15 @@ Function UpdateMTFUnit(n.NPCs)
 									Exit
 								EndIf
 							Next
+							If Curr173\Idle = 3 Then
+								r = FindRoom("start")
+								If r <> Null And r\RoomDoors[1]\open Then
+									TFormPoint(4736, 0, 1692, r\obj, 0)
+									If Distance(TFormedX(),TFormedZ(),EntityX(n\Collider),EntityZ(n\Collider)) > 4.0
+										UseDoor(r\RoomDoors[1],False)
+									EndIf
+								EndIf
+							EndIf
 						Else
 							Local tmp = False
 							If EntityDistance(n\Collider,Curr173\Collider)>4.0
@@ -5501,30 +5758,18 @@ Function UpdateMTFUnit(n.NPCs)
 							If (Not tmp)
 								For r = Each Rooms
 									If r\RoomTemplate\Name$ = "start"
-										Local foundChamber% = False
-										Local pvt% = CreatePivot()
-										PositionEntity pvt%,EntityX(r\obj,True)+4736*RoomScale,0.5,EntityZ(r\obj,True)+1692*RoomScale
+										TFormPoint(4736, 0, 1692, r\obj, 0)
 										
-										If Distance(EntityX(pvt%),EntityZ(pvt%),EntityX(n\Collider),EntityZ(n\Collider))<3.5
-											foundChamber% = True
-											DebugLog Distance(EntityX(pvt%),EntityZ(pvt%),EntityX(n\Collider),EntityZ(n\Collider))
-										EndIf
-										
-										If Curr173\Idle = 3 And Distance(EntityX(pvt%),EntityZ(pvt%),EntityX(n\Collider),EntityZ(n\Collider)) > 4.0
-											If r\RoomDoors[1]\open = True Then UseDoor(r\RoomDoors[1],False)
-										EndIf
-										
-										FreeEntity pvt%
-										
-										If Distance(EntityX(n\Collider),EntityZ(n\Collider),EntityX(r\obj,True)+4736*RoomScale,EntityZ(r\obj,True)+1692*RoomScale)>1.6 And (Not foundChamber)
-											x = EntityX(r\obj,True)+4736*RoomScale
+										Local chamberDist# = Distance(TFormedX(),TFormedZ(),EntityX(n\Collider),EntityZ(n\Collider))
+										If chamberDist > 3.5
+											x = TFormedX()
 											y = 0.1
-											z = EntityZ(r\obj,True)+1692*RoomScale
+											z = TFormedZ()
 											DebugLog "Move to 173's chamber"
 											Exit
-										ElseIf Distance(EntityX(n\Collider),EntityZ(n\Collider),EntityX(r\obj,True)+4736*RoomScale,EntityZ(r\obj,True)+1692*RoomScale)>1.6 And foundChamber
-											n\PathX = EntityX(r\obj,True)+4736*RoomScale
-											n\PathZ = EntityZ(r\obj,True)+1692*RoomScale
+										ElseIf chamberDist > 1.6
+											n\PathX = TFormedX()
+											n\PathZ = TFormedZ()
 											DebugLog "Move inside 173's chamber"
 											Exit
 										Else
@@ -5629,7 +5874,7 @@ Function UpdateMTFUnit(n.NPCs)
 						EndIf
 						n\PathTimer=n\PathTimer-FPSfactor ;timer goes down slow
 					ElseIf n\PathX#<>0.0
-						pvt = CreatePivot()
+						Local pvt = CreatePivot()
 						PositionEntity pvt,n\PathX#,0.5,n\PathZ#
 						
 						PointEntity n\Collider,pvt
@@ -6463,7 +6708,7 @@ Function UpdateMTFUnit(n.NPCs)
 							n\PathStatus = FindPath(n,EntityX(n\MTFLeader\Collider,True),EntityY(n\MTFLeader\Collider,True)+0.1,EntityZ(n\MTFLeader\Collider,True))
 						Else
 							For r = Each Rooms
-								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True)/8.0)),2))=1) Then
+								If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True))/8.0),2))=1) Then
 									If EntityDistance(r\obj,n\Target\Collider)>6.0
 										x = r\x
 										y = 0.1
@@ -6661,7 +6906,7 @@ Function UpdateMTFUnit(n.NPCs)
 						n\PathStatus = FindPath(n,EntityX(n\MTFLeader\Collider,True),EntityY(n\MTFLeader\Collider,True)+0.1,EntityZ(n\MTFLeader\Collider,True)) ;whatever you say boss
 					Else ;i am the leader
 						For r = Each Rooms
-							If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True)/8.0)),2))=1) Then
+							If ((Abs(r\x-EntityX(n\Collider,True))>12.0) Or (Abs(r\z-EntityZ(n\Collider,True))>12.0)) And (Rand(1,Max(4-Int(Abs(r\z-EntityZ(n\Collider,True))/8.0),2))=1) Then
 								x = r\x
 								y = 0.1
 								z = r\z
@@ -6919,10 +7164,8 @@ Function UpdateMTFUnit(n.NPCs)
 		End Select
 		
 		If n\CurrSpeed > 0.01 Then
-			If prevFrame > 500 And n\Frame<495
-				PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))
-			ElseIf prevFrame < 505 And n\Frame=>505
-				PlaySound2(StepSFX(2,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.5,0.7))
+			If (prevFrame > 500 And n\Frame<495) Lor (prevFrame < 505 And n\Frame=>505) Then
+				PlayFootstep(n, MTFSteps, 8.0, Rnd(0.5,0.7))
 			EndIf
 		EndIf
 		
@@ -7251,6 +7494,8 @@ Function Console_NPCNameToType%(c_input$)
 			Return NPCtypeTentacle
 		Case "clerk"
 			Return NPCtypeClerk
+		Case "2536", "scp2536", "scp-2536", "christmastree"
+			Return NPCtype2536
 		Default
 			Return -1
 	End Select
@@ -7299,6 +7544,8 @@ Function Console_NPCTypeToName$(npcType%, plural% = False)
 			name = "SCP-035 tentacle" : hasPlural = True
 		Case NPCtypeClerk
 			name = "Clerk" : hasPlural = True
+		Case NPCtype2536
+			name = "SCP-2536"
 		Default
 			name = "Unknown"
 	End Select
@@ -7308,8 +7555,8 @@ End Function
 
 Function Console_ListNPCTypes()
 	CreateConsoleMsg("008zombie / 049 / 049-2 / 066 / 096 / 106 / 173")
-	CreateConsoleMsg("/ 372 / 513-1 / 966 / 1048-a / 1499-1 / class-d")
-	CreateConsoleMsg("/ guard / mtf / apache / tentacle")
+	CreateConsoleMsg("/ 372 / 513-1 / 966 / 1048-a / 1499-1 / 2536")
+	CreateConsoleMsg("/ class-d / guard / mtf / apache / tentacle")
 End Function
 
 Function Console_SpawnNPC(c_input$, c_state$ = "")
@@ -7337,8 +7584,9 @@ Function Console_SpawnNPC(c_input$, c_state$ = "")
 			If (Curr173\Idle = 3) Then Curr173\Idle = False
 		Case NPCType860, NPCtype939
 			CreateConsoleMsg(Console_NPCTypeToName(npcType, True) + " cannot be spawned with the console. Sorry!", 255, 0, 0) : Return
-		Case NPCtypeTentacle
+		Case NPCtypeTentacle, NPCtype2536
 			n.NPCs = CreateNPC(npcType, EntityX(Collider), EntityY(Collider), EntityZ(Collider))
+			RotateEntity(n\Collider, 0, EntityYaw(Camera), 0)
 		Default
 			CreateConsoleMsg("NPC type not found.", 255, 0, 0) : Return
 	End Select
@@ -7725,6 +7973,8 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 		Return
 	EndIf
 	
+	If n\TextureID = textureid Then Return
+
 	n\TextureID = textureid
 
 	Local oldObj = n\obj
@@ -7750,13 +8000,22 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 			Next
 			n\ManipulationType = 0
 		EndIf
-	ElseIf n\NPCtype = NPCtype939 And n\TextureID = 1 Then
+	ElseIf n\NPCtype = NPCtype939 Then
 		If Not CopyExistingNPCTextureIDObj(n) Then
-			n\obj = LoadAnimMesh_Strict("GFX\npcs\Halloween\pumpkinmonster.b3d")
-			temp# = (GetModdedINIFloat("DATA\NPCs.ini", "forestmonster", "scale") / 20.0)
+			If n\TextureID = 1 Then
+				n\obj = LoadAnimMesh_Strict("GFX\npcs\Halloween\pumpkinmonster.b3d")
+				temp# = (GetModdedINIFloat("DATA\NPCs.ini", "forestmonster", "scale") / 20.0)
+			Else
+				n\obj = LoadAnimMesh_Strict("GFX\NPCs\scp-939.b3d")
+				temp# = GetModdedINIFloat("DATA\NPCs.ini", "SCP-939", "scale")/2.5
+			EndIf
 			ScaleEntity n\obj, temp, temp, temp
 		EndIf
-		n\NVName = I_Loc\NPC_Unidentified
+		If n\TextureID = 1 Then
+			n\NVName = I_Loc\NPC_Unidentified
+		Else
+			n\NVName = Format(I_Loc\NPC_939, Rand(10, 99))
+		EndIf
 	ElseIf n\NPCtype = NPCtype173 Then
 		oldObj = 0 ; We don't change the obj
 		Local tex% = 0
@@ -7770,12 +8029,15 @@ Function ChangeNPCTextureID(n.NPCs,textureid%)
 			FreeTexture tex
 		EndIf
 	ElseIf n\NPCtype = NPCtypeOldMan Then
-		If n\TextureID = 1 Then
-			If Not CopyExistingNPCTextureIDObj(n) Then
+		If Not CopyExistingNPCTextureIDObj(n) Then
+			If n\TextureID = 1 Then
 				n\obj = LoadAnimMesh_Strict("GFX\npcs\Halloween\skinned106.b3d")
 				temp# = GetModdedINIFloat("DATA\NPCs.ini", "SCP-106", "scale")/2.5
-				ScaleEntity n\obj, temp, temp, temp
+			Else
+				n\obj = LoadAnimMesh_Strict("GFX\npcs\106_2.b3d")
+				temp# = GetModdedINIFloat("DATA\NPCs.ini", "SCP-106", "scale")/2.2
 			EndIf
+			ScaleEntity n\obj, temp, temp, temp
 		EndIf
 	Else
 		n\obj = CopyEntity(DTextures[textureid])
@@ -7800,26 +8062,26 @@ Function CopyExistingNPCTextureIDObj%(n.NPCs)
 	Return False
 End Function
 
-Function UpgradeNPC914(n.NPCs, setting$, x#, y#, z#)
+Function UpgradeNPC914(n.NPCs, setting%, x#, y#, z#)
 	Select n\NPCtype
 		Case NPCtype066
 			Select setting
-				Case "rough"
+				Case SCP914_ROUGH
 					; yeah, he bleeds blood, what about it?
-					de.Decals = CreateDecal(2, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
+					Local de.Decals = CreateDecal(2, x, 8 * RoomScale + 0.005, z, 90, Rand(360), 0)
 					de\Size = 0.4 : ScaleSprite(de\obj, de\Size, de\Size)
 					RemoveNPC(n) : n = Null
-				Case "coarse"
+				Case SCP914_COARSE
 					n\Speed = n\Speed * 0.5
-				Case "1:1"
+				Case SCP914_ONE_TO_ONE
 					ChangeNPCTextureID(n, Not n\TextureID)
 					If n\TextureID = 1 Then
 						n\State = 66
 						SetNPCFrame(n, 710)
 					EndIf
-				Case "fine"
+				Case SCP914_FINE
 					n\Speed = n\Speed * 2
-				Case "very fine"
+				Case SCP914_VERY_FINE
 					n\Speed = n\Speed * 5
 			End Select
 			If n <> Null Then
@@ -7827,6 +8089,22 @@ Function UpgradeNPC914(n.NPCs, setting$, x#, y#, z#)
 				ResetEntity(n\Collider)
 			EndIf
 	End Select
+End Function
+
+Function KillFallAwayFrom(coll%)
+	Kill()
+	If Abs(DeltaYaw(Camera, coll)) <= 90.0 Then KillAnim = 0 Else KillAnim = 1
+End Function
+
+Function PlayRunFootstep(n.NPCs, f.Footsteps, range# = 10, volume# = 1)
+	If f = Null Then f = DefaultSteps
+	If f\RunCount = 0 Then PlayFootstep(n, f, range, volume) : Return
+	PlaySound2(f\Run[Rand(0, f\RunCount - 1)], Camera, n\Collider, range, volume)
+End Function
+
+Function PlayFootstep(n.NPCs, f.Footsteps, range# = 10, volume# = 1)
+	If f = Null Then f = DefaultSteps
+	PlaySound2(f\Walk[Rand(0, f\WalkCount - 1)], Camera, n\Collider, range, volume)
 End Function
 
 

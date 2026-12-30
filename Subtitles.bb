@@ -105,63 +105,40 @@ End Type
 ; ----- DATA / CONFIG -----
 
 
-Function SubtitleStripComments$(linestr$)
-	Local strtemp$ = ""
-	For i = 1 To Len(linestr)
-		If Mid(linestr, i, 1)=";" Or Mid(linestr, i, 1)="#" Then ; Really hacky escape codes but I figure add these since some characters might be part of subtitle text
-			If i = 1 Or (i > 1 And Mid(linestr, i-1, 1)<>"\") Exit
-			strtemp = Left(strtemp, Len(strtemp)-1)
-		EndIf
-		strtemp = strtemp + Mid(linestr, i, 1)
-	Next
-
-	Return strtemp
-End Function
-
-
 Function LoadSubtitleVoices(path$)
-	Local f% = OpenFile(path)
-
-	local section$ = ""
+	Local section$ = ""
 	Local v.SubtitleColor
-	While Not Eof(f)
-		Local linestr$ = ReadLine(f)
-		Local strtemp$ = Trim(SubtitleStripComments(linestr))
 
-		Local equal% = Instr(strtemp, "=")
+	Local parse.ParsingStates = ParseIniBegin(path, False)
+	While ParseIniMove(parse)
+		Select parse\State
+			Case PARSE_SECTION
+				section = Lower(parse\Section)
 
-		If Left(strtemp, 1) = "[" And Right(strtemp, 1) = "]" And Len(strtemp)>2 Then
-			section = Lower(Mid(strtemp, 2, Len(strtemp)-2))
+				; Does this voice already exist?
+				For clr.SubtitleColor = Each SubtitleColor 
+					If clr\voiceKey = section Then
+						section = ""
+						Exit
+					EndIf
+				Next
 
-			; Does this voice already exist?
-			For clr.SubtitleColor = Each SubtitleColor 
-				If clr\voiceKey = section Then
-					section = ""
-					Exit
+				If section <> "" Then
+					v.SubtitleColor = new SubtitleColor
+					v\voiceKey = section
+					v\r = 255
+					v\g = 255
+					v\b = 255
 				EndIf
-			Next
 
-			If section <> "" Then
-				v.SubtitleColor = new SubtitleColor
-				v\voiceKey = section
-				v\r = 255
-				v\g = 255
-				v\b = 255
-			EndIf
-		ElseIf section<>"" And equal<>0 Then
-			Local key$ = Lower(Trim(Left(strtemp, equal-1)))
-			Local value$ = Trim(Right(strtemp, Len(strtemp)-equal))
-
-			ApplySubtitleColorSetting(key, value, v)
-		EndIf
+			Case PARSE_KEY_VALUE
+				If section <> "" Then ApplySubtitleColorSetting(Lower(parse\Key), parse\Value, v)
+		End Select
 	Wend
-
-	CloseFile(f)
+	ParseIniEnd(parse)
 End Function
 
 Function LoadSubtitleTokens(path$, tokenType)
-	Local f% = OpenFile(path)
-
 	Local section$ = ""
 	Local used% = True
 	Local c.SubtitleColor = Null ; Token color settings
@@ -169,51 +146,43 @@ Function LoadSubtitleTokens(path$, tokenType)
 	Local firstEntry.SubtitleEntry
 	Local lastEntry.SubtitleEntry
 	Local isCaptionDefault% = False
-	While Not Eof(f)
-		Local linestr$ = ReadLine(f)
-		Local strtemp$ = Trim(SubtitleStripComments(linestr))
 
-		Local equal% = Instr(strtemp, "=")
+	Local parse.ParsingStates = ParseIniBegin(path)
+	While ParseIniMove(parse)
+		Select parse\State
+			Case PARSE_SECTION
+				If section <> "" And firstEntry <> Null Then
+					CreateSubtitleToken(firstEntry, section, tokenType)
+					firstEntry = Null
+					lastEntry = Null
+					isCaptionDefault = False
+				EndIf
 
-		If Left(strtemp, 1) = "[" And Right(strtemp, 1) = "]" And Len(strtemp)>2 Then
-			If section <> "" And firstEntry <> Null Then
-				CreateSubtitleToken(firstEntry, section, tokenType)
-				firstEntry = Null
-				lastEntry = Null
-				isCaptionDefault = False
-			EndIf
+				If Not used Then Delete c
+				used = True
 
-			section = Lower(Mid(strtemp, 2, Len(strtemp)-2))
+				section = Lower(parse\Section)
+				If section <> "" Then
+					used = False
+					c = new SubtitleColor
+					CopySubtitleColor(FindOrAddSubtitleVoice("default"), c)
+				EndIf
 
-			If Not used Then Delete c
-
-			used = False
-			c = new SubtitleColor
-			CopySubtitleColor(FindOrAddSubtitleVoice("default"), c)
-
-		ElseIf section<>"" And equal<>0 Then
-			Local key$ = Trim(Left(strtemp, equal-1))
-			Local value$ = Trim(Right(strtemp, Len(strtemp)-equal))
-
-			If Not ApplySubtitleColorSetting(key, value, c) Then
-				If key = "caption" Then isCaptionDefault = (value = "true") : Continue
-
-				Local e.SubtitleEntry = CreateSubtitleEntry(key, value, c, tokenType, isCaptionDefault)
-				If e\col = c Then used = True ; If the same color gets returned, this color is now being referenced directly by an entry and should not be deleted.
-				If firstEntry = Null Then firstEntry = e
-				If lastEntry <> Null Then lastEntry\nextEntry = e
-				lastEntry = e
-			EndIf
-		EndIf
+			Case PARSE_KEY_VALUE
+				If section <> "" Then
+					If parse\Key = "caption" Then
+						isCaptionDefault = (parse\Value = "true")
+					ElseIf Not ApplySubtitleColorSetting(parse\Key, parse\Value, c) Then
+						Local e.SubtitleEntry = CreateSubtitleEntry(parse\Key, parse\Value, c, tokenType, isCaptionDefault)
+						If e\col = c Then used = True ; If the same color gets returned, this color is now being referenced directly by an entry and should not be deleted.
+						If firstEntry = Null Then firstEntry = e
+						If lastEntry <> Null Then lastEntry\nextEntry = e
+						lastEntry = e
+					EndIf
+				EndIf
+		End Select
 	Wend
-
-	If section <> "" And firstEntry <> Null Then
-		CreateSubtitleToken(firstEntry, section, tokenType)
-		firstEntry = Null
-		lastEntry = Null
-	EndIf
-
-	CloseFile(f)
+	ParseIniEnd(parse)
 End Function
 
 
@@ -508,40 +477,12 @@ Function LoadSubtitles()
 	DebugLog "Loading Subtitles"
 
 	; Load all voices first so entries can reference them
-	Local voicesUnlocked% = True
-	For m.ActiveMods = Each ActiveMods
-		If voicesUnlocked And FileType(m\Path + VoiceFilePath) = 1 Then
-			LoadSubtitleVoices(m\Path + VoiceFilePath)
-			If FileType(m\Path + VoiceFilePath + ".OVERRIDE") = 1 Then voicesUnlocked = False : Exit
-		EndIf
-	Next
-	If voicesUnlocked Then LoadSubtitleVoices(VoiceFilePath)
+	LoadSubtitleVoices(VoiceFilePath)
 
-	Local subtitlesUnlocked% = True
-	Local captionsUnlocked% = True
-	Local dubbedSubtitlesUnlocked% = True
-	For m.ActiveMods = Each ActiveMods
-		If subtitlesUnlocked And FileType(m\Path + SubtitleFilePath) = 1 Then
-			LoadSubtitleTokens(m\Path + SubtitleFilePath, TOKEN_TYPE_REGULAR)
-			If FileType(m\Path + SubtitleFilePath + ".OVERRIDE") = 1 Then subtitlesUnlocked = False
-		EndIf
-
-		If dubbedSubtitlesUnlocked And FileType(m\Path + DubbedSubtitleFilePath) = 1 Then
-			LoadSubtitleTokens(m\Path + DubbedSubtitleFilePath, TOKEN_TYPE_DUBBED)
-			If FileType(m\Path + DubbedSubtitleFilePath + ".OVERRIDE") = 1 Then dubbedSubtitlesUnlocked = False
-		EndIf
-
-		If captionsUnlocked And FileType(m\Path + ClosedCaptionFilePath) = 1 Then
-			LoadSubtitleTokens(m\Path + ClosedCaptionFilePath, TOKEN_TYPE_CAPTION)
-			If FileType(m\Path + ClosedCaptionFilePath + ".OVERRIDE") = 1 Then captionsUnlocked = False
-		EndIf
-
-		If (Not subtitlesUnlocked) And (Not captionsUnlocked) And (Not dubbedSubtitlesUnlocked) Then Exit
-	Next
-
-	If subtitlesUnlocked Then LoadSubtitleTokens(SubtitleFilePath, TOKEN_TYPE_REGULAR)
-	; Dubbed subtitles don't exist for the base game.
-	If captionsUnlocked Then LoadSubtitleTokens(ClosedCaptionFilePath, TOKEN_TYPE_CAPTION)
+	LoadSubtitleTokens(SubtitleFilePath, TOKEN_TYPE_REGULAR)
+	; Dubbed subtitles don't exist for the base game, the parser handles that
+	LoadSubtitleTokens(DubbedSubtitleFilePath, TOKEN_TYPE_DUBBED)
+	LoadSubtitleTokens(ClosedCaptionFilePath, TOKEN_TYPE_CAPTION)
 
 	CleanupColors()
 

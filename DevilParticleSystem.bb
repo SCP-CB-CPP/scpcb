@@ -236,7 +236,7 @@ For i = 0 To 7
 Next
 End Function
 
-Function SetEmitter(owner, template, fixed = False)
+Function SetEmitter.Emitter(owner, template, fixed = False)
 Local e.Emitter = New Emitter
 If fixed Then
 	e\owner = CreatePivot()
@@ -246,6 +246,7 @@ Else
 	e\owner = owner
 EndIf
 e\ent = CreateMesh()
+PositionEntity(e\ent, EntityX(e\owner, True), EntityY(e\owner, True), EntityZ(e\owner, True))
 e\surf = CreateSurface(e\ent)
 e\tmp = Object.Template(template)
 e\max_time = e\tmp\emitter_max_time
@@ -257,7 +258,7 @@ For i = 0 To 7
 		If e\tmp\sub_template[i]\tex Then SetEmitter(owner, Handle(e\tmp\sub_template[i]), fixed)
 	EndIf
 Next
-Return e\ent
+Return e
 End Function
 
 Function FreeEmitter(ent, delete_particles = True)
@@ -367,9 +368,9 @@ For p.Particle = Each Particle
 		RotateEntity ParticlePiv, cam_pitch#, cam_yaw#, cam_roll# + (p\rot# + p\emitter\tmp\align_to_fall_offset)
 		If p\emitter\tmp\pitch_fix > -1 Then RotateEntity ParticlePiv, p\emitter\tmp\pitch_fix, EntityYaw(ParticlePiv), EntityRoll(ParticlePiv)
 		If p\emitter\tmp\yaw_fix > -1 Then RotateEntity ParticlePiv, EntityPitch(ParticlePiv), p\emitter\tmp\yaw_fix, EntityRoll(ParticlePiv)
-		Local lx# = EntityX(p\emitter\ent) + p\x#
-		Local ly# = EntityY(p\emitter\ent) + p\y#
-		Local lz# = EntityZ(p\emitter\ent) + p\z#
+		Local lx# = p\x# - EntityX(p\emitter\ent)
+		Local ly# = p\y# - EntityY(p\emitter\ent)
+		Local lz# = p\z# - EntityZ(p\emitter\ent)
 		Local sx# = p\sx#
 		Local sy# = p\sy#
 		TFormVector sx#, -sy#, 0, ParticlePiv, 0
