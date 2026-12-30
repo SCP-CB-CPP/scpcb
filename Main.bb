@@ -8434,7 +8434,9 @@ Function InitNewGame()
 	For i = 0 To 3
 		AccessCode = AccessCode + (Rand(1,9)*(10^i))
 	Next
-	If AccessCode = HARPCODE Then AccessCode = AccessCode + 1
+	While AccessCode = HARPCODE Or AccessCode = 5731 Or AccessCode = 1234
+		AccessCode = AccessCode + 1
+	Wend
 	
 	If SelectedMap = -1 Then
 		CreateMap(50, 19)
