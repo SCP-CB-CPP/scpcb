@@ -1652,7 +1652,7 @@ Function UseDoor(d.Doors, showmsg%=True, playsfx%=True)
 			If showmsg = True Then 
 				If Not (d\IsElevatorDoor>0) Then
 					PlaySound_Strict ButtonSFX2
-					If PlayerRoom\RoomTemplate\Name = "room2elevator" Or (PlayerRoom\RoomTemplate\Name = "room049" And ((d = PlayerRoom\RoomDoors[1]) Or (d = PlayerRoom\RoomDoors[3]))) Then
+					If PlayerRoom\RoomTemplate\Name = "room2elevator" Or (PlayerRoom\RoomTemplate\Name = "room049" And (d = PlayerRoom\RoomDoors[1] Or d = PlayerRoom\RoomDoors[3])) Then
 						Msg = I_Loc\MessageButton_ElevatorBroken
                     ElseIf d\open Then
                         Msg = I_Loc\MessageButton_Nothing
@@ -4382,7 +4382,7 @@ Function DrawGUI()
 		KeypadMSG = ""
 	EndIf
 	
-	If KeyHit(1) And EndingTimer=0 And SelectedEnding="" And (Not Using294) Then
+	If KeyHit(1) And EndingTimer=0 And SelectedEnding="" And (Not Using294) And (Not (MenuOpen And KillTimer < -360)) Then
 		If (MenuOpen Or InvOpen) And OptionsMenu <> 0 Then SaveOptionsINI()
 		MenuOpen = (Not MenuOpen)
 		UpdateMenuState()
