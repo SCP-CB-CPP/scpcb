@@ -530,6 +530,7 @@ Function LoadGame(file$)
 	version = strtemp
 	
 	BlinkTimer = ReadFloat(f)
+	BLINKFREQ = Max(BLINKFREQ, BlinkTimer)
 	BlinkEffect = ReadFloat(f)	
 	BlinkEffectTimer = ReadFloat(f)
 	
@@ -1275,6 +1276,7 @@ Function LoadGameQuick(file$)
 	version = strtemp
 	
 	BlinkTimer = ReadFloat(f)
+	BLINKFREQ = Max(BLINKFREQ, BlinkTimer)
 	BlinkEffect = ReadFloat(f)	
 	BlinkEffectTimer = ReadFloat(f)	
 	
