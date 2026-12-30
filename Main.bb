@@ -1088,7 +1088,7 @@ NavImages(4) = LoadImageHUDScaled("GFX\navigator\batterymeter.png")
 
 Global NavBG%
 
-Global MusicBox%, MusicBoxHandle%, MusicBoxTree%
+Global MusicBox% = 0, MusicBoxHandle%, MusicBoxTree%
 
 Global MusicBoxNextKey% = 0
 Global MusicBoxHandleAngle#
