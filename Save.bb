@@ -32,8 +32,7 @@ Function SaveGame(file$)
 	WriteFloat f, user_camera_pitch
 	WriteFloat f, EntityYaw(Collider)
 
-	;WriteString f, VersionNumber
-	WriteString f, CompatibleNumber
+	WriteString f, VersionNumber
 	
 	WriteFloat f, BlinkTimer
 	WriteFloat f, BlinkEffect
@@ -526,8 +525,8 @@ Function LoadGame(file$)
 	mouse_y_speed_1 = 0.0
 	mouse_x_speed_1 = 0.0
 	
-	strtemp = ReadString(f)
-	version = strtemp
+	version = ReadString(f)
+	If Not IsSaveVersionCompatible(version) Then RuntimeErrorExt("Save file version "+Chr(34)+version+Chr(34)+" is not supported.")
 	
 	BlinkTimer = ReadFloat(f)
 	BLINKFREQ = Max(BLINKFREQ, BlinkTimer)
@@ -1094,7 +1093,9 @@ Function LoadGame(file$)
 		;OtherInv End
 	Next
 	
+	Local ignore13128% = CompareVersions(version, "1.3.12.8") <= 0
 	For itt.ItemTemplates = Each ItemTemplates
+		If ignore13128 And (itt\name = "doc2536" Lor itt\name = "note2536" Lor itt\name = "scp2536-1" Lor itt\name = "musicbox") Then Continue
 		itt\found = ReadByte(f)
 	Next
 	
@@ -1272,8 +1273,8 @@ Function LoadGameQuick(file$)
 	mouse_y_speed_1 = 0.0
 	mouse_x_speed_1 = 0.0
 
-	strtemp = ReadString(f)
-	version = strtemp
+	version = ReadString(f)
+	If Not IsSaveVersionCompatible(version) Then RuntimeErrorExt("Save file version "+Chr(34)+version+Chr(34)+" is not supported.")
 	
 	BlinkTimer = ReadFloat(f)
 	BLINKFREQ = Max(BLINKFREQ, BlinkTimer)
@@ -1801,7 +1802,10 @@ Function LoadGameQuick(file$)
 		Next
 		;OtherInv End
 	Next
+
+	Local ignore13128% = CompareVersions(version, "1.3.12.8") <= 0
 	For itt.ItemTemplates = Each ItemTemplates
+		If ignore13128 And (itt\name = "doc2536" Lor itt\name = "note2536" Lor itt\name = "scp2536-1" Lor itt\name = "musicbox") Then Continue
 		itt\found = ReadByte(f)
 	Next
 	
@@ -1987,7 +1991,7 @@ Function LoadSaveGames()
 	Dim VisibleSaveIndex%(SaveGameAmount + 1)
 	VisibleSaveAmount = 0
 	For i = 1 To SaveGameAmount
-		If (Not HideIncompatibleSaves) Lor SaveGameVersion(i - 1) = CompatibleNumber Then
+		If (Not HideIncompatibleSaves) Lor IsSaveVersionCompatible(SaveGameVersion(i - 1)) Then
 			VisibleSaveIndex(VisibleSaveAmount) = i - 1
 			VisibleSaveAmount = VisibleSaveAmount + 1
 		EndIf

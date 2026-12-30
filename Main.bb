@@ -1,6 +1,5 @@
 Const VersionNumber$ = "1.3.12.9"
-;Only change this if the version given isn't working with the current build version - ENDSHN
-Const CompatibleNumber$ = "1.3.12.9"
+Const OldestSupportedVersion$ = "1.3.12.7.1"
 
 InitErrorMsgs(11, True)
 SetErrorMsg(0, "An error occured in SCP - Containment Breach v" + VersionNumber)
@@ -10775,6 +10774,23 @@ Function UpdateInfect()
 	Else
 		HideEntity InfectOverlay
 	EndIf
+End Function
+
+Function CompareVersions%(v1$, v2$)
+	;Return -1 if v1 < v2
+	;Return 0 if v1 = v2
+	;Return 1 if v1 > v2
+	If v1 = v2 Then Return 0
+	While Int(v1) = Int(v2)
+		If Instr(v1, ".") Then v1 = Right(v1, Len(v1) - Instr(v1, ".")) Else v1 = ""
+		If Instr(v2, ".") Then v2 = Right(v2, Len(v2) - Instr(v2, ".")) Else v2 = ""
+		If v1 = "" And v2 = "" Then Return 0
+	Wend
+	If Int(v1) > Int(v2) Then Return 1 Else Return -1
+End Function
+
+Function IsSaveVersionCompatible(version$)
+	Return CompareVersions(version, OldestSupportedVersion) >= 0 And CompareVersions(version, VersionNumber) <= 0
 End Function
 
 ;--------------------------------------- math -------------------------------------------------------
