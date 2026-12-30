@@ -562,7 +562,7 @@ Function UpdateMainMenu()
 										LoadAllSounds()
 										FreeRoomTemplates()
 										InitRoomTemplates(ROOMS_DATA_PATH)
-										LoadGame(SaveGames(SaveIdx))
+										LoadGame(SaveGames(SaveIdx), False)
 										CurrSave = SaveGames(SaveIdx)
 										InitLoadGame()
 										MainMenuOpen = False

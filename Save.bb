@@ -472,736 +472,14 @@ Function SaveGame(file$)
 	CatchErrors("SaveGame")
 End Function
 
-Function LoadGame(file$)
+Function LoadGame(file$, isQuick%)
 	Local version$ = ""
 	
-	CatchErrors("Uncaught (LoadGame)")
+	CatchErrors("Uncaught (LoadGame"+isQuick+")")
 	DebugLog "---------------------------------------------------------------------------"
 	
-	DrawLoading(45)
+	If Not isQuick Then DrawLoading(45)
 
-	DropSpeed=0.0
-	
-	DebugHUD = False
-
-	TimeScale = 1.0
-	
-	GameSaved = True
-	
-	Local x#, y#, z#, i%, temp%, strtemp$, r.Rooms, id%, n.NPCs, do.Doors
-	Local f% = ReadFile(SavePath + file + ".cbsav")
-	
-	strtemp = ReadString(f)
-	strtemp = ReadString(f)
-	
-	Local playedTime = ReadInt(f)
-	If SpeedRunMode Then
-		If PrevSave <> file Lor PreMadeSaveLoaded Then
-			PlayTime = playedTime
-			PreMadeSaveLoaded = True
-			TimerStopped = False
-		EndIf
-	Else
-		PlayTime = playedTime
-	EndIf
-	
-	x = ReadFloat(f)
-	y = ReadFloat(f)
-	z = ReadFloat(f)	
-	PositionEntity(Collider, x, y+0.05, z)
-	ResetEntity(Collider)
-	
-	x = ReadFloat(f)
-	y = ReadFloat(f)
-	z = ReadFloat(f)	
-	PositionEntity(Head, x, y+0.05, z)
-	ResetEntity(Head)
-	
-	AccessCode = Int(ReadString(f))
-	
-	user_camera_pitch = ReadFloat(f)
-	y = ReadFloat(f)
-	RotateEntity(Collider, 0, y, 0)
-	RotateEntity(Camera, user_camera_pitch, y, 0)
-	mouse_y_speed_1 = 0.0
-	mouse_x_speed_1 = 0.0
-	
-	version = ReadString(f)
-	If Not IsSaveVersionCompatible(version) Then RuntimeErrorExt("Save file version "+Chr(34)+version+Chr(34)+" is not supported.")
-	
-	BlinkTimer = ReadFloat(f)
-	BLINKFREQ = Max(BLINKFREQ, BlinkTimer)
-	BlinkEffect = ReadFloat(f)	
-	BlinkEffectTimer = ReadFloat(f)
-	
-	DeathTimer = ReadInt(f)	
-	BlurTimer = ReadInt(f)	
-	HealTimer = ReadFloat(f)
-	
-	Crouch = ReadByte(f)
-	
-	Stamina = ReadFloat(f)
-	StaminaEffect = ReadFloat(f)	
-	StaminaEffectTimer = ReadFloat(f)	
-	
-	EyeStuck = ReadFloat(f)
-	EyeIrritation = ReadFloat(f)
-	
-	Injuries = ReadFloat(f)
-	Bloodloss = ReadFloat(f)
-	
-	PrevInjuries = ReadFloat(f)
-	PrevBloodloss = ReadFloat(f)
-	
-	DeathMSG = ReadString(f)
-	
-	For i = 0 To 5
-		SCP1025state[i]=ReadFloat(f)
-	Next
-	
-	VomitTimer = ReadFloat(f)
-	Vomit = ReadByte(f)
-	CameraShakeTimer = ReadFloat(f)
-	Infect = ReadFloat(f)
-	
-	Local difficultyIndex = ReadByte(f)
-	SelectedDifficulty = Difficulties[difficultyIndex]
-	If (difficultyIndex = CUSTOM) Then
-		SelectedDifficulty\aggressiveNPCs = ReadByte(f)
-		SelectedDifficulty\permaDeath = ReadByte(f)
-		SelectedDifficulty\saveType	= ReadByte(f)
-		SelectedDifficulty\otherFactors = ReadByte(f)
-	EndIf
-	
-	MonitorTimer = ReadFloat(f)
-	
-	Sanity = ReadFloat(f)
-	
-	WearingGasMask = ReadByte(f)
-	WearingVest = ReadByte(f)	
-	WearingHazmat = ReadByte(f)
-	WearingPumpkin = ReadByte(f)
-	If WearingPumpkin Then NoTarget = True
-	
-	WearingNightVision = ReadByte(f)
-	Wearing1499 = ReadByte(f)
-	NTF_1499PrevX# = ReadFloat(f)
-	NTF_1499PrevY# = ReadFloat(f)
-	NTF_1499PrevZ# = ReadFloat(f)
-	NTF_1499X# = ReadFloat(f)
-	NTF_1499Y# = ReadFloat(f)
-	NTF_1499Z# = ReadFloat(f)
-	Local r1499_x# = ReadFloat(f)
-	Local r1499_z# = ReadFloat(f)
-	
-	SuperMan = ReadByte(f)
-	SuperManTimer = ReadFloat(f)
-	LightsOn = ReadByte(f)
-
-	HasNumericSeed = ReadByte(f)
-	If HasNumericSeed Then
-		RandomSeedNumeric = ReadInt(f)
-	Else
-		RandomSeed = ReadString(f)
-	EndIf
-
-	SetErrorMsg(7, GetSeedString(False))
-	
-	SecondaryLightOn = ReadFloat(f)
-	PrevSecondaryLightOn = ReadFloat(f)
-	RemoteDoorOn = ReadByte(f)
-	SoundTransmission = ReadByte(f)	
-	Contained106 = ReadByte(f)	
-	
-	For achv.Achievements = Each Achievements
-		achv\Unlocked = ReadByte(f)
-	Next
-	RefinedItems = ReadInt(f)
-	
-	MapWidth = ReadInt(f)
-	MapHeight = ReadInt(f)
-	Dim MapTemp%(MapWidth+1, MapHeight+1)
-	Dim MapFound%(MapWidth+1, MapHeight+1)
-	For x = 0 To MapWidth 
-		For y = 0 To MapHeight
-			MapTemp( x, y) = ReadInt(f)
-			MapFound(x, y) = ReadByte(f)
-		Next
-	Next
-	
-	If ReadInt(f) <> 113 Then RuntimeErrorExt("Couldn't load the game, save file corrupted (error 2.5)")
-	
-	temp = ReadInt(f)
-	For i = 1 To temp
-		Local NPCtype% = ReadByte(f)
-		x = ReadFloat(f)
-		y = ReadFloat(f)
-		z = ReadFloat(f)
-		
-		n.NPCs = CreateNPC(NPCtype, x, y, z)
-		Select NPCtype
-			Case NPCtype173
-				Curr173 = n
-			Case NPCtypeOldMan
-				Curr106 = n
-			Case NPCtype096
-				Curr096 = n
-			Case NPCtype5131
-				Curr5131 = n
-		End Select
-		
-		x = ReadFloat(f)
-		y = ReadFloat(f)
-		z = ReadFloat(f)
-		RotateEntity(n\Collider, x, y, z)
-		
-		n\State = ReadFloat(f)
-		n\State2 = ReadFloat(f)	
-		n\State3 = ReadFloat(f)			
-		n\PrevState = ReadInt(f)
-		
-		n\Idle = ReadByte(f)
-		n\LastDist = ReadFloat(f)
-		n\LastSeen = ReadInt(f)
-		
-		n\CurrSpeed = ReadInt(f)
-		n\Angle = ReadFloat(f)
-		n\Reload = ReadFloat(f)
-		
-		ForceSetNPCID(n, ReadInt(f))
-		n\TargetID = ReadInt(f)
-		
-		DebugLog("Loading NPC " +n\NVName+ " (ID "+n\ID+")")
-		
-		n\EnemyX = ReadFloat(f)
-		n\EnemyY = ReadFloat(f)
-		n\EnemyZ = ReadFloat(f)
-		
-		n\texture = ReadString(f)
-		If n\texture <> "" Then
-			Local tex = LoadTexture_Strict (n\texture)
-			EntityTexture n\obj, tex
-		EndIf
-		
-		Local frame# = ReadFloat(f)
-		Select NPCtype
-			Case NPCtypeOldMan, NPCtypeD, NPCtype096, NPCtypeMTF, NPCtypeGuard, NPCtype049, NPCtypeZombie, NPCtypeClerk, NPCtype1048a
-				SetAnimTime(n\obj, frame)
-		End Select
-		
-		n\Frame = frame
-		
-		n\IsDead = ReadInt(f)
-		n\PathX = ReadFloat(f)
-		n\PathZ = ReadFloat(f)
-		n\HP = ReadInt(f)
-		n\Model = ReadString(f)
-		n\ModelScaleX# = ReadFloat(f)
-		n\ModelScaleY# = ReadFloat(f)
-		n\ModelScaleZ# = ReadFloat(f)
-		If n\Model <> ""
-			FreeEntity n\obj
-			n\obj = LoadAnimMesh_Strict(n\Model)
-			ScaleEntity n\obj,n\ModelScaleX,n\ModelScaleY,n\ModelScaleZ
-			SetAnimTime n\obj,frame
-		EndIf
-		If CompareVersions(version, "1.3.12.9.1") >= 0 Then n\HideFromNVG = ReadByte(f)
-		Local texID% = ReadInt(f)
-		If texID > 0
-			ChangeNPCTextureID(n.NPCs,texID)
-		EndIf
-	Next
-	
-	For n.NPCs = Each NPCs
-		If n\TargetID <> 0 Then
-			For n2.npcs = Each NPCs
-				If n2<>n Then
-					If n2\id = n\TargetID Then n\Target = n2
-				EndIf
-			Next
-		EndIf
-	Next
-	
-	MTFtimer = ReadFloat(f)
-	For i = 0 To 6
-		strtemp =  ReadString(f)
-		If strtemp <> "a" Then
-			For r.Rooms = Each Rooms
-				If r\RoomTemplate\Name = strtemp Then
-					MTFrooms[i]=r
-				EndIf
-			Next
-		EndIf
-		MTFroomState[i]=ReadInt(f)
-	Next
-	
-	If ReadInt(f) <> 632 Then RuntimeErrorExt("Couldn't load the game, save file corrupted (error 1)")
-	
-	room2gw_brokendoor = ReadInt(f)
-	room2gw_x = ReadFloat(f)
-	room2gw_z = ReadFloat(f)
-	
-	I_Zone\Transition[0] = ReadByte(f)
-	I_Zone\Transition[1] = ReadByte(f)
-	I_Zone\HasCustomForest = ReadByte(f)
-	I_Zone\HasCustomMT = ReadByte(f)
-	
-	DrawLoading(50)
-
-	temp = ReadInt(f)
-	For i = 1 To temp
-		DrawLoading(50 + Float(i) / temp * 19)
-		Local roomtemplateID% = ReadInt(f)
-		Local angle% = ReadInt(f)
-		x = ReadFloat(f)
-		y = ReadFloat(f)
-		z = ReadFloat(f)
-		
-		Local found = ReadByte(f)
-		
-		Local level = ReadInt(f)
-		
-		Local temp2 = ReadByte(f)		
-		
-;		If angle >= 360
-;            angle = angle-360
-;        EndIf
-		angle=WrapAngle(angle)
-		
-		For rt.roomtemplates = Each RoomTemplates
-			If rt\id = roomtemplateID Then
-				r.Rooms = CreateRoom(level, rt\shape, x, y, z, angle, rt\name)
-				SetupTriggerBoxes(r)
-				r\found = found
-				Exit
-			End If
-		Next
-		
-		If temp2 = 1 Then PlayerRoom = r.Rooms
-		
-		For x = 0 To 11
-			id = ReadInt(f)
-			If id > 0 Then
-				For n.NPCs = Each NPCs
-					If n\ID = id Then r\NPC[x]=n : Exit
-				Next
-			EndIf
-		Next
-		
-		For x=0 To 11
-			id = ReadByte(f)
-			If id=2 Then
-				Exit
-			Else If id=1 Then
-				RotateEntity(r\Levers[x], 78, EntityYaw(r\Levers[x]), 0)
-			Else
-				RotateEntity(r\Levers[x], -78, EntityYaw(r\Levers[x]), 0)
-			EndIf
-		Next
-		
-		If ReadByte(f)=1 Then ;this room has a grid
-			If r\grid<>Null Then ;remove the old grid content
-				For x=0 To gridsz-1
-					For y=0 To gridsz-1
-						If r\grid\Entities[x+(y*gridsz)]<>0 Then
-							FreeEntity r\grid\Entities[x+(y*gridsz)]
-							r\grid\Entities[x+(y*gridsz)]=0
-						EndIf
-						If r\grid\waypoints[x+(y*gridsz)]<>Null Then
-							RemoveWaypoint(r\grid\waypoints[x+(y*gridsz)])
-							r\grid\waypoints[x+(y*gridsz)]=Null
-						EndIf
-					Next
-				Next
-				For x=0 To 6
-					If r\grid\Meshes[x]<>0 Then
-						FreeEntity r\grid\Meshes[x]
-						r\grid\Meshes[x]=0
-					EndIf
-				Next
-				Delete r\grid
-			EndIf
-			r\grid=New Grids
-			For y=0 To gridsz-1
-				For x=0 To gridsz-1
-					r\grid\grid[x+(y*gridsz)]=ReadByte(f)
-					r\grid\angles[x+(y*gridsz)]=ReadByte(f)
-					;get only the necessary data, make the event handle the meshes and waypoints separately
-				Next
-			Next
-		EndIf
-		
-		Local hasForest = ReadByte(f)
-		If hasForest>0 Then ;this room has a forest
-			If r\fr<>Null Then ;remove the old forest
-				DestroyForest(r\fr)
-			EndIf
-			r\fr=New Forest
-			For y=0 To gridsize-1
-				Local sssss$ = ""
-				For x=0 To gridsize-1
-					r\fr\grid[x+(y*gridsize)]=ReadByte(f)
-					sssss=sssss+Str(r\fr\grid[x+(y*gridsize)])
-				Next
-				DebugLog sssss
-			Next
-			Local lx# = ReadFloat(f)
-			Local ly# = ReadFloat(f)
-			Local lz# = ReadFloat(f)
-			If hasForest=1 Then
-				PlaceForest(r\fr,lx,ly,lz,r)
-			Else
-				PlaceForest_MapCreator(r\fr,lx,ly,lz,r)
-			EndIf
-		ElseIf r\fr<>Null Then ;remove the old forest
-			DestroyForest(r\fr)
-		EndIf
-		
-	Next
-	
-	DrawLoading(70)
-
-	For r.Rooms = Each Rooms
-		If r\x = r1499_x# And r\z = r1499_z#
-			NTF_1499PrevRoom = r
-			Exit
-		EndIf
-	Next
-	
-	If ReadInt(f) <> 954 Then RuntimeErrorExt("Couldn't load the game, save file may be corrupted (error 2)")
-	
-	CreateDoors()
-	
-	temp = ReadInt (f)
-	
-	For i = 1 To temp
-		x = ReadFloat(f)
-		y = ReadFloat(f)
-		z = ReadFloat(f)
-		
-		Local open% = ReadByte(f)
-		Local openstate# = ReadFloat(f)
-		Local locked% = ReadByte(f)
-		Local autoclose% = ReadByte(f)
-		
-		Local objX# = ReadFloat(f)
-		Local objZ# = ReadFloat(f)
-		
-		Local obj2X# = ReadFloat(f)
-		Local obj2Z# = ReadFloat(f)
-		
-		Local timer% = ReadFloat(f)
-		Local timerstate# = ReadFloat(f)
-		
-		Local IsElevDoor = ReadByte(f)
-		Local MTFClose = ReadByte(f)
-		
-		For do.Doors = Each Doors
-			If EntityX(do\frameobj,True) = x And EntityY(do\frameobj,True) = y And EntityZ(do\frameobj,True) = z Then
-				do\open = open
-				do\openstate = openstate
-				do\locked = locked
-				do\AutoClose = autoclose
-				do\timer = timer
-				do\timerstate = timerstate
-				do\IsElevatorDoor = IsElevDoor
-				do\MTFClose = MTFClose
-				
-				PositionEntity(do\obj, objX, y, objZ, True)
-				If do\obj2 <> 0 Then PositionEntity(do\obj2, obj2X, y, obj2Z, True)
-				Exit
-			End If
-		Next		
-	Next
-	
-	InitWayPoints(71, 9)
-	
-	If ReadInt(f) <> 1845 Then RuntimeErrorExt("Couldn't load the game, save file corrupted (error 3)")
-	
-	Local d.Decals
-	For d.Decals = Each Decals
-		FreeEntity d\obj
-		Delete d
-	Next
-	
-	temp = ReadInt(f)
-	For i = 1 To temp
-		id% = ReadInt(f)
-		x = ReadFloat(f)
-		y = ReadFloat(f)
-		z = ReadFloat(f)
-		Local pitch# = ReadFloat(f)
-		Local yaw# = ReadFloat(f)
-		Local roll# = ReadFloat(f)
-		d.Decals = CreateDecal(id, x, y, z, pitch, yaw, roll)
-		d\blendmode = ReadByte (f)
-		d\fx = ReadInt(f)
-		
-		d\Size = ReadFloat(f)
-		d\Alpha = ReadFloat(f)
-		d\AlphaChange = ReadFloat(f)
-		d\Timer = ReadFloat(f)
-		d\lifetime = ReadFloat(f)
-		
-		ScaleSprite(d\obj, d\Size, d\Size)
-		EntityBlend d\obj, d\blendmode
-		EntityFX d\obj, d\fx
-		
-		DebugLog "Created Decal @"+x+","+y+","+z
-	Next
-	UpdateDecals()
-	
-	temp = ReadInt(f)
-	For i = 1 To temp
-		Local e.Events = New Events
-		e\EventName = ReadString(f)
-		
-		e\EventState =ReadFloat(f)
-		e\EventState2 =ReadFloat(f)		
-		e\EventState3 =ReadFloat(f)
-		x = ReadFloat(f)
-		y = ReadFloat(f)
-		z = ReadFloat(f)
-		For  r.Rooms = Each Rooms
-			If r\x = x And r\y = y And r\z = z Then
-				e\room = r
-				Exit
-			EndIf
-		Next
-		e\EventStr = ReadString(f)
-	Next
-	
-	For e.Events = Each Events
-		;Reset for the monitor loading and stuff for room2sl
-		If e\EventName = "room2sl"
-			e\EventState = 0.0
-			e\EventStr = ""
-			DebugLog "Reset Eventstate in "+e\EventName
-		;Reset dimension1499
-		ElseIf e\EventName = "dimension1499"
-			If e\EventState > 0.0
-				e\EventState = 0.0
-				e\EventStr = ""
-				HideChunks()
-				DeleteChunks()
-				For n.NPCs = Each NPCs
-					If n\NPCtype = NPCtype1499
-						If n\InFacility = 0
-							RemoveNPC(n)
-						EndIf
-					EndIf
-				Next
-				Local du.Dummy1499
-				For du.Dummy1499 = Each Dummy1499
-					Delete du
-				Next
-				DebugLog "Reset Eventstate in "+e\EventName
-			EndIf
-		;Reset the forest event to make it loading properly
-		ElseIf e\EventName = "room860"
-			e\EventStr = ""
-		ElseIf e\EventName = "room205"
-			e\EventStr = ""
-		ElseIf e\EventName = "room106"
-			If e\EventState2 = False Then
-				PositionEntity (e\room\Objects[6],EntityX(e\room\Objects[6],True),-1280.0*RoomScale,EntityZ(e\room\Objects[6],True),True)
-			EndIf
-		ElseIf e\EventName = "914" And e\EventState3 <> 0 And CompareVersions(version, "1.3.12.9.1") < 0 Then
-			If e\EventState3 < 0 Then
-				e\EventStr = "pumpkin"
-			Else If e\EventState3 = 1 Then
-				e\EventStr = "duck"
-			Else If e\EventState3 = 2 Then
-				e\EventStr = "duck_played"
-			EndIf
-			e\EventState3 = 0
-		EndIf
-	Next
-	
-	Local it.Items
-	For it.Items = Each Items
-		RemoveItem(it, False)
-	Next
-	
-	temp = ReadInt(f)
-	For i = 1 To temp
-		Local ittName$ = ReadString(f)
-		
-		x = ReadFloat(f)
-		y = ReadFloat(f)
-		z = ReadFloat(f)
-		
-		If ittName = "cup" Then
-			Local drinkName$ = ReadString(f)
-
-			Local red = ReadByte(f)
-			Local green = ReadByte(f)
-			Local blue = ReadByte(f)
-			Local a# = ReadFloat(f)
-
-			it = CreateCup(drinkName, x, y, z, red, green, blue, a)
-		Else
-			it = CreateItem(ittName, x, y, z)
-		EndIf
-		
-		x = ReadFloat(f)
-		y = ReadFloat(f)
-		RotateEntity(it\collider, x, y, 0)
-		
-		it\state = ReadFloat(f)
-		it\Picked = ReadByte(f)
-		If it\Picked Then HideEntity(it\collider)
-		If it\Picked = 2 And it\itemtemplate\bodyregion <> Null Then EquipItem(it)
-		
-		Local nt = ReadByte(f)
-		If nt = True Then SelectedItem = it
-		
-		nt = ReadByte(f)
-		If nt < 66
-			SetInventory(nt, it)
-			ItemAmount = ItemAmount + 1
-		EndIf
-		
-		If it\itemtemplate\isAnim<>0 Then
-			SetAnimTime it\model,ReadFloat(f)
-		EndIf
-		
-		Local invSize% = ReadByte(f)
-		If invSize <> 0 Then it\Inventory = New Inventories : it\Inventory\Size = invSize
-		it\ID = ReadInt(f)
-		
-		If it\ID>LastItemID Then LastItemID=it\ID
-		
-		If ReadByte(f)=0 Then
-			it\invimg=it\itemtemplate\invimg
-		Else
-			it\invimg=it\itemtemplate\invimg2
-		EndIf
-	Next	
-	
-	Local o_i%
-	
-	temp = ReadInt(f)
-	For i=1 To temp
-		;OtherInv
-		o_i=ReadInt(f)
-		
-		For ij.Items = Each Items
-			If ij\ID=o_i Then it.Items=ij : Exit
-		Next
-		For j%=0 To it\Inventory\Size-1
-			o_i=ReadInt(f)
-			DebugLog "secondinv "+o_i
-			If o_i<>-1 Then
-				For ij.Items=Each Items
-					If ij\ID=o_i Then
-						it\Inventory\Items[j]=ij
-						Exit
-					EndIf
-				Next
-			EndIf
-		Next
-		;OtherInv End
-	Next
-	
-	Local ignore13128% = CompareVersions(version, "1.3.12.8") <= 0
-	For itt.ItemTemplates = Each ItemTemplates
-		If ignore13128 And (itt\name = "doc2536" Lor itt\name = "note2536" Lor itt\name = "scp2536-1" Lor itt\name = "musicbox") Then Continue
-		itt\found = ReadByte(f)
-	Next
-	
-	For do.Doors = Each Doors
-		If do\room <> Null Then
-			Local dist# = 20.0
-			Local closestroom.Rooms
-			For r.Rooms = Each Rooms
-				Local dist2# = EntityDistance(r\obj, do\obj)
-				If dist2 < dist Then
-					dist = dist2
-					closestroom = r.Rooms
-				EndIf
-			Next
-			do\room = closestroom
-		EndIf
-	Next
-	
-	temp = ReadInt(f)
-	If temp=994
-		; Console not used
-	Else If temp=100
-		UsedConsole = True
-		DebugLog "Used Console"
-	Else
-		RuntimeErrorExt("Couldn't load the game, save file corrupted (error 4)")
-	EndIf
-	
-	CameraFogFar = ReadFloat(f)
-    StoredCameraFogFar = ReadFloat(f)
-	If CameraFogFar = 0 Then
-		CameraFogFar = 6
-	EndIf
-	I_427\Using = ReadByte(f)
-	I_427\Timer = ReadFloat(f)
-	
-	Wearing714 = ReadByte(f)
-	
-	CloseFile f
-	
-	For r.Rooms = Each Rooms
-		ConnectAdjacentRooms(r)
-
-		For do.Doors = Each Doors
-			If (do\KeyCard = 0) And (do\Code="") Then
-				If EntityZ(do\frameobj,True)=r\z Then
-					If EntityX(do\frameobj,True)=r\x+4.0 Then
-						r\AdjDoor[0] = do
-					ElseIf EntityX(do\frameobj,True)=r\x-4.0 Then
-						r\AdjDoor[2] = do
-					EndIf
-				ElseIf EntityX(do\frameobj,True)=r\x Then
-					If EntityZ(do\frameobj,True)=r\z+4.0 Then
-						r\AdjDoor[3] = do
-					ElseIf EntityZ(do\frameobj,True)=r\z-4.0 Then
-						r\AdjDoor[1] = do
-					EndIf
-				EndIf
-			EndIf
-		Next
-	Next
-	
-	If PlayerRoom\RoomTemplate\Name = "dimension1499"
-		BlinkTimer = -1
-		ShouldEntitiesFall = False
-		PlayerRoom = NTF_1499PrevRoom
-		UpdateDoors()
-		UpdateRooms()
-		For it.Items = Each Items
-			it\disttimer = 0
-		Next
-	EndIf
-	
-	If Collider <> 0 Then
-		If PlayerRoom<>Null Then
-			ShowEntity PlayerRoom\obj
-		EndIf
-		ShowEntity Collider
-		TeleportEntity(Collider,EntityX(Collider),EntityY(Collider)+0.5,EntityZ(Collider),0.3,True)
-		If PlayerRoom<>Null Then
-			HideEntity PlayerRoom\obj
-		EndIf
-	EndIf
-	
-	UpdateDoorsTimer = 0
-	
-	CatchErrors("LoadGame")
-End Function
-
-Function LoadGameQuick(file$)
-	Local version$ = ""
-	
-	CatchErrors("Uncaught (LoadGameQuick)")
-	DebugLog "---------------------------------------------------------------------------"
-	
 	DebugHUD = False
 	For r.Rooms = Each Rooms
 		Local tb.Triggerboxes = r\FirstTriggerbox
@@ -1214,7 +492,6 @@ Function LoadGameQuick(file$)
 	GameSaved = True
 	NoTarget = False
 	InfiniteStamina = False
-	GuaranteedOmni = False
 	IsZombie% = False
 	DeafPlayer% = False
 	DeafTimer# = 0.0
@@ -1222,20 +499,9 @@ Function LoadGameQuick(file$)
 	LostHands = False
 	Msg = ""
 	SelectedEnding = ""
-	
-	PositionEntity Collider,0,1000.0,0,True
-	ResetEntity Collider
-	
-	Local x#, y#, z#, i%, temp%, strtemp$, id%
-	Local player_x#,player_y#,player_z#, n.NPCs, do.Doors
-	Local f% = ReadFile(file + ".cbsav")
-	
-	strtemp = ReadString(f)
-	strtemp = ReadString(f)
-	
-	DropSpeed = -0.1
+
+	If isQuick Then DropSpeed = -0.1 Else DropSpeed = 0.0
 	HeadDropSpeed = 0.0
-	Shake = 0
 	CurrSpeed = 0
 	
 	HeartBeatVolume = 0
@@ -1252,29 +518,38 @@ Function LoadGameQuick(file$)
 	
 	GodMode = 0
 	NoClip = 0
-	
+
+
+	Local x#, y#, z#, i%, temp%, strtemp$, id%, lx#, ly#, lz#
+	Local player_x#,player_y#,player_z#, n.NPCs, do.Doors
+	Local f% = ReadFile(SavePath + file + ".cbsav")
+
+	ReadString(f)
+	ReadString(f)
+
 	Local playedTime = ReadInt(f)
-	If Not SpeedRunMode Then
+	If SpeedRunMode Then
+		If (Not isQuick) And (PrevSave <> file Lor PreMadeSaveLoaded) Then
+			PlayTime = playedTime
+			PreMadeSaveLoaded = True
+			TimerStopped = False
+		EndIf
+	Else
 		PlayTime = playedTime
 	EndIf
-	
-	;HideEntity Head
-	HideEntity Collider
-	
+
 	x = ReadFloat(f)
 	y = ReadFloat(f)
 	z = ReadFloat(f)	
 	PositionEntity(Collider, x, y+0.05, z)
-	;ResetEntity(Collider)
-	
-	ShowEntity Collider
-	
+	ResetEntity(Collider)
+
 	x = ReadFloat(f)
 	y = ReadFloat(f)
 	z = ReadFloat(f)	
 	PositionEntity(Head, x, y+0.05, z)
 	ResetEntity(Head)
-	
+
 	AccessCode = Int(ReadString(f))
 	
 	user_camera_pitch = ReadFloat(f)
@@ -1363,6 +638,8 @@ Function LoadGameQuick(file$)
 		RandomSeed = ReadString(f)
 	EndIf
 
+	If Not isQuick Then SetErrorMsg(7, GetSeedString(False))
+
 	SecondaryLightOn = ReadFloat(f)
 	PrevSecondaryLightOn = ReadFloat(f)
 	RemoteDoorOn = ReadByte(f)
@@ -1376,8 +653,13 @@ Function LoadGameQuick(file$)
 	
 	MapWidth = ReadInt(f)
 	MapHeight = ReadInt(f)
-	DebugLog MapWidth
-	DebugLog MapHeight
+	If isQuick Then
+		DebugLog MapWidth
+		DebugLog MapHeight
+	Else
+		Dim MapTemp%(MapWidth+1, MapHeight+1)
+		Dim MapFound%(MapWidth+1, MapHeight+1)
+	EndIf
 	For x = 0 To MapWidth
 		For y = 0 To MapHeight
 			MapTemp(x, y) = ReadInt(f)
@@ -1386,11 +668,13 @@ Function LoadGameQuick(file$)
 	Next
 	
 	If ReadInt(f) <> 113 Then RuntimeErrorExt("Couldn't load the game, save file corrupted (error 2.5)")
-	
-	For n.NPCs = Each NPCs
-		RemoveNPC(n)
-	Next
-	
+
+	If isQuick Then
+		For n.NPCs = Each NPCs
+			RemoveNPC(n)
+		Next
+	EndIf
+
 	temp = ReadInt(f)
 	For i = 1 To temp
 		Local NPCtype% = ReadByte(f)
@@ -1431,6 +715,8 @@ Function LoadGameQuick(file$)
 		ForceSetNPCID(n, ReadInt(f))
 		n\TargetID = ReadInt(f)
 		
+		DebugLog("Loading NPC " +n\NVName+ " (ID "+n\ID+")")
+		
 		n\EnemyX = ReadFloat(f)
 		n\EnemyY = ReadFloat(f)
 		n\EnemyZ = ReadFloat(f)
@@ -1445,7 +731,7 @@ Function LoadGameQuick(file$)
 		Select NPCtype
 			Case NPCtypeOldMan, NPCtypeD, NPCtype096, NPCtypeMTF, NPCtypeGuard, NPCtype049, NPCtypeZombie, NPCtypeClerk, NPCtype1048a
 				SetAnimTime(n\obj, frame)
-		End Select		
+		End Select
 		
 		n\Frame = frame
 		
@@ -1464,12 +750,12 @@ Function LoadGameQuick(file$)
 			SetAnimTime n\obj,frame
 		EndIf
 		If CompareVersions(version, "1.3.12.9.1") >= 0 Then n\HideFromNVG = ReadByte(f)
-		Local texId% = ReadInt(f)
-		If texId > 0
-			ChangeNPCTextureID(n.NPCs, texId)
+		Local texID% = ReadInt(f)
+		If texID > 0
+			ChangeNPCTextureID(n.NPCs,texID)
 		EndIf
 	Next
-	
+
 	For n.NPCs = Each NPCs
 		If n\TargetID <> 0 Then
 			For n2.npcs = Each NPCs
@@ -1503,9 +789,12 @@ Function LoadGameQuick(file$)
 	I_Zone\Transition[1] = ReadByte(f)
 	I_Zone\HasCustomForest = ReadByte(f)
 	I_Zone\HasCustomMT = ReadByte(f)
-	
+
+	If Not isQuick Then DrawLoading(50)
+
 	temp = ReadInt(f)
 	For i = 1 To temp
+		If Not isQuick Then DrawLoading(50 + Float(i) / temp * 19)
 		Local roomtemplateID% = ReadInt(f)
 		Local angle% = ReadInt(f)
 		x = ReadFloat(f)
@@ -1516,18 +805,29 @@ Function LoadGameQuick(file$)
 		
 		Local level = ReadInt(f)
 		
-		Local temp2 = ReadByte(f)	
+		Local temp2 = ReadByte(f)		
 		
-		If angle >= 360
-            angle = angle-360
-        EndIf
-		
-		For r.Rooms = Each Rooms
-			If r\x = x And r\y = y And r\z = z Then
-				Exit
-			EndIf
-		Next
-		
+		angle=WrapAngle(angle)
+
+		If isQuick Then
+			For r.Rooms = Each Rooms
+				If r\x = x And r\y = y And r\z = z Then
+					Exit
+				EndIf
+			Next
+		Else
+			For rt.roomtemplates = Each RoomTemplates
+				If rt\id = roomtemplateID Then
+					r.Rooms = CreateRoom(level, rt\shape, x, y, z, angle, rt\name)
+					SetupTriggerBoxes(r)
+					r\found = found
+					Exit
+				End If
+			Next
+		EndIf
+
+		If temp2 = 1 Then PlayerRoom = r.Rooms
+
 		For x = 0 To 11
 			id = ReadInt(f)
 			If id > 0 Then
@@ -1547,54 +847,108 @@ Function LoadGameQuick(file$)
 				RotateEntity(r\Levers[x], -78, EntityYaw(r\Levers[x]), 0)
 			EndIf
 		Next
-		
+
 		If ReadByte(f)=1 Then ;this room has a grid
-			For y=0 To gridsz-1
-				For x=0 To gridsz-1
-					ReadByte(f) : ReadByte(f)
-				Next
-			Next
-		Else ;this grid doesn't exist in the save
-			If r\grid<>Null Then
-				For x=0 To gridsz-1
-					For y=0 To gridsz-1
-						If r\grid\Entities[x+(y*gridsz)]<>0 Then
-							FreeEntity r\grid\Entities[x+(y*gridsz)]
-							r\grid\Entities[x+(y*gridsz)]=0
-						EndIf
-						If r\grid\waypoints[x+(y*gridsz)]<>Null Then
-							RemoveWaypoint(r\grid\waypoints[x+(y*gridsz)])
-							r\grid\waypoints[x+(y*gridsz)]=Null
-						EndIf
+			If isQuick Then
+				For y=0 To gridsz-1
+					For x=0 To gridsz-1
+						ReadByte(f) : ReadByte(f)
 					Next
 				Next
-				For x=0 To 6
-					If r\grid\Meshes[x]<>0 Then
-						FreeEntity r\grid\Meshes[x]
-						r\grid\Meshes[x]=0
+			Else
+				If r\grid<>Null Then ;remove the old grid content
+					For x=0 To gridsz-1
+						For y=0 To gridsz-1
+							If r\grid\Entities[x+(y*gridsz)]<>0 Then
+								FreeEntity r\grid\Entities[x+(y*gridsz)]
+								r\grid\Entities[x+(y*gridsz)]=0
+							EndIf
+							If r\grid\waypoints[x+(y*gridsz)]<>Null Then
+								RemoveWaypoint(r\grid\waypoints[x+(y*gridsz)])
+								r\grid\waypoints[x+(y*gridsz)]=Null
+							EndIf
+						Next
+					Next
+					For x=0 To 6
+						If r\grid\Meshes[x]<>0 Then
+							FreeEntity r\grid\Meshes[x]
+							r\grid\Meshes[x]=0
+						EndIf
+					Next
+					Delete r\grid
+				EndIf
+				r\grid=New Grids
+				For y=0 To gridsz-1
+					For x=0 To gridsz-1
+						r\grid\grid[x+(y*gridsz)]=ReadByte(f)
+						r\grid\angles[x+(y*gridsz)]=ReadByte(f)
+						;get only the necessary data, make the event handle the meshes and waypoints separately
+					Next
+				Next
+			EndIf
+		ElseIf isQuick And r\grid <> Null Then ;this grid doesn't exist in the save
+			For x=0 To gridsz-1
+				For y=0 To gridsz-1
+					If r\grid\Entities[x+(y*gridsz)]<>0 Then
+						FreeEntity r\grid\Entities[x+(y*gridsz)]
+						r\grid\Entities[x+(y*gridsz)]=0
+					EndIf
+					If r\grid\waypoints[x+(y*gridsz)]<>Null Then
+						RemoveWaypoint(r\grid\waypoints[x+(y*gridsz)])
+						r\grid\waypoints[x+(y*gridsz)]=Null
 					EndIf
 				Next
-				Delete r\grid
-				r\grid=Null
-			EndIf
-		EndIf
-		
-		If ReadByte(f)>0 Then ;this room has a forest
-			For y=0 To gridsize-1
-				For x=0 To gridsize-1
-					ReadByte(f)
-				Next
 			Next
-			Local lx# = ReadFloat(f)
-			Local ly# = ReadFloat(f)
-			Local lz# = ReadFloat(f)
+			For x=0 To 6
+				If r\grid\Meshes[x]<>0 Then
+					FreeEntity r\grid\Meshes[x]
+					r\grid\Meshes[x]=0
+				EndIf
+			Next
+			Delete r\grid
+			r\grid=Null
+		EndIf
+
+		Local hasForest = ReadByte(f)
+		If hasForest>0 Then ;this room has a forest
+			If isQuick Then
+				For y=0 To gridsize-1
+					For x=0 To gridsize-1
+						ReadByte(f)
+					Next
+				Next
+				lx# = ReadFloat(f)
+				ly# = ReadFloat(f)
+				lz# = ReadFloat(f)
+			Else
+				If r\fr<>Null Then ;remove the old forest
+					DestroyForest(r\fr)
+				EndIf
+				r\fr=New Forest
+				For y=0 To gridsize-1
+					Local sssss$ = ""
+					For x=0 To gridsize-1
+						r\fr\grid[x+(y*gridsize)]=ReadByte(f)
+						sssss=sssss+Str(r\fr\grid[x+(y*gridsize)])
+					Next
+					DebugLog sssss
+				Next
+				lx# = ReadFloat(f)
+				ly# = ReadFloat(f)
+				lz# = ReadFloat(f)
+				If hasForest=1 Then
+					PlaceForest(r\fr,lx,ly,lz,r)
+				Else
+					PlaceForest_MapCreator(r\fr,lx,ly,lz,r)
+				EndIf
+			EndIf
 		ElseIf r\fr<>Null Then ;remove the old forest
 			DestroyForest(r\fr)
 		EndIf
-		
-		If temp2 = 1 Then PlayerRoom = r.Rooms
 	Next
-	
+
+	If Not isQuick Then DrawLoading(70)
+
 	For r.Rooms = Each Rooms
 		If r\x = r1499_x# And r\z = r1499_z#
 			NTF_1499PrevRoom = r
@@ -1602,12 +956,11 @@ Function LoadGameQuick(file$)
 		EndIf
 	Next
 	
-	;InitWayPoints()
-	
 	If ReadInt(f) <> 954 Then RuntimeErrorExt("Couldn't load the game, save file may be corrupted (error 2)")
 	
-	temp = ReadInt (f)
+	If Not isQuick Then CreateDoors()
 	
+	temp = ReadInt (f)
 	For i = 1 To temp
 		x = ReadFloat(f)
 		y = ReadFloat(f)
@@ -1631,30 +984,28 @@ Function LoadGameQuick(file$)
 		Local MTFClose = ReadByte(f)
 		
 		For do.Doors = Each Doors
-			If EntityX(do\frameobj,True) = x Then 
-				If EntityZ(do\frameobj,True) = z Then	
-					If EntityY(do\frameobj,True) = y 
-						do\open = open
-						do\openstate = openstate
-						do\locked = locked
-						do\AutoClose = autoclose
-						do\timer = timer
-						do\timerstate = timerstate
-						do\IsElevatorDoor = IsElevDoor
-						do\MTFClose = MTFClose
-						
-						PositionEntity(do\obj, objX, EntityY(do\obj), objZ, True)
-						If do\obj2 <> 0 Then PositionEntity(do\obj2, obj2X, EntityY(do\obj2), obj2Z, True)
-						
-						Exit
-					EndIf
-				EndIf
+			If EntityX(do\frameobj,True) = x And EntityY(do\frameobj,True) = y And EntityZ(do\frameobj,True) = z Then
+				do\open = open
+				do\openstate = openstate
+				do\locked = locked
+				do\AutoClose = autoclose
+				do\timer = timer
+				do\timerstate = timerstate
+				do\IsElevatorDoor = IsElevDoor
+				do\MTFClose = MTFClose
+				
+				PositionEntity(do\obj, objX, y, objZ, True)
+				If do\obj2 <> 0 Then PositionEntity(do\obj2, obj2X, y, obj2Z, True)
+
+				Exit
 			End If
 		Next		
 	Next
 	
+	If Not isQuick Then InitWayPoints(71, 9)
+
 	If ReadInt(f) <> 1845 Then RuntimeErrorExt("Couldn't load the game, save file corrupted (error 3)")
-	
+
 	Local d.Decals
 	For d.Decals = Each Decals
 		FreeEntity d\obj
@@ -1687,15 +1038,17 @@ Function LoadGameQuick(file$)
 		DebugLog "Created Decal @"+x+","+y+","+z
 	Next
 	UpdateDecals()
-	
-	Local e.Events
-	For e.Events = Each Events
-		If e\Sound <> 0 Then FreeSound_Strict e\Sound
-		If e\SoundCHN_isStream Then StopStream_Strict(e\SoundCHN)
-		If e\SoundCHN2_isStream Then StopStream_Strict(e\SoundCHN2)
-		Delete e
-	Next
-	
+
+	If isQuick Then
+		Local e.Events
+		For e.Events = Each Events
+			If e\Sound <> 0 Then FreeSound_Strict e\Sound
+			If e\SoundCHN_isStream Then StopStream_Strict(e\SoundCHN)
+			If e\SoundCHN2_isStream Then StopStream_Strict(e\SoundCHN2)
+			Delete e
+		Next
+	EndIf
+
 	temp = ReadInt(f)
 	For i = 1 To temp
 		e.Events = New Events
@@ -1709,35 +1062,77 @@ Function LoadGameQuick(file$)
 		z = ReadFloat(f)
 		For r.Rooms = Each Rooms
 			If r\x = x And r\y = y And r\z = z Then
-				;If e\EventName = "room2servers" Then Stop
 				e\room = r
 				Exit
 			EndIf
 		Next	
 		e\EventStr = ReadString(f)
-		If e\EventName = "alarm"
-			;A hacky fix for the case that the intro objects aren't loaded when they should
-			;Altough I'm too lazy to add those objects there because at the time where you can save, those objects are already in the ground anyway - ENDSHN
-			If e\room\Objects[0]=0
-				e\room\Objects[0]=CreatePivot()
-				e\room\Objects[1]=CreatePivot()
-			EndIf
-		ElseIf e\EventName = "room860" Then
-			If e\EventState = 1.0 Then
-				ShowEntity e\room\fr\Forest_Pivot
-			EndIf
-		ElseIf e\EventName = "914" And e\EventState3 <> 0 And CompareVersions(version, "1.3.12.9.1") < 0 Then
+	Next
+
+	For e.Events = Each Events
+		If e\EventName = "914" And e\EventState3 <> 0 And CompareVersions(version, "1.3.12.9.1") < 0 Then
 			If e\EventState3 < 0 Then
 				e\EventStr = "pumpkin"
-			Else If e\EventState3 = 1 Then
+			ElseIf e\EventState3 = 1 Then
 				e\EventStr = "duck"
-			Else If e\EventState3 = 2 Then
+			ElseIf e\EventState3 = 2 Then
 				e\EventStr = "duck_played"
 			EndIf
 			e\EventState3 = 0
 		EndIf
+
+		If isQuick Then
+			If e\EventName = "alarm"
+				;A hacky fix for the case that the intro objects aren't loaded when they should
+				;Altough I'm too lazy to add those objects there because at the time where you can save, those objects are already in the ground anyway - ENDSHN
+				If e\room\Objects[0]=0
+					e\room\Objects[0]=CreatePivot()
+					e\room\Objects[1]=CreatePivot()
+				EndIf
+			ElseIf e\EventName = "room860" Then
+				If e\EventState = 1.0 Then
+					ShowEntity e\room\fr\Forest_Pivot
+				EndIf
+			EndIf
+		Else
+			;Reset for the monitor loading and stuff for room2sl
+			If e\EventName = "room2sl"
+				e\EventState = 0.0
+				e\EventStr = ""
+				DebugLog "Reset Eventstate in "+e\EventName
+			;Reset dimension1499
+			ElseIf e\EventName = "dimension1499"
+				If e\EventState > 0.0
+					e\EventState = 0.0
+					e\EventStr = ""
+					HideChunks()
+					DeleteChunks()
+					For n.NPCs = Each NPCs
+						If n\NPCtype = NPCtype1499
+							If n\InFacility = 0
+								RemoveNPC(n)
+							EndIf
+						EndIf
+					Next
+					Local du.Dummy1499
+					For du.Dummy1499 = Each Dummy1499
+						Delete du
+					Next
+					DebugLog "Reset Eventstate in "+e\EventName
+				EndIf
+			;Reset the forest event to make it loading properly
+			ElseIf e\EventName = "room860"
+				e\EventStr = ""
+			ElseIf e\EventName = "room205"
+				e\EventStr = ""
+			ElseIf e\EventName = "room106"
+				If e\EventState2 = False Then
+					PositionEntity (e\room\Objects[6],EntityX(e\room\Objects[6],True),-1280.0*RoomScale,EntityZ(e\room\Objects[6],True),True)
+				EndIf
+			EndIf
+		EndIf
 	Next
-	
+
 	Local it.Items
 	For it.Items = Each Items
 		RemoveItem(it, False)
@@ -1799,7 +1194,7 @@ Function LoadGameQuick(file$)
 			it\invimg=it\itemtemplate\invimg2
 		EndIf
 	Next	
-	
+
 	Local o_i%
 	
 	temp = ReadInt(f)
@@ -1854,28 +1249,16 @@ Function LoadGameQuick(file$)
 	Else
 		RuntimeErrorExt("Couldn't load the game, save file corrupted (error 4)")
 	EndIf
-	
-	If 0 Then 
-		closestroom = Null
-		dist = 30
-		For r.Rooms = Each Rooms
-			dist2# = EntityDistance(r\obj, Collider)
-			If dist2 < dist Then
-				dist = dist2
-				closestroom = r
-			EndIf
+
+	If isQuick Then
+		;This will hopefully fix the 895 crash bug after the player died by it's sanity effect and then quickloaded the game - ENDSHN
+		For sc.SecurityCams = Each SecurityCams
+			sc\PlayerState = 0
 		Next
-		
-		If closestroom<>Null Then PlayerRoom = closestroom
+		EntityTexture NVOverlay,NVTexture
+		RestoreSanity = True
 	EndIf
-	
-	;This will hopefully fix the 895 crash bug after the player died by it's sanity effect and then quickloaded the game - ENDSHN
-	For sc.SecurityCams = Each SecurityCams
-		sc\PlayerState = 0
-	Next
-	EntityTexture NVOverlay,NVTexture
-	RestoreSanity = True
-	
+
 	CameraFogFar = ReadFloat(f)
     StoredCameraFogFar = ReadFloat(f)
 	If CameraFogFar = 0 Then
@@ -1885,8 +1268,9 @@ Function LoadGameQuick(file$)
 	I_427\Timer = ReadFloat(f)
 	
 	Wearing714 = ReadByte(f)
-	CloseFile f
 	
+	CloseFile f
+
 	If Collider <> 0 Then
 		If PlayerRoom<>Null Then
 			ShowEntity PlayerRoom\obj
@@ -1899,61 +1283,96 @@ Function LoadGameQuick(file$)
 	EndIf
 	
 	UpdateDoorsTimer = 0
-	
-	;Free some entities that could potentially cause memory leaks (for the endings)
-	;This is only required for the LoadGameQuick function, as the other one is from the menu where everything is already deleted anyways
-	Local xtemp#,ztemp#
-	If Sky <> 0 Then
-		FreeEntity Sky
-		Sky = 0
-	EndIf
-	For r.Rooms = Each Rooms
-		If r\RoomTemplate\Name = "gatea" Then
-			If r\Objects[0]<>0 Then
-				FreeEntity r\Objects[0] : r\Objects[0] = 0
-				xtemp#=EntityX(r\Objects[9],True)
-				ztemp#=EntityZ(r\Objects[9],True)
-				FreeEntity r\Objects[9] : r\Objects[9] = 0
-				r\Objects[10] = 0 ;r\Objects[10] is already deleted because it is a parent object to r\Objects[9] which is already deleted a line before
-				;Readding this object, as it is originally inside the "FillRoom" function but gets deleted when it loads GateA
-				r\Objects[9]=CreatePivot()
-				PositionEntity(r\Objects[9], xtemp#, r\y+992.0*RoomScale, ztemp#, True)
-				EntityParent r\Objects[9], r\obj
-				;The GateA wall pieces
-				xtemp# = EntityX(r\Objects[13],True)
-				ztemp# = EntityZ(r\Objects[13],True)
-				FreeEntity r\Objects[13]
-				r\Objects[13]=LoadMesh_Strict("GFX\map\gateawall1.b3d",r\obj)
-				PositionEntity(r\Objects[13], xtemp#, r\y-1045.0*RoomScale, ztemp#, True)
-				EntityColor r\Objects[13], 25,25,25
-				EntityType r\Objects[13],HIT_MAP
-				xtemp# = EntityX(r\Objects[14],True)
-				ztemp# = EntityZ(r\Objects[14],True)
-				FreeEntity r\Objects[14]
-				r\Objects[14]=LoadMesh_Strict("GFX\map\gateawall2.b3d",r\obj)
-				PositionEntity(r\Objects[14], xtemp#, r\y-1045.0*RoomScale, ztemp#, True)	
-				EntityColor r\Objects[14], 25,25,25
-				EntityType r\Objects[14],HIT_MAP
-			EndIf
-			If r\Objects[12]<>0 Then
-				FreeEntity r\Objects[12] : r\Objects[12] = 0
-				FreeEntity r\Objects[17] : r\Objects[17] = 0
-			EndIf
-		ElseIf r\RoomTemplate\Name = "exit1" Then
-			If r\Objects[0]<>0 Then
-				xtemp# = EntityX(r\Objects[0],True)
-				ztemp# = EntityZ(r\Objects[0],True)
-				FreeEntity r\Objects[0] : r\Objects[0] = 0
-				r\Objects[0] = CreatePivot(r\obj)
-				PositionEntity(r\Objects[0], xtemp#, 9767.0*RoomScale, ztemp#, True)
-			EndIf
+
+	If isQuick Then
+		;Free some entities that could potentially cause memory leaks (for the endings)
+		;This is only required for quick loads, as loads from the menu already have everything deleted anyways
+		Local xtemp#,ztemp#
+		If Sky <> 0 Then
+			FreeEntity Sky
+			Sky = 0
 		EndIf
-	Next
-	;Resetting some stuff (those get changed when going to the endings)
-	CameraFogMode(Camera, 1)
-	HideDistance# = 15.0
-	
-	CatchErrors("LoadGameQuick")
+		For r.Rooms = Each Rooms
+			If r\RoomTemplate\Name = "gatea" Then
+				If r\Objects[0]<>0 Then
+					FreeEntity r\Objects[0] : r\Objects[0] = 0
+					xtemp#=EntityX(r\Objects[9],True)
+					ztemp#=EntityZ(r\Objects[9],True)
+					FreeEntity r\Objects[9] : r\Objects[9] = 0
+					r\Objects[10] = 0 ;r\Objects[10] is already deleted because it is a parent object to r\Objects[9] which is already deleted a line before
+					;Readding this object, as it is originally inside the "FillRoom" function but gets deleted when it loads GateA
+					r\Objects[9]=CreatePivot()
+					PositionEntity(r\Objects[9], xtemp#, r\y+992.0*RoomScale, ztemp#, True)
+					EntityParent r\Objects[9], r\obj
+					;The GateA wall pieces
+					xtemp# = EntityX(r\Objects[13],True)
+					ztemp# = EntityZ(r\Objects[13],True)
+					FreeEntity r\Objects[13]
+					r\Objects[13]=LoadMesh_Strict("GFX\map\gateawall1.b3d",r\obj)
+					PositionEntity(r\Objects[13], xtemp#, r\y-1045.0*RoomScale, ztemp#, True)
+					EntityColor r\Objects[13], 25,25,25
+					EntityType r\Objects[13],HIT_MAP
+					xtemp# = EntityX(r\Objects[14],True)
+					ztemp# = EntityZ(r\Objects[14],True)
+					FreeEntity r\Objects[14]
+					r\Objects[14]=LoadMesh_Strict("GFX\map\gateawall2.b3d",r\obj)
+					PositionEntity(r\Objects[14], xtemp#, r\y-1045.0*RoomScale, ztemp#, True)	
+					EntityColor r\Objects[14], 25,25,25
+					EntityType r\Objects[14],HIT_MAP
+				EndIf
+				If r\Objects[12]<>0 Then
+					FreeEntity r\Objects[12] : r\Objects[12] = 0
+					FreeEntity r\Objects[17] : r\Objects[17] = 0
+				EndIf
+			ElseIf r\RoomTemplate\Name = "exit1" Then
+				If r\Objects[0]<>0 Then
+					xtemp# = EntityX(r\Objects[0],True)
+					ztemp# = EntityZ(r\Objects[0],True)
+					FreeEntity r\Objects[0] : r\Objects[0] = 0
+					r\Objects[0] = CreatePivot(r\obj)
+					PositionEntity(r\Objects[0], xtemp#, 9767.0*RoomScale, ztemp#, True)
+				EndIf
+			EndIf
+		Next
+		;Resetting some stuff (those get changed when going to the endings)
+		CameraFogMode(Camera, 1)
+		HideDistance# = 15.0
+	Else
+		For r.Rooms = Each Rooms
+			ConnectAdjacentRooms(r)
+
+			For do.Doors = Each Doors
+				If (do\KeyCard = 0) And (do\Code="") Then
+					If EntityZ(do\frameobj,True)=r\z Then
+						If EntityX(do\frameobj,True)=r\x+4.0 Then
+							r\AdjDoor[0] = do
+						ElseIf EntityX(do\frameobj,True)=r\x-4.0 Then
+							r\AdjDoor[2] = do
+						EndIf
+					ElseIf EntityX(do\frameobj,True)=r\x Then
+						If EntityZ(do\frameobj,True)=r\z+4.0 Then
+							r\AdjDoor[3] = do
+						ElseIf EntityZ(do\frameobj,True)=r\z-4.0 Then
+							r\AdjDoor[1] = do
+						EndIf
+					EndIf
+				EndIf
+			Next
+		Next
+		
+		If PlayerRoom\RoomTemplate\Name = "dimension1499"
+			BlinkTimer = -1
+			ShouldEntitiesFall = False
+			PlayerRoom = NTF_1499PrevRoom
+			UpdateDoors()
+			UpdateRooms()
+			For it.Items = Each Items
+				it\disttimer = 0
+			Next
+		EndIf
+	EndIf
+
+	CatchErrors("LoadGame"+isQuick)
 End Function
 
 Function LoadSaveGames()

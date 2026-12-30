@@ -7655,7 +7655,7 @@ Function DrawMenu()
 							DrawLoading(0)
 							
 							MenuOpen = False
-							LoadGameQuick(SavePath + CurrSave)
+							LoadGame(CurrSave, True)
 							
 							MoveMouse viewport_center_x,viewport_center_y
 							SetFont Font1
@@ -7712,7 +7712,7 @@ Function DrawMenu()
 						DrawLoading(0)
 						
 						MenuOpen = False
-						LoadGameQuick(SavePath + CurrSave)
+						LoadGame(CurrSave, True)
 						
 						MoveMouse viewport_center_x,viewport_center_y
 						SetFont Font1
