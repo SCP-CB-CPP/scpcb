@@ -5202,11 +5202,11 @@ Function UpdateNPCs()
 			Case NPCtype2536
 				;[Block]
 				Select n\State
-					Case -1
+					Case -1, -2
 						If n\State3 = 0 And Playable And InFacility<>0 And BlinkTimer <= -5 And (Not NoTarget) Then
 							n\State3 = 1
 							; Reaches max chance in 15 minutes
-							If Rand(Max(50, 500 - n\State2)) = 1 And PlayerRoom\RoomTemplate\Name <> "room2storage" And PlayerRoom\RoomTemplate\Name <> "173" Then
+							If (n\State = -2 Lor Rand(Max(50, 500 - n\State2)) = 1) And PlayerRoom\RoomTemplate\Name <> "room2storage" And PlayerRoom\RoomTemplate\Name <> "173" Then
 								closestDist# = INFINITY
 								Local closest.WayPoints = Null
 								For w.WayPoints = Each WayPoints
@@ -5233,6 +5233,8 @@ Function UpdateNPCs()
 										MoveEntity(n\Collider, 0, 0, closestDist - 1)
 									EndIf
 									n\State = 0
+								Else
+									n\State = -2
 								EndIf
 							EndIf
 						Else If n\State3 = 1 And BlinkTimer > 0 Then
@@ -5249,7 +5251,7 @@ Function UpdateNPCs()
 						EndIf
 
 						If n\Reload / RoomScale < 0.6 Then
-							n\State = -1
+							n\State = -2
 						Else
 							LightVolume = -1.25
 							PointEntity(n\Collider, Collider)
