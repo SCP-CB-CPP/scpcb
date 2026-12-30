@@ -808,20 +808,47 @@ Function UpdateItems()
 				; Mask 4: Infinite playback (fine)
 				; Mask 8: Sped-up playback (very fine)
 				If (i\state And 8) <> 0 Then
-					i\state2 = Max(1, (Sqr(i\state2) + FPSfactor / 7000) ^ 2)
-					If i\state2 > 3 Then
+					i\state2 = Max(1, (Sqr(i\state2) + FPSfactor / 3500) ^ 2)
+					If i\state2 > 3 And Rand(Max(1, (7000 - (i\state2 - 3) * 7000) / FPSfactor)) = 1 Then
 						Local snd% = LoadTempSound("SFX\General\Glassbreak.ogg")
 						Local d.Decals
 						If i\Picked Then
-							d = CreateDecal(0, EntityX(Collider), EntityY(Collider) - 0.299, EntityZ(Collider), 90, Rand(360), 0)
+							d = CreateDecal(0, EntityX(Collider), EntityY(Collider) - 0.29, EntityZ(Collider), 90, Rand(360), 0)
 							Local em.Emitter = SetEmitter(Camera, ParticleEffect[1], True)
 							RotateEntity(em\owner, 0, EntityYaw(Camera), 0)
 							MoveEntity(em\owner, 0, 0, 0.1)
 							PlaySound_Strict(snd)
+							PlaySound_Strict(DamageSFX(2))
+							If KillTimer >= 0 Then
+								If SelectedItem = i Then
+									DeathMSG = I_Loc\DeathMessage_Musicbox
+									Kill() : KillAnim = 0
+								Else
+									DeathMSG = I_Loc\DeathMessage_Musicbox
+									Injuries = Injuries + 2
+									If Injuries > 4 Then
+										Kill()
+									EndIf
+								EndIf
+							EndIf
+							CameraShake = CameraShake + 5
 						Else
-							d = CreateDecal(0, EntityX(i\collider, True), EntityY(i\collider, True) - 0.004, EntityZ(i\collider, True), 90, Rand(360), 0)
+							d = CreateDecal(0, EntityX(i\collider, True), EntityY(i\collider, True) - 0.002, EntityZ(i\collider, True), 90, Rand(360), 0)
 							SetEmitter(i\collider, ParticleEffect[1], True)
 							PlaySound2(snd, Camera, d\obj)
+							Local dist# = EntityDistance(i\collider, Collider)
+							If dist < 2.5 And EntityVisible(i\collider, Collider) Then
+								Local strength# = 1 - dist / 2.5
+								UpdateChannelVolumeWithSubtitles(PlaySound_Strict(DamageSFX(2)), strength)
+								If KillTimer >= 0 Then
+									DeathMSG = I_Loc\DeathMessage_Musicbox
+									Injuries = Injuries + strength
+									If Injuries > 4 Then
+										KillFallAwayFrom(i\collider)
+									EndIf
+								EndIf
+								CameraShake = CameraShake + strength * 3
+							EndIf
 						EndIf
 						d\Size = 0.3 : ScaleSprite(d\obj, d\Size, d\Size)
 						MusicBoxPitch = 0
@@ -834,7 +861,7 @@ Function UpdateItems()
 				If SelectedItem = Null Lor SelectedItem\itemtemplate\name <> "musicbox" Then MusicBoxPitch = 0 : MusicBoxHandleAngle = MusicBoxNextKey * 120
 				If i = SelectedItem Then ; Managed by SelectedItem update.
 				Else If i <> SelectedItem And (i\state And 4) <> 0 And (i\Picked = 0 Lor (i\state And 8) <> 0) Then
-					SetAnimTime(i\model, 5 + ((59 + AnimTime(i\model) - 5 + (1 - (i\state And 2)) * FPSfactor / 4 * Max(1, ((i\state And 8) <> 0) * i\state2)) Mod 59))
+					SetAnimTime(i\model, 5 + ((118 + AnimTime(i\model) - 5 + (1 - (i\state And 2)) * FPSfactor / 4 * (1 + ((i\state And 8) <> 0) * (i\state2 ^ 2 - 1))) Mod 59))
 					ResumeChannel(i\SoundChn)
 					If MusicBoxSFX = 0 Then
 						MusicBoxSFX = LoadSound_Strict("SFX\Christmas\musicbox.ogg")

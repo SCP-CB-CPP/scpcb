@@ -3573,7 +3573,7 @@ Function MovePlayer()
 		CrouchState = CurveValue(Crouch, CrouchState, 10.0)
 	EndIf
 
-	Local musicBoxSpeedFactor# = Max(1, MusicBoxPitch * 1.25)
+	Local musicBoxSpeedFactor# = Max(1, Sqr(MusicBoxPitch) * 1.25)
 
 	If (Not NoClip) Then
 		If ForceMove > 0 Lor Playable And (MoveX <> 0 Lor MoveZ <> 0) Then
@@ -10170,7 +10170,12 @@ Function Use914(item.Items, setting%, x#, y#, z#)
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
 				Case SCP914_FINE
-					item\state = (item\state Or 4) And (1 Xor -1)
+					If item\state And 4 Then
+						item\state = item\state Or 8
+					Else
+						item\state = item\state Or 4
+					EndIf
+					item\state = item\state And (1 Xor -1)
 					PositionEntity(item\collider, x, y, z)
 					ResetEntity(item\collider)
 					item\invimg = item\itemtemplate\invimg2
