@@ -1,4 +1,4 @@
-Const VersionNumber$ = "1.3.12.9"
+Const VersionNumber$ = "1.3.12.9.1"
 Const OldestSupportedVersion$ = "1.3.12.7.1"
 
 InitErrorMsgs(11, True)

@@ -705,7 +705,7 @@ Function LoadGame(file$)
 			ScaleEntity n\obj,n\ModelScaleX,n\ModelScaleY,n\ModelScaleZ
 			SetAnimTime n\obj,frame
 		EndIf
-		n\HideFromNVG = ReadByte(f)
+		If CompareVersions(version, "1.3.12.9.1") >= 0 Then n\HideFromNVG = ReadByte(f)
 		Local texID% = ReadInt(f)
 		If texID > 0
 			ChangeNPCTextureID(n.NPCs,texID)
@@ -1454,7 +1454,7 @@ Function LoadGameQuick(file$)
 			ScaleEntity n\obj,n\ModelScaleX,n\ModelScaleY,n\ModelScaleZ
 			SetAnimTime n\obj,frame
 		EndIf
-		n\HideFromNVG = ReadByte(f)
+		If CompareVersions(version, "1.3.12.9.1") >= 0 Then n\HideFromNVG = ReadByte(f)
 		Local texId% = ReadInt(f)
 		If texId > 0
 			ChangeNPCTextureID(n.NPCs, texId)
