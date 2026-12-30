@@ -416,7 +416,7 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			;n\NVName = "SCP-939-"+i
 			Local amount939% = 0
 			For n2.NPCs = Each NPCs
-				If (n\NPCtype = n2\NPCtype) And (n<>n2)
+				If (n\NPCtype = n2\NPCtype) And (n<>n2) And n2\TextureID = 0
 					amount939% = amount939% + 1
 				EndIf
 			Next
