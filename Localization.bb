@@ -166,6 +166,7 @@ Type LocalizationTable
     Field LoadGame_Delete$
     Field LoadGame_DeleteConfirm$
     Field LoadGame_Nosaved$
+    Field LoadGame_Version$
     Field NewGame_Name$
     Field NewGame_Enableintro$
     Field NewGame_Start$
@@ -678,6 +679,7 @@ Function LoadLocalization(loc.LocalizationTable, file$)
                     Case "delete" If loc\LoadGame_Delete = "" Then loc\LoadGame_Delete = parse\Value
                     Case "delete.confirm" If loc\LoadGame_DeleteConfirm = "" Then loc\LoadGame_DeleteConfirm = parse\Value
                     Case "nosaved" If loc\LoadGame_Nosaved = "" Then loc\LoadGame_Nosaved = parse\Value
+                    Case "version" If loc\LoadGame_Version = "" Then loc\LoadGame_Version = parse\Value
                 End Select
             Case "New Game"
                 Select parse\Key

@@ -534,9 +534,9 @@ Function UpdateMainMenu()
 					Text (x + 20 * MenuScale, y + 20 * MenuScale, I_Loc\LoadGame_Nosaved)
 				Else
 					x = x + 20 * MenuScale
-					y = y + 20 * MenuScale
+					y = y + 20 * MenuScale + (EntriesPerPage - 1) * Int(80 * MenuScale)
 					
-					For i% = (1+(EntriesPerPage*CurrLoadGamePage)) To EntriesPerPage+(EntriesPerPage*CurrLoadGamePage)
+					For i% = EntriesPerPage+(EntriesPerPage*CurrLoadGamePage) To (1+(EntriesPerPage*CurrLoadGamePage)) Step -1
 						If i <= VisibleSaveAmount Then
 							Local SaveIdx% = VisibleSaveIndex(i - 1)
 							DrawFrame(x,y,540* MenuScale, 70* MenuScale)
@@ -575,6 +575,10 @@ Function UpdateMainMenu()
 									DebugLog SaveMSG
 									Exit
 								EndIf
+
+								If SaveGameVersion(SaveIdx) <> CompatibleNumber And MouseOn(x + 300 * MenuScale, y + 20 * MenuScale, 100 * MenuScale, 30 * MenuScale) Then
+									DrawFramedRowText(Format(I_Loc\LoadGame_Version, SaveGameVersion(SaveIdx)), MouseX(), MouseY(), 400 * MenuScale)
+								EndIf
 							Else
 								DrawFrame(x + 300 * MenuScale, y + 20 * MenuScale, 100 * MenuScale, 30 * MenuScale)
 								If SaveGameVersion(SaveIdx) <> CompatibleNumber Then
@@ -588,11 +592,8 @@ Function UpdateMainMenu()
 								Color(100, 100, 100)
 								Text(x + 470 * MenuScale, y + 35 * MenuScale, I_Loc\LoadGame_Delete, True, True)
 							EndIf
-							
-							y = y + 80 * MenuScale
-						Else
-							Exit
 						EndIf
+						y = y - 80 * MenuScale
 					Next
 					
 					If SaveMSG <> ""
