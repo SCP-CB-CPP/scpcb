@@ -4382,7 +4382,7 @@ Function DrawGUI()
 		KeypadMSG = ""
 	EndIf
 	
-	If KeyHit(1) And EndingTimer=0 And SelectedEnding="" And (Not Using294) And (Not (MenuOpen And KillTimer < -360)) Then
+	If KeyHit(1) And EndingTimer=0 And SelectedEnding="" And (Not Using294) And (Not (KillTimer < -360)) Then
 		If (MenuOpen Or InvOpen) And OptionsMenu <> 0 Then SaveOptionsINI()
 		MenuOpen = (Not MenuOpen)
 		UpdateMenuState()
