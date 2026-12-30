@@ -2166,7 +2166,7 @@ Function LoadMap(file$, loadingstart, loadingcount#)
 		
 		;Facility rooms
 		For i = 0 To roomamount-1
-			DrawLoading(loadingstart + Float(i) / (roomamount-1) * loadingcount)
+			DrawLoading(loadingstart + Float(i+1) / roomamount * loadingcount)
 
 			x = ReadByte(f)
 			y = ReadByte(f)

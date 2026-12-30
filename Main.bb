@@ -8446,7 +8446,7 @@ Function InitNewGame()
 	DrawLoading(70)
 	InitWayPoints(71, 9)
 	
-	DrawLoading(79)
+	DrawLoading(80)
 	
 	Curr173 = CreateNPC(NPCtype173, 0, -30.0, 0)
 	Curr106 = CreateNPC(NPCtypeOldMan, 0, -30.0, 0)
