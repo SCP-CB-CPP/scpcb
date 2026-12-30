@@ -7459,7 +7459,7 @@ Function UpdateEvents()
 									e\EventStr = "duck"
 								EndIf
 						End Select
-					Else If e\EventStr = "duck_played" Then
+					Else If e\EventStr = "duck_played" Lor e\EventStr = "duck" Then
 						e\Room\Objects[4] = LoadMesh_Strict("GFX\npcs\duck_low_res.b3d")
 						ScaleEntity(e\Room\Objects[4], 0.07, 0.07, 0.07)
 						If IsBirthday Then

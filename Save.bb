@@ -1006,6 +1006,15 @@ Function LoadGame(file$)
 			If e\EventState2 = False Then
 				PositionEntity (e\room\Objects[6],EntityX(e\room\Objects[6],True),-1280.0*RoomScale,EntityZ(e\room\Objects[6],True),True)
 			EndIf
+		ElseIf e\EventName = "914" And e\EventState3 <> 0 And CompareVersions(version, "1.3.12.9.1") < 0 Then
+			If e\EventState3 < 0 Then
+				e\EventStr = "pumpkin"
+			Else If e\EventState3 = 1 Then
+				e\EventStr = "duck"
+			Else If e\EventState3 = 2 Then
+				e\EventStr = "duck_played"
+			EndIf
+			e\EventState3 = 0
 		EndIf
 	Next
 	
@@ -1717,6 +1726,15 @@ Function LoadGameQuick(file$)
 			If e\EventState = 1.0 Then
 				ShowEntity e\room\fr\Forest_Pivot
 			EndIf
+		ElseIf e\EventName = "914" And e\EventState3 <> 0 And CompareVersions(version, "1.3.12.9.1") < 0 Then
+			If e\EventState3 < 0 Then
+				e\EventStr = "pumpkin"
+			Else If e\EventState3 = 1 Then
+				e\EventStr = "duck"
+			Else If e\EventState3 = 2 Then
+				e\EventStr = "duck_played"
+			EndIf
+			e\EventState3 = 0
 		EndIf
 	Next
 	
