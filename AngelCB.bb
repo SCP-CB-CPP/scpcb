@@ -194,6 +194,47 @@ Function RegisterIO()
     RegisterGlobalFunction("B3D::Mesh@ LoadTerrain(B3D::Texture@ heightMap, float yScale, B3D::Texture@ blendTexture1, B3D::Texture@ blendTexture2, B3D::Texture@ blendMask, int maskOffset=5, float textureScale=4.0, float maskZoom=2.0)", @load_terrain)
 End Function
 
+Function ParseIniBeginSafe.ParsingStates(file$, appendEmptySection%, modMode%)
+    ; Don't allow turning off path validation.
+    Return ParseIniBegin(file, appendEmptySection, modMode)
+End Function
+
+Function RegisterIniParser()
+    RegisterTypeFromPtr("IniParser", %ParsingStates)
+
+    Local ns$ = PushNamespace("IniParser")
+
+    RegisterEnum("State")
+    RegisterEnumValue("State", "KeyValue", PARSE_KEY_VALUE)
+    RegisterEnumValue("State", "Section", PARSE_SECTION)
+    RegisterEnumValue("State", "Comment", PARSE_COMMENT)
+
+    RegisterTypeField("IniParser", "IniParser::State CurrentState", %ParsingStates\State)
+    RegisterTypeField("IniParser", "string Section", %ParsingStates\Section)
+    RegisterTypeField("IniParser", "string Key", %ParsingStates\Key)
+    RegisterTypeField("IniParser", "string Value", %ParsingStates\Value)
+
+    ; Internals.
+    ;RegisterTypeField("IniParser", "string Path", %ParsingStates\Path)
+    ;RegisterTypeField("IniParser", "bool ReverseMods", %ParsingStates\ReverseMods)
+    ;RegisterTypeField("IniParser", "bool AppendEmptySection", %ParsingStates\AppendEmptySection)
+    ;RegisterTypeField("IniParser", "ActiveMod@ NextMod", %ParsingStates\NextMod)
+    ;RegisterTypeField("IniParser", "bool ReachedEnd", %ParsingStates\ReachedEnd)
+    ;RegisterTypeField("IniParser", "B3D::File@ File", %ParsingStates\File)
+
+    RegisterEnum("ModMode")
+    RegisterEnumValue("ModMode", "None", PARSE_MODS_NONE)
+    RegisterEnumValue("ModMode", "Traverse", PARSE_MODS_TRAVERSE)
+    RegisterEnumValue("ModMode", "TraverseReverse", PARSE_MODS_TRAVERSE_REVERSE)
+
+    RegisterGlobalFunction("IniParser@+ Begin(string file, bool appendEmptySection=true, ModMode modMode=ModMode::Traverse)", @ParseIniBeginSafe)
+
+    RegisterObjectMethod("IniParser", "bool Move()", @ParseIniMove)
+    RegisterObjectMethod("IniParser", "void End()", @ParseIniEnd)
+
+    SetDefaultNamespace(ns)
+End Function
+
 Type ScriptMusic
     Field File$
 End Type
@@ -1593,8 +1634,13 @@ Function RegisterSubtitles()
     RegisterGlobalFunction("void Draw()", @DrawSubtitles)
     RegisterGlobalFunction("void Render()", @RenderSubtitles)
 
+    RegisterEnum("TokenType")
+    RegisterEnumValue("TokenType", "Regular", TOKEN_TYPE_REGULAR)
+    RegisterEnumValue("TokenType", "Caption", TOKEN_TYPE_CAPTION)
+    RegisterEnumValue("TokenType", "Dubbed", TOKEN_TYPE_DUBBED)
+
     RegisterGlobalFunction("void LoadVoices(string path)", @LoadSubtitleVoices)
-    RegisterGlobalFunction("void LoadTokens(string path, int tokenType)", @LoadSubtitleTokens)
+    RegisterGlobalFunction("void LoadTokens(string path, TokenType tokenType)", @LoadSubtitleTokens)
     RegisterGlobalFunction("SubtitleEntry@+ CreateEntry(string key, string value, SubtitleColor@+ color, int tokenType, bool isCaptionDefault)", @CreateSubtitleEntry)
     RegisterGlobalFunction("void CreateToken(SubtitleEntry@+ entry, string soundPathGroup, int tokenType)", @CreateSubtitleToken)
     RegisterGlobalFunction("SubtitleToken@+ GetToken(string soundPath)", @GetSubtitleToken)
@@ -1762,6 +1808,7 @@ Function RegisterCB()
     RegisterOptions()
     RegisterPath()
     RegisterIO()
+    RegisterIniParser()
     RegisterCBAudio()
     RegisterCBInput()
     RegisterPostProcess()
