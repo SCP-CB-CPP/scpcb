@@ -1652,15 +1652,13 @@ Function UseDoor(d.Doors, showmsg%=True, playsfx%=True)
 			If showmsg = True Then 
 				If Not (d\IsElevatorDoor>0) Then
 					PlaySound_Strict ButtonSFX2
-					If PlayerRoom\RoomTemplate\Name <> "room2elevator" Then
-                        If d\open Then
-                            Msg = I_Loc\MessageButton_Nothing
-                        Else    
-                            Msg = I_Loc\MessageButton_DoorLocked
-                        EndIf    
-                    Else
-                        Msg = I_Loc\MessageButton_ElevatorBroken
-                    EndIf
+					If PlayerRoom\RoomTemplate\Name = "room2elevator" Or (PlayerRoom\RoomTemplate\Name = "room049" And ((d = PlayerRoom\RoomDoors[1]) Or (d = PlayerRoom\RoomDoors[3]))) Then
+						Msg = I_Loc\MessageButton_ElevatorBroken
+                    ElseIf d\open Then
+                        Msg = I_Loc\MessageButton_Nothing
+					Else
+                        Msg = I_Loc\MessageButton_DoorLocked
+					EndIf
 					MsgTimer = 70 * 5
 				Else
 					If d\IsElevatorDoor <> 3 Then
