@@ -1634,7 +1634,7 @@ Function DrawLoading(percent%, shortloading=False)
 		
 		ApplyBorderlessResizing()
 		
-		Flip False
+		Flip Vsync And percent = 100
 		
 		firstloop = False
 		If percent <> 100 Then Exit
