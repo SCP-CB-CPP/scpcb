@@ -2,10 +2,6 @@
 Function SaveGame(file$)
 	CatchErrors("Uncaught (SaveGame)")
 	
-	If Not Playable Then Return ;don't save if the player can't move at all
-	
-	If DropSpeed#>0.02*FPSfactor Or DropSpeed#<-0.02*FPSfactor Then Return
-	
 	If KillTimer < 0 Then Return
 	
 	GameSaved = True

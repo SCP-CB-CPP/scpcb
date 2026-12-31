@@ -2321,6 +2321,8 @@ While IsRunning
 			CanSave% = True
 			If LostHands Then CanSave = False
 			If ExplosionTimer > 0 Then CanSave = False
+			If Not Playable Then CanSave = False ;don't save if the player can't move at all
+			If DropSpeed < -0.04 Then CanSave = False
 			UpdateDeafPlayer()
 			UpdateEmitters()
 			MouseLook()
