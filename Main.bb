@@ -144,6 +144,8 @@ Global CanOpenConsole% = GetOptionInt("console", "enabled")
 
 Global UseNumericSeeds% = GetOptionInt("general", "numeric seeds")
 
+Global AutoPause% = GetOptionInt("general", "auto pause") And (Not HasCLIFlag("noautopause"))
+
 Dim ArrowIMG(4)
 
 ;[Block]
@@ -3818,6 +3820,8 @@ End Function
 Function MouseLook(handleInput% = True)
 	Local i%
 	
+	If (Not AutoPause) And api_GetFocus() = 0 Then handleInput = False
+
 	CameraShake = Max(CameraShake - (FPSfactor / 10), 0)
 	
 	;CameraZoomTemp = CurveValue(CurrCameraZoom,CameraZoomTemp, 5.0)
@@ -7058,7 +7062,7 @@ Function DrawMenu()
 	
 	Local x%, y%, width%, height%
 	Local steamOverlayActive = SteamActive And Steam_GetOverlayState()
-	If (api_GetFocus() = 0 Lor steamOverlayActive) And EndingTimer=0 And SelectedEnding="" Then ;Game is out of focus -> pause the game
+	If (AutoPause And api_GetFocus() = 0 Lor steamOverlayActive) And EndingTimer=0 And SelectedEnding="" Then ;Game is out of focus -> pause the game
 		If (Not IsPaused()) Then
 			MenuOpen = True
 			UpdateMenuState()
