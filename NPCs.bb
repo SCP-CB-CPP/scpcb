@@ -1732,7 +1732,7 @@ Function UpdateNPCs()
 				
 				prevFrame# = n\Frame
 				
-				dist  = EntityDistance(Collider, n\Collider)
+				dist = EntityDistance(Collider, n\Collider)
 				
 				n\BlinkTimer# = 1.0
 				
@@ -1763,7 +1763,7 @@ Function UpdateNPCs()
 								EndIf
 							Next
 							If n\Idle = 0.0 Then
-								dist  = EntityDistance(Collider, n\Collider)
+								dist = EntityDistance(Collider, n\Collider)
 								DebugLog "SCP-049 not idle"
 							EndIf
 						EndIf
