@@ -1226,6 +1226,7 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
         
             UsedConsole = prevUsedConsole
         Case "exec"
+            UsedConsole = prevUsedConsole
             Local file$ = Right(cmd, Len(cmd) - Instr(cmd, " "))
             If ExecuteCfg(file) Lor ExecuteCfg(DataDir + file) Lor ExecuteCfg(DataDir + "cfg\" + file) Lor ExecuteCfg(file + ".cfg") Lor ExecuteCfg(DataDir +  file + ".cfg") Lor ExecuteCfg(DataDir + "cfg\" + file + ".cfg") Then
                 CreateConsoleMsg("Executed configuration file.")

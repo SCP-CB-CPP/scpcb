@@ -376,6 +376,8 @@ Function SaveGame(file$)
 		WriteString f, e\EventStr
 	Next
 	
+	WriteByte(f, PlayerInventory\Size)
+
 	temp = 0
 	For it.items = Each Items	
 		temp=temp+1
@@ -480,7 +482,7 @@ Function LoadGame(file$, isQuick%)
 	
 	If Not isQuick Then DrawLoading(45)
 
-	DebugHUD = False
+	If isQuick Then NullGameQuick()
 	For r.Rooms = Each Rooms
 		Local tb.Triggerboxes = r\FirstTriggerbox
 		While tb <> Null
@@ -488,37 +490,8 @@ Function LoadGame(file$, isQuick%)
 			tb = tb\Successor
 		Wend
 	Next
-	TimeScale = 1.0
+
 	GameSaved = True
-	NoTarget = False
-	InfiniteStamina = False
-	IsZombie% = False
-	DeafPlayer% = False
-	DeafTimer# = 0.0
-	UnableToMove% = False
-	LostHands = False
-	Msg = ""
-	SelectedEnding = ""
-
-	If isQuick Then DropSpeed = -0.1 Else DropSpeed = 0.0
-	HeadDropSpeed = 0.0
-	CurrSpeed = 0
-	
-	HeartBeatVolume = 0
-	
-	CameraShake = 0
-	Shake = 0
-	LightFlash = 0
-	BlurTimer = 0
-	
-	KillTimer = 0
-	PrevKillTimer = 0
-	FallTimer = 0
-	MenuOpen = False
-	
-	GodMode = 0
-	NoClip = 0
-
 
 	Local x#, y#, z#, i%, temp%, strtemp$, id%, lx#, ly#, lz#
 	Local player_x#,player_y#,player_z#, n.NPCs, do.Doors
@@ -812,6 +785,7 @@ Function LoadGame(file$, isQuick%)
 		If isQuick Then
 			For r.Rooms = Each Rooms
 				If r\x = x And r\y = y And r\z = z Then
+					r\found = found
 					Exit
 				EndIf
 			Next
@@ -1138,6 +1112,7 @@ Function LoadGame(file$, isQuick%)
 		RemoveItem(it, False)
 	Next
 	
+	If CompareVersions(version, "1.3.12.9.1") >= 0 Then PlayerInventory\Size = ReadByte(f) Else PlayerInventory\Size = 10
 	OccupiedBodySlots = 0
 	temp = ReadInt(f)
 	For i = 1 To temp
@@ -1256,9 +1231,9 @@ Function LoadGame(file$, isQuick%)
 			sc\PlayerState = 0
 		Next
 		EntityTexture NVOverlay,NVTexture
-		RestoreSanity = True
 	EndIf
 
+	If isQuick Then CameraFogNear = GetModdedINIFloat(MapOptions, "facility", "camera fog near")
 	CameraFogFar = ReadFloat(f)
     StoredCameraFogFar = ReadFloat(f)
 	If CameraFogFar = 0 Then
@@ -1336,7 +1311,6 @@ Function LoadGame(file$, isQuick%)
 		Next
 		;Resetting some stuff (those get changed when going to the endings)
 		CameraFogMode(Camera, 1)
-		HideDistance# = 15.0
 	Else
 		For r.Rooms = Each Rooms
 			ConnectAdjacentRooms(r)

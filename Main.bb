@@ -2318,6 +2318,7 @@ While IsRunning
 			
 			CanSave% = True
 			If LostHands Then CanSave = False
+			If ExplosionTimer > 0 Then CanSave = False
 			UpdateDeafPlayer()
 			UpdateEmitters()
 			MouseLook()
@@ -3468,7 +3469,6 @@ Function DrawCredits()
         NullGame(False)
         StopStream_Strict(MusicCHN)
         ShouldPlay = 21
-        MenuOpen = False
         MainMenuOpen = True
         MainMenuTab = 0
 		PrevSave = ""
@@ -7558,7 +7558,6 @@ Function DrawMenu()
 						DropSpeed = 0
 						SaveGame(SavePath + CurrSave)
 						NullGame()
-						MenuOpen = False
 						MainMenuOpen = True
 						MainMenuTab = 0
 						PrevSave = CurrSave
@@ -7571,7 +7570,6 @@ Function DrawMenu()
 			
 			If DrawButton(x, y + QuitButton*MenuScale, 390*MenuScale, 60*MenuScale, I_Loc\Menu_Quit) Then
 				NullGame()
-				MenuOpen = False
 				MainMenuOpen = True
 				MainMenuTab = 0
 				PrevSave = CurrSave
@@ -7652,44 +7650,7 @@ Function DrawMenu()
 				If (Not SelectedDifficulty\permaDeath) Then
 					If GameSaved Then
 						If DrawButton(x, y, 390*MenuScale, 60*MenuScale, I_Loc\Menu_Load) Then
-							DrawLoading(0)
-							
-							MenuOpen = False
-							LoadGame(CurrSave, True)
-							
-							MoveMouse viewport_center_x,viewport_center_y
-							SetFont Font1
-							HidePointer ()
-							
-							FlushKeys()
-							FlushMouse()
-							Playable=True
-							
-							UpdateRooms()
-							
-							For r.Rooms = Each Rooms
-								x = Abs(EntityX(Collider) - EntityX(r\obj))
-								Local z = Abs(EntityZ(Collider) - EntityZ(r\obj))
-								
-								If x < 12.0 And z < 12.0 Then
-									MapFound(Floor(EntityX(r\obj) / 8.0), Floor(EntityZ(r\obj) / 8.0)) = Max(MapFound(Floor(EntityX(r\obj) / 8.0), Floor(EntityZ(r\obj) / 8.0)), 1)
-									If x < 4.0 And z < 4.0 Then
-										If Abs(EntityY(Collider) - EntityY(r\obj)) < 1.5 Then PlayerRoom = r
-										MapFound(Floor(EntityX(r\obj) / 8.0), Floor(EntityZ(r\obj) / 8.0)) = 1
-									EndIf
-								End If
-							Next
-							
-							DrawLoading(100)
-							
-							DropSpeed=0
-							
-							UpdateWorld 0.0
-							
-							PrevTime = MilliSecs()
-							FPSfactor = 0
-							
-							ResetInput()
+							QuickLoadGame()
 							Return
 						EndIf
 					Else
@@ -7709,45 +7670,7 @@ Function DrawMenu()
 				y = y+104*MenuScale
 				If GameSaved And (Not SelectedDifficulty\permaDeath) Then
 					If DrawButton(x, y, 390*MenuScale, 60*MenuScale, I_Loc\Menu_Load) Then
-						DrawLoading(0)
-						
-						MenuOpen = False
-						LoadGame(CurrSave, True)
-						
-						MoveMouse viewport_center_x,viewport_center_y
-						SetFont Font1
-						HidePointer ()
-						
-						FlushKeys()
-						FlushMouse()
-						Playable=True
-						
-						UpdateRooms()
-						
-						For r.Rooms = Each Rooms
-							x = Abs(EntityX(Collider) - EntityX(r\obj))
-							z = Abs(EntityZ(Collider) - EntityZ(r\obj))
-							
-							If x < 12.0 And z < 12.0 Then
-								MapFound(Floor(EntityX(r\obj) / 8.0), Floor(EntityZ(r\obj) / 8.0)) = Max(MapFound(Floor(EntityX(r\obj) / 8.0), Floor(EntityZ(r\obj) / 8.0)), 1)
-								If x < 4.0 And z < 4.0 Then
-									If Abs(EntityY(Collider) - EntityY(r\obj)) < 1.5 Then PlayerRoom = r
-									MapFound(Floor(EntityX(r\obj) / 8.0), Floor(EntityZ(r\obj) / 8.0)) = 1
-								EndIf
-							End If
-						Next
-						
-						DrawLoading(100)
-						
-						DropSpeed=0
-						
-						UpdateWorld 0.0
-						
-						PrevTime = MilliSecs()
-						FPSfactor = 0
-						
-						ResetInput()
-						ExecAutoExec()
+						QuickLoadGame()
 						Return
 					EndIf
 				Else
@@ -7757,7 +7680,6 @@ Function DrawMenu()
 				EndIf
 				If DrawButton(x, y + 80*MenuScale, 390*MenuScale, 60*MenuScale, I_Loc\Menu_QuitMenu) Then
 					NullGame()
-					MenuOpen = False
 					MainMenuOpen = True
 					MainMenuTab = 0
 					PrevSave = CurrSave
@@ -8416,6 +8338,46 @@ Function LoadEntities()
 	CatchErrors("LoadEntities")
 End Function
 
+Function QuickLoadGame()
+	DrawLoading(0)
+	
+	LoadGame(CurrSave, True)
+	
+	MoveMouse viewport_center_x,viewport_center_y
+	SetFont Font1
+	HidePointer ()
+	
+	FlushKeys()
+	FlushMouse()
+	
+	UpdateRooms()
+	
+	For r.Rooms = Each Rooms
+		Local x# = Abs(EntityX(Collider) - EntityX(r\obj))
+		Local z# = Abs(EntityZ(Collider) - EntityZ(r\obj))
+		
+		If x < 12.0 And z < 12.0 Then
+			MapFound(Floor(EntityX(r\obj) / 8.0), Floor(EntityZ(r\obj) / 8.0)) = Max(MapFound(Floor(EntityX(r\obj) / 8.0), Floor(EntityZ(r\obj) / 8.0)), 1)
+			If x < 4.0 And z < 4.0 Then
+				If Abs(EntityY(Collider) - EntityY(r\obj)) < 1.5 Then PlayerRoom = r
+				MapFound(Floor(EntityX(r\obj) / 8.0), Floor(EntityZ(r\obj) / 8.0)) = 1
+			EndIf
+		End If
+	Next
+	
+	DrawLoading(100)
+	
+	DropSpeed=0
+	
+	UpdateWorld 0.0
+	
+	PrevTime = MilliSecs()
+	FPSfactor = 0
+	
+	ResetInput()
+	ExecAutoExec()
+End Function
+
 Function InitNewGame()
 	CatchErrors("Uncaught (InitNewGame)")
 	Local i%, de.Decals, d.Doors, it.Items, r.Rooms, sc.SecurityCams, e.Events
@@ -8681,12 +8643,59 @@ Function InitLoadGame()
 	CatchErrors("InitLoadGame")
 End Function
 
+Function NullGameQuick()
+	UsedConsole = False
+	If GuaranteedOmni = 2 Then UsedConsole = True Else GuaranteedOmni = False
+	If ShowMap = 2 Then UsedConsole = True Else ShowMap = False
+	
+	DebugHUD = False
+	TimeScale = 1.0
+	HideDistance = 15.0
+
+	GodMode = 0
+	NoClip = 0
+	If WireframeState Then WireFrame 0
+	WireframeState = 0
+
+	NoTarget = False
+	InfiniteStamina = False
+	IsZombie = False
+	DeafPlayer = False
+	DeafTimer = 0
+	UnableToMove = False
+	LostHands = False
+	Msg = ""
+	MsgTimer = 0
+	SelectedEnding = ""
+
+	HeartBeatVolume = 0
+
+	KillTimer = 0
+	PrevKillTimer = 0
+	FallTimer = 0
+	ExplosionTimer = 0
+
+	CameraShake = 0
+	Shake = 0
+	LightFlash = 0
+	BlurTimer = 0
+	HeadDropSpeed = 0
+
+	DropSpeed = 0
+	CurrSpeed = 0
+	RestoreSanity = True
+	Playable = True
+	MenuOpen = False
+End Function
+
 Function NullGame(playbuttonsfx%=True)
 	CatchErrors("Uncaught (NullGame)")
 	Local i%, x%, y%, lvl
 	Local itt.ItemTemplates, s.Screens, lt.LightTemplates, d.Doors, m.Materials
 	Local wp.WayPoints, twp.TempWayPoints, r.Rooms, it.Items
 	
+	NullGameQuick()
+
 	KillSounds()
 	If playbuttonsfx Then PlaySound_Strict ButtonSFX
 	
@@ -8696,11 +8705,6 @@ Function NullGame(playbuttonsfx%=True)
 	
 	If Not SpeedRunMode Then PlayTime = 0
 
-	DebugHUD = False
-	TimeScale = 1.0
-	
-	UnableToMove% = False
-	
 	QuickLoadPercent = -1
 	QuickLoad_CurrEvent = Null
 	
@@ -8708,13 +8712,9 @@ Function NullGame(playbuttonsfx%=True)
 	
 	SelectedMap = -1
 	
-	UsedConsole = False
-	
 	DoorTempID = 0
 	
 	GameSaved = 0
-	
-	HideDistance# = 15.0
 	
 	For lvl = 0 To 0
 		For x = 0 To MapWidth+1
@@ -8729,13 +8729,7 @@ Function NullGame(playbuttonsfx%=True)
 		itt\found = False
 	Next
 	
-	DropSpeed = 0
-	Shake = 0
-	CurrSpeed = 0
-	
 	DeathTimer=0
-	
-	HeartBeatVolume = 0
 	
 	StaminaEffect = 1.0
 	StaminaEffectTimer = 0
@@ -8750,22 +8744,12 @@ Function NullGame(playbuttonsfx%=True)
 		SCP1025state[i] = 0
 	Next
 	
-	SelectedEnding = ""
 	EndingTimer = 0
-	ExplosionTimer = 0
-	
-	CameraShake = 0
-	Shake = 0
-	LightFlash = 0
 	
 	user_camera_pitch = 0.0
 	mouse_y_speed_1 = 0.0
 	mouse_x_speed_1 = 0.0
 
-	GodMode = 0
-	NoClip = 0
-	WireframeState = 0
-	WireFrame 0
 	WearingGasMask = 0
 	WearingHazmat = 0
 	WearingVest = 0
@@ -8781,7 +8765,6 @@ Function NullGame(playbuttonsfx%=True)
 	
 	ForceMove = 0.0
 	ForceAngle = 0.0	
-	Playable = True
 	
 	CoffinDistance = 100
 	
@@ -8812,16 +8795,10 @@ Function NullGame(playbuttonsfx%=True)
 	
 	ShouldPlay = 0
 	
-	KillTimer = 0
-	PrevKillTimer = 0
-	FallTimer = 0
 	Stamina = 100
-	BlurTimer = 0
 	SuperMan = False
 	SuperManTimer = 0
-	LostHands = False
 	Sanity = 0
-	RestoreSanity = True
 	Crouch = False
 	CrouchState = 0.0
 	LightVolume = 0.0
@@ -8831,11 +8808,6 @@ Function NullGame(playbuttonsfx%=True)
 	PrevSecondaryLightOn# = True
 	RemoteDoorOn = True
 	SoundTransmission = False
-	
-	InfiniteStamina% = False
-	
-	Msg = ""
-	MsgTimer = 0
 	
 	OccupiedBodySlots = 0
 
@@ -8933,23 +8905,11 @@ Function NullGame(playbuttonsfx%=True)
 	
 	DeleteDevilEmitters()
 	
-	LostHands = False
-
-	NoTarget% = False
-	
 	OptionsMenu% = 0
 	QuitMSG% = 0
 	AchievementsMenu% = 0
 	
 	SFXVolume# = PrevSFXVolume
-	DeafPlayer% = False
-	DeafTimer# = 0.0
-	
-	If GuaranteedOmni <> 2 Then GuaranteedOmni = False Else UsedConsole = True
-
-	If ShowMap <> 2 Then ShowMap = False Else UsedConsole = True
-
-	IsZombie% = False
 	
 	Delete Each AchievementMsg
 	CurrAchvMSGID = 0

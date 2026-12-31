@@ -1371,7 +1371,7 @@ Function UpdateNPCs()
 					Case 4
 						;[Block]
 						; Can't save if targeting the player.
-						CanSave = n\Target<>Null
+						CanSave = CanSave And n\Target<>Null
 						
 						CurrCameraZoom = CurveValue(Max(CurrCameraZoom, (Sin(Float(MilliSecs())/20.0)+1.0) * 10.0),CurrCameraZoom,8.0)
 						
@@ -1556,7 +1556,7 @@ Function UpdateNPCs()
 						;[End Block]
 					Case 1,2,3
 						; Can't save if targeting the player.
-						CanSave = n\Target<>Null
+						CanSave = CanSave And n\Target<>Null
 
 						;[Block]
 						;If n\Sound = 0 Then

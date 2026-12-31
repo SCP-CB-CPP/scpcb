@@ -251,7 +251,6 @@ Function UpdateEvents()
 								
 								If e\room\NPC[2]\State = 1 Then e\room\RoomDoors[5]\open = True
 							Else
-								CanSave = True
 								If e\room\NPC[2]\State <> 1
 									If EntityX(Collider)<(e\room\x+1384*RoomScale) Then e\EventState = Max(e\EventState,900)
 									
@@ -6721,7 +6720,6 @@ Function UpdateEvents()
 						PrevBloodloss = 0
 						PrevSecondaryLightOn = 0.0
 						Crouch = False
-						CanSave = True
 						For i = 0 To PlayerInventory\Size-1
 							If Inventory(i) <> Null Then
 								If Inventory(i)\itemtemplate\name = "leaflet"
