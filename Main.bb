@@ -10039,7 +10039,7 @@ Function Use914(item.Items, setting%, x#, y#, z#)
 				Case SCP914_ONE_TO_ONE
 					e.Events = FindEvent("914")
 					If e <> Null Then
-						If e\room\Objects[5] <> 0 Then FreeEntity(e\room\Objects[5])
+						If e\room\Objects[5] <> 0 Then FreeEntity(e\room\Objects[5]) : e\room\Objects[5] = 0
 						e\EventStr = "pumpkin"
 					EndIf
 					RemoveItem(item)

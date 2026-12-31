@@ -152,7 +152,8 @@ Function UpdateActiveMods()
         mm\Path = LOCALIZATIONS_DIR + locale + "\"
         mm\IsLocale = True
         If FileType(mm\Path + "SFX") = 2 Then HasDubbedAudio = True
-        txt = "locale " + locale
+        If txt <> "" Then txt = txt + ", "
+        txt = txt + "locale " + locale
     EndIf
     SetErrorMsg(10, "Active mods: " + txt)
 

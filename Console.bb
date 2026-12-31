@@ -504,9 +504,13 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             Next
             CreateConsoleMsg("Cleared inventory.")
         Case "setinvsize"
-            Local newSize% = Int(Right(cmd, Len(cmd) - Instr(cmd, " ")))
+            StrTemp = Trim(Right(cmd, Len(cmd) - Instr(cmd, " ")))
+            If StrTemp = cmd Lor StrTemp = "" Then Local newSize = 10 Else newSize = Int(StrTemp)
             If newSize > MAX_INVENTORY_SLOTS Then
                 CreateConsoleMsg("Inventory size cannot exceed " + Str(MAX_INVENTORY_SLOTS), 255, 150, 0)
+                Return
+            ElseIf newSize < 0 Then
+                CreateConsoleMsg("Inventory size cannot be negative.", 255, 150, 0)
                 Return
             EndIf
             For i% = PlayerInventory\Size - 1 To newSize Step -1
