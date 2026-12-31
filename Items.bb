@@ -861,6 +861,8 @@ Function UpdateItems()
 End Function
 
 Function PickItem(item.Items)
+	If item\Picked Then RuntimeErrorExt("Trying to pick up already picked up item "+item\itemtemplate\name+".")
+
 	Select item\itemtemplate\name
 		Case "note2536"
 			If SelectedItem <> item Then
