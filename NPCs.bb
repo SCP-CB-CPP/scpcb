@@ -1754,15 +1754,18 @@ Function UpdateNPCs()
 										If PlayerRoom\Adjacent[i]\Adjacent[j]<>Null Then
 											If PlayerRoom\Adjacent[i]\Adjacent[j]<>PlayerRoom Then
 												TeleportEntity(n\Collider,PlayerRoom\Adjacent[i]\Adjacent[j]\x,0.5,PlayerRoom\Adjacent[i]\Adjacent[j]\z,n\CollRadius,True)
+												n\Idle = 0.0
 												Exit
 											EndIf
 										EndIf
 									Next
-									Exit
+									If n\Idle = 0.0 Then Exit
 								EndIf
 							Next
-							n\Idle = 0.0
-							DebugLog "SCP-049 not idle"
+							If n\Idle = 0.0 Then
+								dist  = EntityDistance(Collider, n\Collider)
+								DebugLog "SCP-049 not idle"
+							EndIf
 						EndIf
 					EndIf
 					
