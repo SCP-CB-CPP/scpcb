@@ -1820,13 +1820,13 @@ Function CreateEvent.Events(eventname$, roomname$, id%, prob# = 0.0)
 					If e2\room = r Then temp = True : Exit
 				Next
 				
-				i=i+1
 				If i >= id And temp = False Then
 					e.Events = New Events
 					e\EventName = eventname					
 					e\room = r
 					Return e
 				End If
+				i=i+1
 			EndIf
 		Next
 	Else
@@ -1875,19 +1875,19 @@ Function InitEvents()
 	;096 spawns in the first (and last) lockroom2
 	CreateEvent("lockroom096", "lockroom2", 0)
 	
-	CreateEvent("endroom106", "endroom", Rand(0,1))
+	CreateEvent("endroom106", "endroom", 0)
 	
 	CreateEvent("room2poffices2", "room2poffices2", 0)
 	
 	CreateEvent("room2fan", "room2_2", 0, 1.0)
 	
 	CreateEvent("room2elevator2", "room2elevator", 0)
-	CreateEvent("room2elevator", "room2elevator", Rand(1,2))
+	CreateEvent("room2elevator", "room2elevator", Rand(0,1))
 	
 	CreateEvent("room3storage", "room3storage", 0, 0)
 	
 	CreateEvent("tunnel2smoke", "tunnel2", 0, 0.2)
-	CreateEvent("tunnel2", "tunnel2", Rand(0,2), 0)
+	CreateEvent("tunnel2", "tunnel2", Rand(-1,1), 0)
 	CreateEvent("tunnel2", "tunnel2", 0, (0.2*SelectedDifficulty\aggressiveNPCs))
 	
 	;173 appears in half of the "room2doors" -rooms
@@ -1901,7 +1901,7 @@ Function InitEvents()
 	CreateEvent("room2cafeteria", "room2cafeteria", 0)	
 	
 	CreateEvent("room3pitduck", "room3pit", 0)
-	CreateEvent("room3pit1048", "room3pit", 1)
+	CreateEvent("room3pit1048", "room3pit", 0)
 	
 	;the event that causes the door to open by itself in room2offices3
 	CreateEvent("room2offices3", "room2offices3", 0, 1.0)	
@@ -1919,9 +1919,9 @@ Function InitEvents()
 	If Rand(5)<5 Then 
 		Select Rand(3)
 			Case 1
-				CreateEvent("682roar", "tunnel", Rand(0,2), 0)	
+				CreateEvent("682roar", "tunnel", Rand(-1,1), 0)	
 			Case 2
-				CreateEvent("682roar", "room3pit", Rand(0,2), 0)		
+				CreateEvent("682roar", "room3pit", Rand(-1,1), 0)		
 			Case 3
 				;CreateEvent("682roar", "room2offices", 0, 0)
 				CreateEvent("682roar", "room2z3", 0, 0)
@@ -1947,13 +1947,13 @@ Function InitEvents()
 	CreateEvent("room3door", "room3tunnel", 0, 0.1)	
 	
 	If Rand(2)=1 Then
-		CreateEvent("106victim", "room3", Rand(1,2))
-		CreateEvent("106sinkhole", "room3_2", Rand(2,3))
+		CreateEvent("106victim", "room3", Rand(0,1))
+		CreateEvent("106sinkhole", "room3_2", Rand(1,2))
 	Else
-		CreateEvent("106victim", "room3_2", Rand(1,2))
-		CreateEvent("106sinkhole", "room3", Rand(2,3))
+		CreateEvent("106victim", "room3_2", Rand(0,1))
+		CreateEvent("106sinkhole", "room3", Rand(1,2))
 	EndIf
-	CreateEvent("106sinkhole", "room4", Rand(1,2))
+	CreateEvent("106sinkhole", "room4", Rand(0,1))
 	
 	CreateEvent("room079", "room079", 0, 0)	
 	
@@ -1972,9 +1972,9 @@ Function InitEvents()
 	CreateEvent("914", "914", 0, 0)
 	
 	CreateEvent("buttghost", "room2toilets", 0, 0)
-	CreateEvent("toiletguard", "room2toilets", 1, 0)
+	CreateEvent("toiletguard", "room2toilets", 0, 0)
 	
-	CreateEvent("room2pipes106", "room2pipes", Rand(0, 3)) 
+	CreateEvent("room2pipes106", "room2pipes", Rand(-1, 2)) 
 	
 	CreateEvent("room2pit", "room2pit", 0, 0.4 + (0.4*SelectedDifficulty\aggressiveNPCs))
 	
@@ -2011,7 +2011,7 @@ Function InitEvents()
 	CreateEvent("room2shaft","room2shaft",0)
 	CreateEvent("room1lifts","room1lifts",0)
 	
-	CreateEvent("room2gw_b","room2gw_b",Rand(0,1))
+	CreateEvent("room2gw_b","room2gw_b",0)
 	
 	CreateEvent("096spawn","room4pit",0,0.6+(0.2*SelectedDifficulty\aggressiveNPCs))
 	CreateEvent("096spawn","room3pit",0,0.6+(0.2*SelectedDifficulty\aggressiveNPCs))
