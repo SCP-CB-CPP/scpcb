@@ -1,6 +1,5 @@
 Global BurntNote%
 
-Global ItemAmount%
 Global PlayerInventory.Inventories = New Inventories
 PlayerInventory\Size = 10
 Function Inventory.Items(n%)
@@ -458,7 +457,6 @@ Function RemoveItem(i.Items, inGame%=True, recurseInventory%=True)
 			If Inventory(n) = i
 				DebugLog "Removed "+i\itemtemplate\name+" from slot "+n
 				SetInventory(n, Null)
-				ItemAmount = ItemAmount-1
 				Exit
 			EndIf
 		Next
@@ -1059,8 +1057,6 @@ Function PickItem(item.Items)
 					Next
 				EndIf
 
-				ItemAmount = ItemAmount + 1
-				
 				SetInventory(n, item)
 				HideEntity(item\collider)
 				Exit
@@ -1278,6 +1274,14 @@ Function FindItemByGroup.Items(group$)
 		If (Not it\Picked) And it\itemtemplate\group = group Then Return it
 	Next
 	Return Null
+End Function
+
+Function CountItems%(inv.Inventories)
+	Local count% = 0
+	For i%=0 To inv\Size-1
+		If inv\Items[i] <> Null Then count = count + 1
+	Next
+	Return count
 End Function
 
 Function PlayerHasItem%(name$)

@@ -6128,7 +6128,6 @@ Function DrawInventory(inv.Inventories)
 
 	Local MouseSlot% = 66
 	Local closedInv% = False
-	ItemAmount = 0
 	For  n% = 0 To inv\Size - 1
 		Local isMouseOn% = False
 		If ScaledMouseX() > x And ScaledMouseX() < x + width Then
@@ -6239,8 +6238,6 @@ Function DrawInventory(inv.Inventories)
 					EndIf
 				EndIf
 			EndIf
-			
-			ItemAmount=ItemAmount+1
 		Else
 			If isMouseOn And MouseHit1 Then
 				For z% = 0 To inv\Size - 1
@@ -8479,7 +8476,6 @@ Function InitNewGame()
 			SetInventory(0, it)
 			HideEntity(it\collider)
 			EntityParent(it\collider, 0)
-			ItemAmount = ItemAmount + 1
 			it = CreateItem("doc173", 1, 1, 1)
 			it\Picked = True
 			it\Dropped = -1
@@ -8487,7 +8483,6 @@ Function InitNewGame()
 			SetInventory(1, it)
 			HideEntity(it\collider)
 			EntityParent(it\collider, 0)
-			ItemAmount = ItemAmount + 1
 		ElseIf (r\RoomTemplate\Name = "173" And IntroEnabled) Then
 			PositionEntity (Collider, EntityX(r\obj), 1.0, EntityZ(r\obj))
 			PlayerRoom = r

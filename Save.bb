@@ -1150,7 +1150,6 @@ Function LoadGame(file$, isQuick%)
 		nt = ReadByte(f)
 		If nt < 66
 			SetInventory(nt, it)
-			ItemAmount = ItemAmount + 1
 		EndIf
 		
 		If it\itemtemplate\isAnim<>0 Then

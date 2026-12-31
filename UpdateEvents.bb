@@ -4104,7 +4104,7 @@ Function UpdateEvents()
 								DrawHandIcon = True
 								
 								If MouseHit1 Then
-									If ItemAmount >= PlayerInventory\Size Then
+									If CountItems(PlayerInventory) >= PlayerInventory\Size Then
 										Msg = I_Loc\MessageItem_Full
 										MsgTimer = 70 * 5
 									Else
