@@ -1084,6 +1084,12 @@ Function SliceOffHands()
 End Function
 
 Function DropItem(item.Items,playdropsound%=True)
+	If DropItem\Subscribers > 0 Then
+		PrepareFunction(1)
+		SetArgObj(0, &item)
+		If CallHook(DropItem) Then Return
+	EndIf
+
 	If WearingHazmat > 0 Then
 		Msg = I_Loc\MessageItem_HazmatNodrop
 		MsgTimer = 70*5
@@ -1120,12 +1126,6 @@ Function DropItem(item.Items,playdropsound%=True)
 				Exit
 			EndIf
 		Next
-	EndIf
-
-	If DropItem\Subscribers > 0 Then
-		PrepareFunction(1)
-		SetArgObj(0, &item)
-		If CallHook(DropItem) Then item\Picked = False : Return
 	EndIf
 
 	If item\Picked = 2 Then
