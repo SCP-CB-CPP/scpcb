@@ -32,7 +32,7 @@ Function SaveGame(file$)
 	WriteFloat f, user_camera_pitch
 	WriteFloat f, EntityYaw(Collider)
 
-	WriteString f, VersionNumber
+	WriteString f, CompatibleVersion
 	
 	WriteFloat f, BlinkTimer
 	WriteFloat f, BlinkEffect
@@ -1153,7 +1153,14 @@ Function LoadGame(file$, isQuick%)
 		EndIf
 		
 		If it\itemtemplate\isAnim<>0 Then
-			SetAnimTime it\model,ReadFloat(f)
+			; These items were not animated in v1.3.12.7.
+			If it\itemtemplate\name = "scp330" And CompareVersions(version, "1.3.12.7") <= 0 Then
+				SetAnimTime it\model,it\state + 1
+			ElseIf it\itemtemplate\name = "pumpkin" And CompareVersions(version, "1.3.12.7") <= 0 Then
+				; Keep anim time at 0
+			Else
+				SetAnimTime it\model,ReadFloat(f)
+			EndIf
 		EndIf
 		
 		Local invSize% = ReadByte(f)

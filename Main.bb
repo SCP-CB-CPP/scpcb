@@ -1,5 +1,7 @@
 Const VersionNumber$ = "1.3.12.9.1"
-Const OldestSupportedVersion$ = "1.3.12.7.1"
+; Only bump if anything changes about the save format, allows limited forward compatibility.
+Const CompatibleVersion$ = "1.3.12.9.1"
+Const OldestSupportedVersion$ = "1.3.12.7"
 
 InitErrorMsgs(11, True)
 SetErrorMsg(0, "An error occured in SCP - Containment Breach v" + VersionNumber)
@@ -10745,7 +10747,7 @@ Function CompareVersions%(v1$, v2$)
 End Function
 
 Function IsSaveVersionCompatible(version$)
-	Return CompareVersions(version, OldestSupportedVersion) >= 0 And CompareVersions(version, VersionNumber) <= 0
+	Return CompareVersions(version, OldestSupportedVersion) >= 0 And CompareVersions(version, CompatibleVersion) <= 0
 End Function
 
 ;--------------------------------------- math -------------------------------------------------------
