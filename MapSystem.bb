@@ -1754,7 +1754,6 @@ Type Rooms
 	Field LightHidden%[MaxRoomLights]
 	Field LightFlicker%[MaxRoomLights]
 	Field FirstTriggerbox.Triggerboxes
-	Field MaxWayPointY#
 	Field LightR#[MaxRoomLights],LightG#[MaxRoomLights],LightB#[MaxRoomLights]
 	Field LightCone%[MaxRoomLights]
 	Field LightConeSpark%[MaxRoomLights]
@@ -6041,42 +6040,27 @@ Function InitWayPoints(loadingstart,loadingcount#)
 		
 		w2.WayPoints = After(w)
 		
-		Local canCreateWayPoint% = False
-		
 		While (w2<>Null)
-			
-			If (w\room=w2\room Or w\door<>Null Or w2\door<>Null)
-				
-				dist# = EntityDistance(w\obj, w2\obj);;Sqr(x*x+y*y+z*z)
-				
-				If w\room\MaxWayPointY# = 0.0 Or w2\room\MaxWayPointY# = 0.0
-					canCreateWayPoint = True
-				Else
-					If Abs(EntityY(w\obj)-EntityY(w2\obj))<=w\room\MaxWayPointY
-						canCreateWayPoint = True
-					EndIf
-				EndIf
-				
+			If (w\room=w2\room Lor w\door<>Null Lor w2\door<>Null)
+				dist# = EntityDistance(w\obj, w2\obj)
 				If dist < 7.0 Then
-					If canCreateWayPoint
-						If EntityVisible(w\obj, w2\obj) Then;e=w2\obj Then 
-							For i = 0 To 4
-								If w\connected[i] = Null Then
-									w\connected[i] = w2.WayPoints 
-									w\dist[i] = dist
-									Exit
-								EndIf
-							Next
-							
-							For n = 0 To 4
-								If w2\connected[n] = Null Then 
-									w2\connected[n] = w.WayPoints 
-									w2\dist[n] = dist
-									Exit
-								EndIf					
-							Next
-						EndIf
-					EndIf	
+					If EntityVisible(w\obj, w2\obj) Then
+						For i = 0 To 4
+							If w\connected[i] = Null Then
+								w\connected[i] = w2.WayPoints 
+								w\dist[i] = dist
+								Exit
+							EndIf
+						Next
+						
+						For n = 0 To 4
+							If w2\connected[n] = Null Then 
+								w2\connected[n] = w.WayPoints 
+								w2\dist[n] = dist
+								Exit
+							EndIf					
+						Next
+					EndIf
 				EndIf
 			EndIf
 			w2 = After(w2)
