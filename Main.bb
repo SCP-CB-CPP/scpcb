@@ -369,6 +369,7 @@ Function UpdateHUDOffsets()
 End Function
 
 Const HIT_MAP% = 1, HIT_PLAYER% = 2, HIT_ITEM% = 3, HIT_APACHE% = 4, HIT_DEAD% = 6
+Const HIT_MTF% = 5, HIT_UNPUSHABLE% = 7 ; Unpushable NPCs
 SeedRnd MilliSecs()
 
 ;[End block]
@@ -2047,6 +2048,16 @@ Collisions HIT_PLAYER, HIT_PLAYER, 1, 3
 Collisions HIT_ITEM, HIT_MAP, 2, 2
 Collisions HIT_APACHE, HIT_APACHE, 1, 2
 Collisions HIT_DEAD, HIT_MAP, 2, 2
+
+Collisions HIT_UNPUSHABLE, HIT_MAP, 2, 2
+Collisions HIT_UNPUSHABLE, HIT_PLAYER, 1, 3
+Collisions HIT_PLAYER, HIT_UNPUSHABLE, 1, 3
+Collisions HIT_UNPUSHABLE, HIT_UNPUSHABLE, 1, 3
+
+Collisions HIT_MTF, HIT_MAP, 2, 2
+Collisions HIT_MTF, HIT_PLAYER, 1, 3
+Collisions HIT_PLAYER, HIT_MTF, 1, 3
+Collisions HIT_MTF, HIT_MTF, 1, 3
 
 DrawLoading(90, True)
 
