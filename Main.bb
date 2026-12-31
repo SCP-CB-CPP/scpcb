@@ -5951,7 +5951,7 @@ Function DrawGUI()
 						EndIf
 					EndIf
 
-					MusicBoxSpinProgress = (MusicBoxSpinProgress + FPSfactor / 5 * MusicBoxPitch * (1 - (SelectedItem\State And 2)) * (1 + (MusicBoxPitch > 1) * (MusicBoxPitch - 1))) Mod 14
+					MusicBoxSpinProgress = (MusicBoxSpinProgress + FPSfactor / 5 * MusicBoxPitch * (1 - (SelectedItem\State And 2)) * Sqr(1 + (MusicBoxPitch > 1) * (MusicBoxPitch - 1))) Mod 14
 					While MusicBoxSpinProgress < 0
 						MusicBoxSpinProgress = MusicBoxSpinProgress + 14
 					Wend

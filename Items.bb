@@ -806,7 +806,7 @@ Function UpdateItems()
 				; Mask 4: Infinite playback (fine)
 				; Mask 8: Sped-up playback (very fine)
 				If (i\state And 8) <> 0 Then
-					i\state2 = Max(1, (Sqr(i\state2) + FPSfactor / 3500) ^ 2)
+					i\state2 = Max(1, (Sqr(i\state2) + FPSfactor / 3000) ^ 2)
 					If i\state2 > 3 And Rand(Max(1, (7000 - (i\state2 - 3) * 7000) / FPSfactor)) = 1 Then
 						Local snd% = LoadTempSound("SFX\General\Glassbreak.ogg")
 						Local d.Decals
@@ -858,15 +858,15 @@ Function UpdateItems()
 				EndIf
 				If SelectedItem = Null Lor SelectedItem\itemtemplate\name <> "musicbox" Then MusicBoxPitch = 0 : MusicBoxHandleAngle = MusicBoxNextKey * 120
 				If i = SelectedItem Then ; Managed by SelectedItem update.
-				Else If i <> SelectedItem And (i\state And 4) <> 0 And (i\Picked = 0 Lor (i\state And 8) <> 0) Then
+				Else If i <> SelectedItem And (i\state And 4) <> 0 Then
 					SetAnimTime(i\model, 5 + ((118 + AnimTime(i\model) - 5 + (1 - (i\state And 2)) * FPSfactor / 4 * (1 + ((i\state And 8) <> 0) * (i\state2 ^ 2 - 1))) Mod 59))
 					ResumeChannel(i\SoundChn)
 					If MusicBoxSFX = 0 Then
 						MusicBoxSFX = LoadSound_Strict("SFX\Christmas\musicbox.ogg")
 					EndIf
 					i\SoundChn = LoopSound2(MusicBoxSFX, i\SoundChn, Camera, i\collider, 4)
+					If i\Picked Then ChannelPan(i\SoundChn, 0) : ChannelVolume(i\SoundChn, SFXVolume * 0.8)
 					If i\state And 8 Then
-						If i\Picked Then ChannelPan(i\SoundChn, 0) : ChannelVolume(i\SoundChn, SFXVolume)
 						ChannelPitch(i\SoundChn, i\state2 * MusicBoxDefaultPitch)
 					Else
 						ChannelPitch(i\SoundChn, MusicBoxDefaultPitch)
