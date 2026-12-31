@@ -1252,6 +1252,8 @@ Function LoadGame(file$, isQuick%)
 	
 	CloseFile f
 
+	If CompareVersions(version, "1.3.12.9") < 0 Then EquipItems()
+
 	If Collider <> 0 Then
 		If PlayerRoom<>Null Then
 			ShowEntity PlayerRoom\obj
@@ -1353,6 +1355,78 @@ Function LoadGame(file$, isQuick%)
 	EndIf
 
 	CatchErrors("LoadGame"+isQuick)
+End Function
+
+Function EquipItems()
+	Select WearingGasMask
+		Case 1
+			EquipItemWithName("gasmask")
+		Case 2
+			EquipItemWithName("supergasmask")
+		Case 3
+			EquipItemWithName("gasmask3")
+	End Select
+
+	Select WearingVest
+		Case 1
+			EquipItemWithName("vest")
+		Case 2
+			EquipItemWithName("finevest")
+		Case 3
+			EquipItemWithName("veryfinevest")
+	End Select
+
+	Select WearingHazmat
+		Case 1
+			EquipItemWithName("hazmatsuit")
+		Case 2
+			EquipItemWithName("hazmatsuit2")
+		Case 3
+			EquipItemWithName("hazmatsuit3")
+	End Select
+
+	For i% = 0 To PlayerInventory\Size-1
+		If Inventory(i) <> Null And Inventory(i)\ItemTemplate\Name = "pumpkin" And AnimTime(Inventory(i)\model) = (WearingPumpkin - 1) * 2 Then
+			EquipItem(Inventory(i))
+			Exit
+		EndIf
+	Next
+
+	Select WearingNightVision
+		Case 1
+			EquipItemWithName("nvgoggles")
+		Case 2
+			EquipItemWithName("supernv")
+		Case 3
+			EquipItemWithName("finenvgoggles")
+	End Select
+
+	Select Wearing1499
+		Case 1
+			EquipItemWithName("scp1499")
+		Case 2
+			EquipItemWithName("super1499")
+	End Select
+
+	If Wearing714 Then EquipItemWithName("scp714")
+
+	If I_427\Using Then
+		For i% = 0 To PlayerInventory\Size-1
+			If Inventory(i) <> Null And Inventory(i)\ItemTemplate\Name = "scp427" Then
+				Inventory(i)\picked = 2
+				Exit
+			EndIf
+		Next
+	EndIf
+End Function
+
+Function EquipItemWithName(name$)
+	For i% = 0 To PlayerInventory\Size-1
+		If Inventory(i) <> Null And Inventory(i)\ItemTemplate\Name = name Then
+			EquipItem(Inventory(i))
+			Return
+		EndIf
+	Next
 End Function
 
 Function LoadSaveGames()
