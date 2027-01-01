@@ -257,7 +257,6 @@ Function UpdateEvents()
 								
 								If e\room\NPC[2]\State = 1 Then e\room\RoomDoors[5]\open = True
 							Else
-								CanSave = True
 								If e\room\NPC[2]\State <> 1
 									If EntityX(Collider)<(e\room\x+1384*RoomScale) Then e\EventState = Max(e\EventState,900)
 									
@@ -4111,7 +4110,7 @@ Function UpdateEvents()
 								DrawHandIcon = True
 								
 								If MouseHit1 Then
-									If ItemAmount >= PlayerInventory\Size Then
+									If CountItems(PlayerInventory) >= PlayerInventory\Size Then
 										Msg = I_Loc\MessageItem_Full
 										MsgTimer = 70 * 5
 									Else
@@ -6727,7 +6726,6 @@ Function UpdateEvents()
 						PrevBloodloss = 0
 						PrevSecondaryLightOn = 0.0
 						Crouch = False
-						CanSave = True
 						For i = 0 To PlayerInventory\Size-1
 							If Inventory(i) <> Null Then
 								If Inventory(i)\itemtemplate\name = "leaflet"
@@ -7465,7 +7463,7 @@ Function UpdateEvents()
 									e\EventStr = "duck"
 								EndIf
 						End Select
-					Else If e\EventStr = "duck_played" Then
+					Else If e\EventStr = "duck_played" Lor e\EventStr = "duck" Then
 						e\Room\Objects[4] = LoadMesh_Strict("GFX\npcs\duck_low_res.b3d")
 						ScaleEntity(e\Room\Objects[4], 0.07, 0.07, 0.07)
 						If IsBirthday Then

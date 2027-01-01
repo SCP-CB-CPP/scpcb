@@ -134,13 +134,6 @@ Function UpdateActiveMods()
     Local mm.ActiveMods
     Local locale$ = GetCLIString("locale", GetOptionString("general", "locale"))
     If locale = "" And SteamActive Then locale = Steam_GetGameLanguage()
-    If locale <> "" And FileType(LOCALIZATIONS_DIR + locale) = 2 Then
-        mm = New ActiveMods
-        mm\Path = LOCALIZATIONS_DIR + locale + "\"
-        mm\IsLocale = True
-        If FileType(mm\Path + "SFX") = 2 Then HasDubbedAudio = True
-        txt = "locale " + locale
-    EndIf
     For m.Mods = Each Mods
         If m\IsActive Then
             If locale <> "" And FileType(m\Path + LOCALIZATIONS_DIR + locale) = 2 Then
@@ -158,6 +151,14 @@ Function UpdateActiveMods()
             ActiveModCount = ActiveModCount + 1
         EndIf
     Next
+    If locale <> "" And FileType(LOCALIZATIONS_DIR + locale) = 2 Then
+        mm = New ActiveMods
+        mm\Path = LOCALIZATIONS_DIR + locale + "\"
+        mm\IsLocale = True
+        If FileType(mm\Path + "SFX") = 2 Then HasDubbedAudio = True
+        If txt <> "" Then txt = txt + ", "
+        txt = txt + "locale " + locale
+    EndIf
     SetErrorMsg(10, "Active mods: " + txt)
 
     UsesDubbedAudio = HasDubbedAudio And DubbedAudio

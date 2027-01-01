@@ -423,7 +423,7 @@ Function CreateNPC.NPCs(NPCtype%, x#, y#, z#)
 			;n\NVName = "SCP-939-"+i
 			Local amount939% = 0
 			For n2.NPCs = Each NPCs
-				If (n\NPCtype = n2\NPCtype) And (n<>n2)
+				If (n\NPCtype = n2\NPCtype) And (n<>n2) And n2\TextureID = 0
 					amount939% = amount939% + 1
 				EndIf
 			Next
@@ -1228,7 +1228,7 @@ Function UpdateNPCs()
 											PlaySound_Strict(HorrorSFX(5))											
 											If isInPd Then
 												DeathMSG = I_Loc\DeathMessage_106Pd
-												KillFallAwayFrom(n)
+												KillFallAwayFrom(n\Collider)
 											Else
 												PlaySound_Strict(OldManSFX(3))
 												FallTimer = Min(-1, FallTimer)
@@ -1396,7 +1396,7 @@ Function UpdateNPCs()
 					Case 4
 						;[Block]
 						; Can't save if targeting the player.
-						CanSave = n\Target<>Null
+						CanSave = CanSave And n\Target<>Null
 						
 						CurrCameraZoom = CurveValue(Max(CurrCameraZoom, (Sin(Float(MilliSecs())/20.0)+1.0) * 10.0),CurrCameraZoom,8.0)
 						
@@ -1581,7 +1581,7 @@ Function UpdateNPCs()
 						;[End Block]
 					Case 1,2,3
 						; Can't save if targeting the player.
-						CanSave = n\Target<>Null
+						CanSave = CanSave And n\Target<>Null
 
 						;[Block]
 						;If n\Sound = 0 Then
@@ -3717,7 +3717,7 @@ Function UpdateNPCs()
 
                                     ;Animate2(n\obj, AnimTime(n\obj), 451,493, 0.5, False)
                                     If (prevFrame < 461 And n\Frame=>461) Then
-                                        If KillTimer => 0 Then KillFallAwayFrom(n)
+                                        If KillTimer => 0 Then KillFallAwayFrom(n\Collider)
                                         PlaySound_Strict(n\Sound)
                                     EndIf
                                     If (prevFrame < 476 And n\Frame=>476) Then PlaySound_Strict(n\Sound2)
@@ -3894,7 +3894,7 @@ Function UpdateNPCs()
 										Else
 											DeathMSG=I_Loc\DeathMessage_939
 										EndIf 
-										KillFallAwayFrom(n)
+										KillFallAwayFrom(n\Collider)
 										If (Not GodMode) Then n\State = 5
 									EndIf								
 								Else
@@ -4968,7 +4968,7 @@ Function UpdateNPCs()
 										Injuries = Injuries + Rnd(0.75,1.5)
 										PlaySound2(LoadTempSound("SFX\General\Slash"+Rand(1,2)+".ogg"), Camera, n\Collider)
 										If Injuries > 10.0
-											KillFallAwayFrom(n)
+											KillFallAwayFrom(n\Collider)
 											If PlayerRoom\RoomTemplate\Name$ = "dimension1499"
 												DeathMSG = I_Loc\DeathMessage_14991Dimension
 											Else
@@ -4989,7 +4989,7 @@ Function UpdateNPCs()
 										Injuries = Injuries + Rnd(0.75,1.5)
 										PlaySound2(LoadTempSound("SFX\General\Slash"+Rand(1,2)+".ogg"), Camera, n\Collider)
 										If Injuries > 10.0
-											KillFallAwayFrom(n)
+											KillFallAwayFrom(n\Collider)
 											If PlayerRoom\RoomTemplate\Name$ = "dimension1499"
 												DeathMSG = I_Loc\DeathMessage_14991Dimension
 											Else
@@ -5227,11 +5227,11 @@ Function UpdateNPCs()
 			Case NPCtype2536
 				;[Block]
 				Select n\State
-					Case -1
+					Case -1, -2
 						If n\State3 = 0 And Playable And InFacility<>0 And BlinkTimer <= -5 And (Not NoTarget) Then
 							n\State3 = 1
 							; Reaches max chance in 15 minutes
-							If Rand(Max(50, 500 - n\State2)) = 1 And PlayerRoom\RoomTemplate\Name <> "room2storage" And PlayerRoom\RoomTemplate\Name <> "173" Then
+							If (n\State = -2 Lor Rand(Max(50, 500 - n\State2)) = 1) And PlayerRoom\RoomTemplate\Name <> "room2storage" And PlayerRoom\RoomTemplate\Name <> "173" Then
 								closestDist# = INFINITY
 								Local closest.WayPoints = Null
 								For w.WayPoints = Each WayPoints
@@ -5258,6 +5258,8 @@ Function UpdateNPCs()
 										MoveEntity(n\Collider, 0, 0, closestDist - 1)
 									EndIf
 									n\State = 0
+								Else
+									n\State = -2
 								EndIf
 							EndIf
 						Else If n\State3 = 1 And BlinkTimer > 0 Then
@@ -5274,7 +5276,7 @@ Function UpdateNPCs()
 						EndIf
 
 						If n\Reload / RoomScale < 0.6 Then
-							n\State = -1
+							n\State = -2
 						Else
 							LightVolume = -1.25
 							PointEntity(n\Collider, Collider)
@@ -8188,9 +8190,9 @@ Function UpgradeNPC914(n.NPCs, setting%, x#, y#, z#)
 	End Select
 End Function
 
-Function KillFallAwayFrom(n.NPCs)
+Function KillFallAwayFrom(coll%)
 	Kill()
-	If Abs(DeltaYaw(Camera, n\Collider)) <= 90.0 Then KillAnim = 0 Else KillAnim = 1
+	If Abs(DeltaYaw(Camera, coll)) <= 90.0 Then KillAnim = 0 Else KillAnim = 1
 End Function
 
 Function PlayRunFootstep(n.NPCs, f.Footsteps, range# = 10, volume# = 1)

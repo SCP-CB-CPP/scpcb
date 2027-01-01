@@ -103,7 +103,7 @@ Function ParseIniMove%(state.ParsingStates)
     
     If ch = ASCII_OPEN_BRACKET Then
         state\Section = Trim(Mid(l, 2, Len(l) - 2))
-        If state\Section = "" Then RuntimeErrorExt("Empty section name.")
+        If state\Section = "" Then RuntimeErrorExt("Empty section name in file " + state\Path + ".")
         state\State = PARSE_SECTION
         Return True
     End If

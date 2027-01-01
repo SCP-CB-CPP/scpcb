@@ -166,6 +166,7 @@ Type LocalizationTable
     Field LoadGame_Delete$
     Field LoadGame_DeleteConfirm$
     Field LoadGame_Nosaved$
+    Field LoadGame_Version$
     Field NewGame_Name$
     Field NewGame_Enableintro$
     Field NewGame_Start$
@@ -446,6 +447,7 @@ Type LocalizationTable
     Field DeathMessage_KillbatOutside$
     Field DeathMessage_Suicide$[4]
     Field DeathMessage_Gassed$
+    Field DeathMessage_Musicbox$
     Field Cup_Of$
     Field Cup_OfPrefix$[2]
     Field Cup_Coffee$
@@ -677,6 +679,7 @@ Function LoadLocalization(loc.LocalizationTable, file$)
                     Case "delete" If loc\LoadGame_Delete = "" Then loc\LoadGame_Delete = parse\Value
                     Case "delete.confirm" If loc\LoadGame_DeleteConfirm = "" Then loc\LoadGame_DeleteConfirm = parse\Value
                     Case "nosaved" If loc\LoadGame_Nosaved = "" Then loc\LoadGame_Nosaved = parse\Value
+                    Case "version" If loc\LoadGame_Version = "" Then loc\LoadGame_Version = parse\Value
                 End Select
             Case "New Game"
                 Select parse\Key
@@ -1016,6 +1019,7 @@ Function LoadLocalization(loc.LocalizationTable, file$)
                     Case "suicide_3" If loc\DeathMessage_Suicide[3] = "" Then loc\DeathMessage_Suicide[3] = parse\Value
                     Case "suicide_4" If loc\DeathMessage_Suicide[4] = "" Then loc\DeathMessage_Suicide[4] = parse\Value
                     Case "gassed" If loc\DeathMessage_Gassed = "" Then loc\DeathMessage_Gassed = parse\Value
+                    Case "musicbox" If loc\DeathMessage_Musicbox = "" Then loc\DeathMessage_Musicbox = parse\Value
                 End Select
             Case "Cup"
                 Select parse\Key

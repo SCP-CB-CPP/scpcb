@@ -65,6 +65,8 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                     CreateConsoleMsg("- spawnitem [item name]")
                     CreateConsoleMsg("- itemlist")
                     CreateConsoleMsg("- spawncup [drink name]")
+                    CreateConsoleMsg("- setinvsize [size]")
+                    CreateConsoleMsg("- clearinv")
                     CreateConsoleMsg("******************************")
                     CreateConsoleMsg("Use "+Chr(34)+"help 2/3"+Chr(34)+" to find more commands.")
                     CreateConsoleMsg("Use "+Chr(34)+"help [command name]"+Chr(34)+" to get more information about a command.")
@@ -163,6 +165,13 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
                     CreateConsoleMsg("HELP - itemlist")
                     CreateConsoleMsg("******************************")
                     CreateConsoleMsg("Lists all currently loaded item templates.")
+                    CreateConsoleMsg("******************************")
+                Case "setinvsize"
+                    CreateConsoleMsg("HELP - setinvsize")
+                    CreateConsoleMsg("******************************")
+                    CreateConsoleMsg("Sets the player's inventory size.")
+                    CreateConsoleMsg("The maximum number of inventory slots is "+ MAX_INVENTORY_SLOTS + ".")
+                    CreateConsoleMsg("Example: setinvsize 20")
                     CreateConsoleMsg("******************************")
                 Case "spawn"
                     CreateConsoleMsg("HELP - spawn")
@@ -501,9 +510,13 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             Next
             CreateConsoleMsg("Cleared inventory.")
         Case "setinvsize"
-            Local newSize% = Int(Right(cmd, Len(cmd) - Instr(cmd, " ")))
+            StrTemp = Trim(Right(cmd, Len(cmd) - Instr(cmd, " ")))
+            If StrTemp = cmd Lor StrTemp = "" Then Local newSize = 10 Else newSize = Int(StrTemp)
             If newSize > MAX_INVENTORY_SLOTS Then
                 CreateConsoleMsg("Inventory size cannot exceed " + Str(MAX_INVENTORY_SLOTS), 255, 150, 0)
+                Return
+            ElseIf newSize < 0 Then
+                CreateConsoleMsg("Inventory size cannot be negative.", 255, 150, 0)
                 Return
             EndIf
             For i% = PlayerInventory\Size - 1 To newSize Step -1
@@ -703,6 +716,8 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             
             GodMode = 0
             NoClip = 0
+
+            Stamina = 100
             
             ShowEntity Collider
             TranslateEntity Collider, 0, 1.5, 0
@@ -1232,6 +1247,7 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
         
             UsedConsole = prevUsedConsole
         Case "execcfg"
+            UsedConsole = prevUsedConsole
             Local file$ = Right(cmd, Len(cmd) - Instr(cmd, " "))
             If ExecuteCfg(file) Lor ExecuteCfg(DataDir + file) Lor ExecuteCfg(DataDir + "cfg\" + file) Lor ExecuteCfg(file + ".cfg") Lor ExecuteCfg(DataDir +  file + ".cfg") Lor ExecuteCfg(DataDir + "cfg\" + file + ".cfg") Then
                 CreateConsoleMsg("Executed configuration file.")
