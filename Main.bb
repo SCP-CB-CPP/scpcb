@@ -2371,7 +2371,7 @@ While IsRunning
 			ProcessBindings()
 		EndIf
 		
-		If InfiniteStamina% Then Stamina = Min(100, Stamina + (100.0-Stamina)*0.01*FPSfactor)
+		If InfiniteStamina% And KillTimer >= 0 Then Stamina = Min(100, Stamina + (100.0-Stamina)*0.01*FPSfactor)
 		
 		CatchErrors("Uncaught (UpdateWorld)")
 		If FPSfactor=0
@@ -3517,12 +3517,14 @@ Function MovePlayer()
 	ElseIf DeathTimer < 0 
 		Kill()
 	EndIf
-	
-	If CurrSpeed > 0 Then
-        Stamina = Min(Stamina + 0.15 * FPSfactor/1.25, 100.0)
-    Else
-        Stamina = Min(Stamina + 0.15 * FPSfactor*1.25, 100.0)
-    EndIf
+
+	If KillTimer >= 0 Then
+	    If CurrSpeed > 0 Then
+            Stamina = Min(Stamina + 0.15 * FPSfactor/1.25, 100.0)
+        Else
+            Stamina = Min(Stamina + 0.15 * FPSfactor*1.25, 100.0)
+        EndIf
+	EndIf
 	
 	If StaminaEffectTimer > 0 Then
 		StaminaEffectTimer = StaminaEffectTimer - (FPSfactor/70)
@@ -3533,7 +3535,7 @@ Function MovePlayer()
 	Local temp#
 	
 	If PlayerRoom\RoomTemplate\Name<>"pocketdimension" Then 
-		If KeyDown(KEY_SPRINT) And (Not Crouch) Then
+		If KeyDown(KEY_SPRINT) And (Not Crouch) And KillTimer >= 0 Then
 			If Stamina < 5 Then
 				temp = 0
 				If WearingGasMask>0 Or Wearing1499>0 Then temp=1
@@ -3565,7 +3567,7 @@ Function MovePlayer()
 		EndIf
 	Next
 	
-	If Wearing714 Then
+	If Wearing714 And KillTimer >= 0 Then
 		Stamina = Min(Stamina, 10)
 		Sanity = Max(-850, Sanity)
 	EndIf
@@ -3582,7 +3584,7 @@ Function MovePlayer()
 
 	If (Not NoClip) Then
 		If ForceMove > 0 Lor Playable And (MoveX <> 0 Lor MoveZ <> 0) Then
-			If Crouch = 0 And (KeyDown(KEY_SPRINT)) And Stamina > 0.0 And (Not IsZombie) Then
+			If Crouch = 0 And (KeyDown(KEY_SPRINT)) And Stamina > 0.0 And (Not IsZombie) And KillTimer >= 0 Then
 				Sprint = 2.5
 				Stamina = Stamina - FPSfactor * 0.4 * StaminaEffect
 				If Stamina <= 0 Then Stamina = -20.0
@@ -3947,14 +3949,16 @@ Function MouseLook(handleInput% = True)
 	If SelectedEnding = "" And handleInput Then MoveMouse viewport_center_x, viewport_center_y
 	
 	If WearingGasMask Or WearingHazmat Or Wearing1499 Then
-		If Wearing714 = False Then
-			If WearingGasMask = 2 Or Wearing1499 = 2 Or WearingHazmat = 2 Then
-				Stamina = Min(100, Stamina + (100.0-Stamina)*0.01*FPSfactor)
-			EndIf
-		EndIf
-		If WearingHazmat = 1 Then
-			Stamina = Min(60, Stamina)
-		EndIf
+	    If KillTimer >= 0 Then
+	        If Wearing714 = False Then
+            	If WearingGasMask = 2 Or Wearing1499 = 2 Or WearingHazmat = 2 Then
+            		Stamina = Min(100, Stamina + (100.0-Stamina)*0.01*FPSfactor)
+            	EndIf
+            EndIf
+            If WearingHazmat = 1 Then
+            	Stamina = Min(60, Stamina)
+            EndIf
+	    EndIf
 		
 		ShowEntity(GasMaskOverlay)
 	Else
@@ -4039,7 +4043,9 @@ Function MouseLook(handleInput% = True)
 							End If
 						EndIf
 					EndIf
-					Stamina = Stamina - FPSfactor * 0.3
+					If KillTimer >= 0 Then
+					    Stamina = Stamina - FPSfactor * 0.3
+					EndIf
 				Case 1 ;chicken pox
 					If Rand(9000/FPSfactor)=1 And Msg="" Then
 						Msg=I_Loc\Message_1025ChickenpoxItchy
@@ -4055,7 +4061,9 @@ Function MouseLook(handleInput% = True)
 							End If
 						EndIf
 					EndIf
-					Stamina = Stamina - FPSfactor * 0.1
+					If KillTimer >= 0 Then
+                        Stamina = Stamina - FPSfactor * 0.1
+					EndIf
 				Case 3 ;appendicitis
 					;0.035/sec = 2.1/min
 					If ((Not (I_427\Using<>0)) And I_427\Timer < 70*360) Then
@@ -4063,7 +4071,9 @@ Function MouseLook(handleInput% = True)
 					EndIf
 					If SCP1025state[i]>20.0 Then
 						If SCP1025state[i]-FPSfactor<=20.0 Then Msg=I_Loc\Message_1025Appendicitis2 : MsgTimer = 70*4
-						Stamina = Stamina - FPSfactor * 0.3
+						If KillTimer >= 0 Then
+							Stamina = Stamina - FPSfactor * 0.3
+						EndIf
 					ElseIf SCP1025state[i]>10.0
 						If SCP1025state[i]-FPSfactor<=10.0 Then Msg=I_Loc\Message_1025Appendicitis1 : MsgTimer = 70*4
 					EndIf

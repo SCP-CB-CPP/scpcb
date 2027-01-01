@@ -5470,8 +5470,10 @@ Function UpdateEvents()
 												If e\room\NPC[1]=Null Then e\room\NPC[1] = CreateNPC(NPCtypeTentacle, 0,0,0)
 											EndIf
 										EndIf
-										
-										Stamina = CurveValue(Min(60,Stamina), Stamina, 20.0)
+
+										If KillTimer >= 0 Then
+										    Stamina = CurveValue(Min(60,Stamina), Stamina, 20.0)
+										EndIf
 										
 										temp = True
 										
