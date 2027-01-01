@@ -710,6 +710,8 @@ Function ExecuteConsoleCommand(cmd$, quiet% = False)
             
             GodMode = 0
             NoClip = 0
+
+            Stamina = 100
             
             ShowEntity Collider
             TranslateEntity Collider, 0, 1.5, 0

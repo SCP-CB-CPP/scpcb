@@ -3533,7 +3533,7 @@ Function MovePlayer()
 	Local temp#
 	
 	If PlayerRoom\RoomTemplate\Name<>"pocketdimension" Then 
-		If KeyDown(KEY_SPRINT) And (Not Crouch) Then
+		If KeyDown(KEY_SPRINT) And (Not Crouch) And KillTimer >= 0 Then
 			If Stamina < 5 Then
 				temp = 0
 				If WearingGasMask>0 Or Wearing1499>0 Then temp=1
@@ -3581,7 +3581,7 @@ Function MovePlayer()
 	Local musicBoxSpeedFactor# = Max(1, Sqr(MusicBoxPitch) * 1.25)
 
 	If (Not NoClip) Then
-		If ForceMove > 0 Lor Playable And (MoveX <> 0 Lor MoveZ <> 0) Then
+		If ForceMove > 0 Lor Playable And CurrSpeed > 0 Then
 			If Crouch = 0 And (KeyDown(KEY_SPRINT)) And Stamina > 0.0 And (Not IsZombie) Then
 				Sprint = 2.5
 				Stamina = Stamina - FPSfactor * 0.4 * StaminaEffect
@@ -3618,6 +3618,8 @@ Function MovePlayer()
 			Sprint = 0.5
 		EndIf
 	EndIf
+
+	If KillTimer < 0 Then Stamina = 0
 	
 	If KeyHit(KEY_CROUCH) And Playable Then Crouch = (Not Crouch)
 	
@@ -3698,13 +3700,16 @@ Function MovePlayer()
 		
 		angle = WrapAngle(EntityYaw(Collider,True)+angle+90.0)
 		
-		If temp Then 
+		; Only check for movability here to continue consuming inputs.
+		If KillTimer < 0 Lor FallTimer < 0 Lor UnableToMove Then
+			CurrSpeed = 0
+		ElseIf temp Then 
 			CurrSpeed = CurveValue(temp2, CurrSpeed, 20.0)
 		Else
 			CurrSpeed = Max(CurveValue(0.0, CurrSpeed-0.1, 1.0),0.0)
 		EndIf
 		
-		If (Not UnableToMove%) And KillTimer >= 0 And FallTimer >= 0 Then TranslateEntity Collider, Cos(angle)*CurrSpeed * FPSfactor, 0, Sin(angle)*CurrSpeed * FPSfactor, True
+		If CurrSpeed > 0 Then TranslateEntity Collider, Cos(angle)*CurrSpeed * FPSfactor, 0, Sin(angle)*CurrSpeed * FPSfactor, True
 		
 		Local CollidedFloor% = False
 		For i = 1 To CountCollisions(Collider)
