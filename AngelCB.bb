@@ -156,6 +156,7 @@ Function RegisterOptions()
 
     RegisterGlobalProperty("bool SpeedRunMode", &SpeedRunMode)
     RegisterGlobalProperty("bool NumericSeeds", &UseNumericSeeds)
+    RegisterGlobalProperty("bool AutoPause", &AutoPause)
     RegisterGlobalProperty("int KeepDuplicateSaveCount", &KeepDuplicateSaveCount)
     RegisterGlobalProperty("bool HideIncompatibleSaves", &HideIncompatibleSaves)
 
@@ -363,7 +364,7 @@ Function RegisterPostProcess()
 End Function
 
 Function SetParticleSystemEmitter(template, owner, fixed = False)
-    Return SetEmitter(owner, template, fixed)
+    Return SetEmitter(owner, template, fixed)\ent
 End Function
 
 Function ToInternalTemplate.Template(hdl%)
@@ -382,6 +383,7 @@ Function SetTemplateAnimTextureSafe(template%, path$, mode%, blend%, w%, h%, max
 End Function
 
 Function RegisterParticleSystem()
+    ; TODO: Refactor this to not be stupid?
     ; Technically they are meshes, but I don't think they should be treated as such.
     RegisterB3DEntitySubtype("ParticleEmitter", False)
     RegisterTypeInheritance("CB::ParticleEmitter", "B3D::Entity")
@@ -969,8 +971,6 @@ Function RegisterNPC()
     RegisterObjectMethod("NPC", "int IsInFacility()", @CheckForNPCInFacility) ; 2 means the NPC is in the tunnels
     RegisterObjectMethod("NPC", "void FindNextElevator()", @FindNextElevator)
     RegisterObjectMethod("NPC", "void GoToElevator()", @GoToElevator)
-    
-    RegisterObjectMethod("NPC", "void KillPlayerFallAway()", @KillFallAwayFrom)
 
     RegisterObjectMethod("NPC", "void PlayStepSound(CB::Footsteps@+, float range=10.0, float volume=1.0)", @PlayFootstep)
     RegisterObjectMethod("NPC", "void PlayRunStepSound(CB::Footsteps@+, float range=10.0, float volume=1.0)", @PlayRunFootstep)
@@ -1081,8 +1081,6 @@ Function RegisterMap()
     RegisterTypeField("Room", "carray<int> LightFlicker", %Rooms\LightFlicker)
 
     RegisterTypeField("Room", "Triggerbox@ FirstTriggerbox", %Rooms\FirstTriggerbox)
-
-    RegisterTypeField("Room", "float MaxWayPointY", %Rooms\MaxWayPointY)
 
     RegisterTypeField("Room", "carray<float> LightR", %Rooms\LightR)
     RegisterTypeField("Room", "carray<float> LightG", %Rooms\LightG)
@@ -1204,6 +1202,8 @@ Function RegisterItem()
     RegisterTypeField("Inventory", "carray<Item@> Items", %Inventories\Items)
     RegisterTypeField("Inventory", "int Size", %Inventories\Size)
 
+    RegisterObjectMethod("Inventory", "void Draw()", @DrawInventory)
+    RegisterObjectMethod("Inventory", "int CountItems()", @CountItems)
 
     RegisterTypeField("Item", "string DisplayName", %Items\displayname)
     RegisterTypeField("Item", "B3D::Pivot@ Collider", %Items\collider)
@@ -1339,7 +1339,6 @@ Function RegisterPlayer()
     RegisterGlobalProperty("float PlayerSoundVolume", &PlayerSoundVolume)
 
     RegisterGlobalProperty("Inventory@ Inventory", &PlayerInventory)
-    RegisterGlobalProperty("int ItemAmount", &ItemAmount)
     RegisterGlobalProperty("Item@ SelectedItem", &SelectedItem)
     RegisterGlobalProperty("Item@ ClosestItem", &ClosestItem)
 
@@ -1362,6 +1361,9 @@ Function RegisterPlayer()
 
     RegisterGlobalFunction("bool IsInReachableRoom(bool is049ChamberReachable=false)", @PlayerInReachableRoom)
 
+    RegisterGlobalFunction("void Kill()", @Kill)
+    RegisterGlobalFunction("void KillFallingAwayFrom(B3D::Entity@)", @KillFallAwayFrom)
+    
     SetDefaultNamespace(ns)
 End Function
 
