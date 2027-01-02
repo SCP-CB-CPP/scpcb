@@ -12,7 +12,6 @@ string ToString(uint64 u);
 
 namespace B3D {
 void DebugLogRuntimeStats();
-Channel@ PlayMusic(string midifile, int mode = 0);
 }
 
 namespace B3D::Bank {
@@ -304,8 +303,6 @@ void Delay(int millisecs);
 void Sleep(int millisecs);
 int MilliSecs();
 string CommandLine();
-string SystemProperty(string property);
-string GetEnv(string envVar);
 void DisableClose();
 string GetUserLanguage();
 string GetLocaleInfo();
@@ -316,10 +313,10 @@ B3D::Timer@ Create(int hertz);
 }
 
 namespace B3D {
-string get_ClipboardContents() property;
 void set_ClipboardContents(string contents) property;
 void MessageBox(string title, string text);
 void DebugLog(string text);
+void DebugLog2(string);
 string CurrentDate();
 string CurrentTime();
 }
@@ -346,8 +343,8 @@ void StartNewGame();
 namespace CB::LoadingScreen {
 CB::LoadingScreen@ get_First() property;
 CB::LoadingScreen@ get_Last() property;
-void Initialize();
-void LoadFromFile(string file);
+void Initialize(string file);
+void Free();
 void Draw(int percent, bool shortLoading = false);
 string GetRandomDefaultWidthCharacter(int minCharCode, int maxCharCode, string def);
 }
@@ -379,6 +376,13 @@ B3D::Texture@ LoadAnimTexture(string file, int flags, int columns, int rows, int
 B3D::Brush@ LoadBrush(string file, int flags, float u = 1, float v = 1);
 B3D::Font@ LoadFont(string file, int height, bool bold = false, bool italic = false);
 B3D::Effect@ LoadEffect(string file);
+B3D::Mesh@ LoadTerrain(B3D::Texture@ heightMap, float yScale, B3D::Texture@ blendTexture1, B3D::Texture@ blendTexture2, B3D::Texture@ blendMask, int maskOffset = 5, float textureScale = 4.0, float maskZoom = 2.0);
+}
+
+namespace CB::IniParser {
+CB::IniParser@ get_First() property;
+CB::IniParser@ get_Last() property;
+CB::IniParser@ Begin(string file, bool appendEmptySection = true, ModMode modMode = ModMode::Traverse);
 }
 
 namespace CB::Sound {
@@ -436,6 +440,16 @@ CB::Forest@ get_First() property;
 CB::Forest@ get_Last() property;
 }
 
+namespace CB::Footsteps {
+CB::Footsteps@ get_First() property;
+CB::Footsteps@ get_Last() property;
+CB::Footsteps@ Find(string name);
+CB::Footsteps@ GetFor(B3D::Entity@);
+void Initialize(string file);
+void Free();
+void PlayForPlayer(float sprint, float crouch);
+}
+
 namespace CB::NPC {
 CB::NPC@ get_First() property;
 CB::NPC@ get_Last() property;
@@ -446,6 +460,21 @@ void Shoot(float x, float y, float z, float hitProb = 1.0, bool impactParticles 
 void ManipulateBones();
 string GetBoneManipulationValue(string npcName, string boneName, string section, int valueType = 0);
 float ChangeAngleValueForCorrectBoneAssignment(float value);
+}
+
+namespace CB::Material {
+CB::Material@ get_First() property;
+CB::Material@ get_Last() property;
+void Initialize(string file);
+}
+
+namespace CB::Material::Cache {
+CB::Material@ Find(string name);
+B3D::Texture@ FindTexture(string name);
+B3D::Texture@ FindBump(string name);
+void AddTexture(B3D::Texture@ texture, string nameOverride = "");
+void Clear();
+void Free();
 }
 
 namespace CB::Room {
@@ -482,6 +511,9 @@ CB::TempDoor@ get_Last() property;
 namespace CB::RoomTemplate {
 CB::RoomTemplate@ get_First() property;
 CB::RoomTemplate@ get_Last() property;
+void Initialize(string file);
+void ResetAll();
+void Free();
 }
 
 namespace CB::TempWaypoint {
@@ -542,8 +574,8 @@ CB::Skybox@ Create(string filename, B3D::Entity@ parent = null);
 namespace CB::BodyRegion {
 CB::BodyRegion@ get_First() property;
 CB::BodyRegion@ get_Last() property;
-void InitializeFromFile(string file);
-void Initialize();
+void Initialize(string file);
+void Free();
 CB::BodyRegion@ Find(string name);
 }
 
@@ -551,8 +583,7 @@ namespace CB::ItemTemplate {
 CB::ItemTemplate@ get_First() property;
 CB::ItemTemplate@ get_Last() property;
 CB::ItemTemplate@ Create(string name, string group, string displayName, string modelPath, string invImgPath, string imgPath, float scale, string textureOverridePath = "", string invImg2Path = "", bool animated = false, int textureFlags = 9);
-void InitializeFromFile(string file);
-void Initialize();
+void Initialize(string file);
 CB::ItemTemplate@ Find(string name);
 }
 
@@ -579,6 +610,8 @@ bool HasItem(string name);
 bool HasItemFromGroup(string group);
 void MoveToPocketDimension();
 bool IsInReachableRoom(bool is049ChamberReachable = false);
+void Kill();
+void KillFallingAwayFrom(B3D::Entity@);
 }
 
 namespace CB::Difficulty {
@@ -673,9 +706,8 @@ void BumpUp(CB::SubtitleMsg@ msg);
 void Update(float factor);
 void Draw();
 void Render();
-string StripComments(string line);
 void LoadVoices(string path);
-void LoadTokens(string path, int tokenType);
+void LoadTokens(string path, TokenType tokenType);
 CB::SubtitleEntry@ CreateEntry(string key, string value, CB::SubtitleColor@ color, int tokenType, bool isCaptionDefault);
 void CreateToken(CB::SubtitleEntry@ entry, string soundPathGroup, int tokenType);
 CB::SubtitleToken@ GetToken(string soundPath);
@@ -718,6 +750,7 @@ void Use();
 
 namespace CB::SCP914 {
 void Use(CB::Item@ item, Setting setting, float x, float y, float z);
+void Use(CB::NPC@ npc, Setting setting, float x, float y, float z);
 }
 
 namespace Steam {
@@ -731,17 +764,6 @@ bool GetOverlayUpdated();
 void SetOverlayNotificationInset(int x, int y);
 void SetOverlayNotificationPosition(int pos);
 bool SetRichPresence(cstr@ key, cstr@ value);
-void PublishItem(cstr@ name, cstr@ desc, cstr@ path, cstr@ imgPath);
-void UpdateItem(cstr@ fileID, cstr@ name, cstr@ desc, cstr@ path, cstr@ imgPath, cstr@ changelog, bool updateTags);
-int QueryUpdateItemStatus();
-void ClearItemTags();
-void AddItemTag(cstr@ tag);
-void RemoveItemTag(cstr@ tag);
-cstr@ GetPublishedItemID();
-void LoadSubscribedItems();
-int GetSubscribedItemCount();
-cstr@ GetSubscribedItemID(int id);
-cstr@ GetSubscribedItemPath(int id);
 int StringToIDUpper(cstr@ cid);
 int StringToIDLower(cstr@ cid);
 cstr@ IDToString(int upperID, int lowerID);
@@ -914,7 +936,6 @@ class Bank {
     void Free();
     int get_Size() const property;
     void set_Size(int size) property;
-    int get_Pointer() const property;
     void CopyTo(int srcOffset, B3D::Bank@ destBank, int destOffset, int count);
     int PeekByte(int offset);
     int PeekShort(int offset);
@@ -931,7 +952,6 @@ class Bank {
 }
 
 class Buffer {
-    int Save(string bmpfile);
     void Draw(int x, int y, int width, int height, int blending = 1);
     void DrawRect(int x, int y, int width, int height, int srcx, int srcy, int srcwidth, int srcheight, int blending = 1);
     int get_Width() const property;
@@ -960,7 +980,6 @@ class Movie {
 class Image {
     B3D::Image@ Copy(int flags = 0);
     void Free();
-    int Save(string bmpfile, int frame = 0);
     string get_Name() const property;
     void Grab(int x, int y, int frame = 0);
     B3D::Buffer@ GetBuffer(int frame = 0);
@@ -2074,7 +2093,7 @@ class Timer {
 namespace CB {
 
 class LoadingScreen {
-    string ImagePath;
+    const string ImagePath;
     B3D::Image@ Image;
     int ID;
     string Title;
@@ -2082,7 +2101,6 @@ class LoadingScreen {
     int AlignY;
     bool DisableBackground;
     carray<string> Text;
-    int TextAmount;
     carray<int> TextDelay;
     int TotalTextDelay;
     void Delete();
@@ -2090,6 +2108,20 @@ class LoadingScreen {
     CB::LoadingScreen@ get_Previous() const property;
     void InsertAfter(CB::LoadingScreen@);
     void InsertBefore(CB::LoadingScreen@);
+}
+
+class IniParser {
+    CB::IniParser::State CurrentState;
+    string Section;
+    string Key;
+    string Value;
+    void Delete();
+    CB::IniParser@ get_Next() const property;
+    CB::IniParser@ get_Previous() const property;
+    void InsertAfter(CB::IniParser@);
+    void InsertBefore(CB::IniParser@);
+    bool Move();
+    void End();
 }
 
 class Sound {
@@ -2354,6 +2386,20 @@ class Forest {
     void InsertBefore(CB::Forest@);
 }
 
+class Footsteps {
+    string Name;
+    float VolumeFactor;
+    carray<CB::Sound@> Walk;
+    int WalkCount;
+    carray<CB::Sound@> Run;
+    int RunCount;
+    void Delete();
+    CB::Footsteps@ get_Next() const property;
+    CB::Footsteps@ get_Previous() const property;
+    void InsertAfter(CB::Footsteps@);
+    void InsertBefore(CB::Footsteps@);
+}
+
 class NPC {
     B3D::Entity@ Object;
     B3D::Entity@ Object2;
@@ -2377,7 +2423,7 @@ class NPC {
     B3D::Channel@ Channel2;
     float Speed;
     float CurrentSpeed;
-    string Texture;
+    const string Texture;
     float Idle;
     float Reload;
     int LastSeen;
@@ -2416,7 +2462,7 @@ class NPC {
     int HP;
     float PathX;
     float PathZ;
-    string Model;
+    const string Model;
     float ModelScaleX;
     float ModelScaleY;
     float ModelScaleZ;
@@ -2439,6 +2485,8 @@ class NPC {
     int IsInFacility();
     void FindNextElevator();
     void GoToElevator();
+    void PlayStepSound(CB::Footsteps@, float range = 10.0, float volume = 1.0);
+    void PlayRunStepSound(CB::Footsteps@, float range = 10.0, float volume = 1.0);
     bool SeesNPC(CB::NPC@ other);
     bool SeesPlayer(bool disableSoundOnCrouch = false);
     bool PlayerSees096Face(bool isSitting = false);
@@ -2453,6 +2501,18 @@ class NPC {
     void EnableNPC();
     void DisableNPC();
     void ApplyDifficultySpeedScale();
+}
+
+class Material {
+    string Name;
+    B3D::Texture@ Diffuse;
+    B3D::Texture@ Bump;
+    CB::Footsteps@ StepSound;
+    void Delete();
+    CB::Material@ get_Next() const property;
+    CB::Material@ get_Previous() const property;
+    void InsertAfter(CB::Material@);
+    void InsertBefore(CB::Material@);
 }
 
 class Room {
@@ -2489,7 +2549,6 @@ class Room {
     carray<int> LightHidden;
     carray<int> LightFlicker;
     CB::Triggerbox@ FirstTriggerbox;
-    float MaxWayPointY;
     carray<float> LightR;
     carray<float> LightG;
     carray<float> LightB;
@@ -2614,7 +2673,7 @@ class TempDoor {
 class RoomTemplate {
     B3D::Pivot@ Object;
     int ID;
-    string ObjectPath;
+    const string ObjectPath;
     carray<int> Zone;
     carray<int> TempSoundEmitter;
     carray<float> TempSoundEmitterX;
@@ -2866,7 +2925,7 @@ class ItemTemplate {
     B3D::Image@ InventoryImage;
     B3D::Image@ InventoryImage2;
     string InventoryImagePath;
-    string ImagePath;
+    const string ImagePath;
     B3D::Image@ Image;
     bool IsAnimated;
     float Scale;
@@ -2929,6 +2988,8 @@ class Inventory {
     CB::Inventory@ get_Previous() const property;
     void InsertAfter(CB::Inventory@);
     void InsertBefore(CB::Inventory@);
+    void Draw();
+    int CountItems();
 }
 
 class Difficulty {
@@ -3203,6 +3264,7 @@ bool ConsoleEnabled;
 bool ConsoleAutoOpen;
 bool SpeedRunMode;
 bool NumericSeeds;
+bool AutoPause;
 int KeepDuplicateSaveCount;
 bool HideIncompatibleSaves;
 bool DebugMapGen;
@@ -3258,6 +3320,16 @@ CB::ParticleTemplate@ ConfettiBlue;
 namespace CB::Particles::Internal {
 B3D::Camera@ Camera;
 B3D::Pivot@ Pivot;
+}
+
+namespace CB::Footsteps {
+CB::Footsteps@ Current;
+CB::Footsteps@ Default;
+CB::Footsteps@ Forest;
+CB::Footsteps@ PocketDimension;
+CB::Footsteps@ SCP049;
+CB::Footsteps@ MTF;
+CB::Footsteps@ SCP;
 }
 
 namespace CB::NPC {
@@ -3349,6 +3421,7 @@ float UserCameraPitch;
 float Side;
 bool Crouch;
 float CrouchState;
+bool HasStepped;
 int CurrentZone;
 CB::Room@ CurrentRoom;
 B3D::Entity@ GrabbedEntity;
@@ -3360,7 +3433,6 @@ float NoClipSpeed;
 float CoffinDistance;
 float PlayerSoundVolume;
 CB::Inventory@ Inventory;
-int ItemAmount;
 CB::Item@ SelectedItem;
 CB::Item@ ClosestItem;
 bool InventoryOpen;
@@ -3471,6 +3543,19 @@ float Timer;
 string Selected;
 }
 
+namespace CB::IniParser {
+enum State {
+    KeyValue,
+    Section,
+    Comment
+}
+enum ModMode {
+    None,
+    Traverse,
+    TraverseReverse
+}
+}
+
 namespace CB {
 enum Music {
     LightContainmentZone,
@@ -3538,6 +3623,14 @@ enum OtherFactors {
     Easy,
     Normal,
     Hard
+}
+}
+
+namespace CB::Subtitles {
+enum TokenType {
+    Regular,
+    Caption,
+    Dubbed
 }
 }
 
